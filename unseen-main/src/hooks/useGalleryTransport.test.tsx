@@ -2,15 +2,18 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { useGalleryTransport } from './useGalleryTransport';
 
-const works = [{ audio: '/one.wav' }, { audio: '/two.wav' }, { audio: '/three.wav' }];
+const works = [{ audio: '/one.wav' }, { audio: '/two.wav' }, { audio: '/three.wav' }, {}];
 
 function Player() {
   const player = useGalleryTransport(works, 0, false, 'Audio unavailable');
   return <>
     <audio ref={player.audio} src={works[player.index].audio} {...player.mediaEvents} />
+    <button onClick={() => player.finishMovement(player.phase)}>Finish movement</button>
     <output>{player.index} {player.phase}</output>
     <button onClick={player.toggle}>{player.wantsPlay ? 'Pause' : 'Play'}</button>
     <button onClick={() => player.skip(1)}>Next</button>
+    <button onClick={() => player.skip(-1, true)}>Previous track</button>
+    <button onClick={() => player.finishMovement('ejecting')}>Late ejection</button>
   </>;
 }
 
@@ -22,7 +25,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
 const click = (name: string) => act(() => screen.getByRole('button', { name }).click());
-const nextPhase = () => act(() => { vi.runOnlyPendingTimers(); });
+const nextPhase = () => click('Finish movement');
 
 it('commits the latest selection at insertion and resumes only the final record', () => {
   render(<Player />);
@@ -56,4 +59,17 @@ it('honors a pause during insertion even when another selection is queued', () =
   for (let i = 0; i < 4; i++) nextPhase();
   expect(screen.getByRole('status')).toHaveTextContent('2 paused');
   expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
+});
+
+it('skips silent sleeves on the transport and ignores an out-of-order animation completion', () => {
+  render(<Player />);
+  click('Previous track');
+  click('Late ejection');
+  expect(screen.getByRole('status')).toHaveTextContent('0 lifting');
+  for (let i = 0; i < 4; i++) nextPhase();
+  expect(screen.getByRole('status')).toHaveTextContent('2 paused');
+  click('Next');
+  for (let i = 0; i < 4; i++) nextPhase();
+  expect(screen.getByRole('status')).toHaveTextContent('3 paused');
+  expect(document.querySelector('audio')).not.toHaveAttribute('src');
 });

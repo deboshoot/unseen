@@ -118,6 +118,11 @@ export default function GalleryDemo() {
     }
   };
 
+  const navigation = [
+    { to: '/', label: t('nav.home') }, { to: '/arena', label: t('nav.arena') },
+    { to: '/campionato', label: copy.tournaments }, { to: '/gallery', label: t('nav.gallery') },
+  ];
+
   return <main className="gallery-demo" data-room={room} ref={screen} onPointerMove={event => {
     if (room === 'photo' && !reduced && event.pointerType === 'mouse') cameraX.set((event.clientX / window.innerWidth - 0.5) * -16);
   }} onPointerLeave={() => cameraX.set(0)}>
@@ -131,8 +136,7 @@ export default function GalleryDemo() {
           <span aria-hidden="true">UNSEEN</span>
         </Link>
         {room === 'music' && <nav className="record-navigation" aria-label={copy.menu}>
-          <Link to="/">{t('nav.home')}</Link><Link to="/arena">{t('nav.arena')}</Link>
-          <Link to="/campionato">{copy.tournaments}</Link><Link to="/gallery">{t('nav.gallery')}</Link>
+          {navigation.map(link => <Link key={link.to} to={link.to}>{link.label}</Link>)}
         </nav>}
         <div className="gallery-demo-mode" role="group" aria-label={copy.categories}>
           <button type="button" aria-pressed={room === 'music'} onClick={() => setRoom('music')}>{copy.music}</button>
@@ -144,6 +148,9 @@ export default function GalleryDemo() {
             <Menu.Trigger className="gallery-demo-menu-trigger" aria-label={copy.menu}><MenuIcon size={24} strokeWidth={1.45} aria-hidden="true" /></Menu.Trigger>
             <Menu.Portal container={screen.current}>
               <Menu.Content className="gallery-demo-menu" align="end" sideOffset={7} collisionPadding={12}>
+                {room === 'music' && <div className="record-mobile-links">
+                  {navigation.map(link => <Menu.Item key={link.to} asChild><Link to={link.to}>{link.label}</Link></Menu.Item>)}
+                </div>}
                 {room === 'music' && <Menu.Item onSelect={() => setRoom('photo')}>{copy.photo}</Menu.Item>}
                 <Menu.Item onSelect={() => void copyLink()}>{copy.copy}<Link2 size={15} aria-hidden="true" /></Menu.Item>
                 {nativeFullscreen && <Menu.Item onSelect={() => void toggleFullscreen()}>{fullscreen ? copy.exitFullscreen : copy.fullscreen}

@@ -1,14 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { AnimatePresence, motion, type Variants } from 'framer-motion';
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, Disc3, Ellipsis, Heart, Link2, Award, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import type { galleryDemoCopy } from '@/i18n/gallery-demo-copy';
 import type { musicCopy } from '@/i18n/music-copy';
 import { formatAudioTime } from '@/lib/music';
-import { useGalleryTransport } from '@/hooks/useGalleryTransport';
+import { useGalleryTransport, type GalleryPhase } from '@/hooks/useGalleryTransport';
 import MusicWaveform from './MusicWaveform';
 import chassis from '@/assets/gallery-demo/turntable-chassis.webp';
 import tonearm from '@/assets/gallery-demo/turntable-tonearm.webp';
-import vinyl from '@/assets/gallery-demo/disco.webp';
+import vinyl from '@/assets/gallery-demo/record-grooves.webp';
 
 type Work = { id: string; title: string; artist: string; image: string; audio?: string };
 type Props = {
@@ -39,9 +40,25 @@ function CoverArt({ work, lazy = false }: { work: Work; lazy?: boolean }) {
   </span>;
 }
 
-function FeaturedRecord({ work, spinning, reduced, openLabel, winnerLabel, onOpen }: {
-  work: Work; spinning: boolean; reduced: boolean; openLabel: string; winnerLabel: string; onOpen: Props['onOpen'];
+// All translation is relative to the record itself. The disc clears the spindle
+// before it travels, and enters from the opposite edge already at carrying height.
+const seated = { x: '0%', y: '0%', rotate: 0 };
+const carriage: Variants = {
+  idle: seated, paused: seated, playing: seated,
+  lifting: { x: '0%', y: ['0%', '0%', '-17%'], rotate: 0,
+    transition: { duration: .3, times: [0, .63, 1], ease: 'easeInOut' } },
+  ejecting: { x: ['0%', '-8%', '-228%'], y: ['-17%', '-40%', '-64%'], rotate: [0, -1.5, -5],
+    transition: { duration: .52, times: [0, .26, 1], ease: ['easeOut', [.42, 0, .78, .85]] } },
+  inserting: { x: ['228%', '9%', '0%'], y: ['-65%', '-38%', '-13%'], rotate: [4, 1.2, 0],
+    transition: { duration: .55, times: [0, .67, 1], ease: [[.14, .56, .28, 1], 'easeInOut'] } },
+  lowering: { ...seated, transition: { duration: .31, ease: [.22, .65, .35, 1] } },
+};
+
+function FeaturedRecord({ work, phase, reduced, openLabel, winnerLabel, onOpen, onMovementEnd }: {
+  work: Work; phase: GalleryPhase; reduced: boolean; openLabel: string; winnerLabel: string;
+  onOpen: Props['onOpen']; onMovementEnd: (phase: string) => void;
 }) {
+  const spinning = phase === 'playing';
   const disc = useRef<HTMLSpanElement>(null);
   const speed = useRef(0);
   useLayoutEffect(() => {
@@ -67,25 +84,34 @@ function FeaturedRecord({ work, spinning, reduced, openLabel, winnerLabel, onOpe
     return () => cancelAnimationFrame(frame);
   }, [spinning, reduced]);
 
-  // A single coordinate system keeps the hardware registered as the stage
-  // resizes. Only the carriage, rotating surface and cue arm can move.
   return <div className="record-deck">
     <button type="button" className="record-jacket" aria-label={openLabel + ' ' + work.title}
       onClick={e => onOpen(work, e.currentTarget)}>
-      <span key={work.id} className="record-jacket-face"><CoverArt work={work} /></span>
+      <AnimatePresence initial={false}>
+        <motion.span key={work.id} className="record-jacket-face"
+          initial={reduced ? false : { opacity: 0, x: '9%' }} animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: reduced ? 0 : '-7%' }} transition={{ duration: reduced ? 0 : .28, ease: 'easeOut' }}>
+          <CoverArt work={work} />
+        </motion.span>
+      </AnimatePresence>
       <span className="record-award" aria-hidden="true"><Award />{winnerLabel}</span>
     </button>
-    <img className="record-chassis" src={chassis} alt="" draggable={false} width={888} height={243} />
-    <div className="record-carriage" aria-hidden="true">
-      <div className="record-plane">
-        <span className="gallery-demo-disc" ref={disc}>
-          <img src={vinyl} alt="" draggable={false} width={512} height={512} />
-          <span className="record-label"><img src={work.image} alt="" draggable={false} /></span>
-        </span>
-        <span className="record-reflection" />
-      </div>
+    <div className="record-hardware" aria-hidden="true">
+      <img className="record-chassis" src={chassis} alt="" draggable={false} width={1536} height={680} />
+      <motion.div className="record-carriage" initial={false} animate={reduced ? 'idle' : phase} variants={carriage}
+        onAnimationComplete={name => { if (typeof name === 'string') onMovementEnd(name); }}>
+        <div className="record-plane">
+          <span className="gallery-demo-disc" ref={disc}>
+            <img src={vinyl} alt="" draggable={false} width={1254} height={1254} />
+            <span className="record-label"><img src={work.image} alt="" draggable={false} /></span>
+          </span>
+          <span className="record-reflection" />
+        </div>
+      </motion.div>
+      <span className="record-arm-bearing">
+        <img className="record-tonearm" src={tonearm} alt="" draggable={false} width={1054} height={323} />
+      </span>
     </div>
-    <img className="record-tonearm" src={tonearm} alt="" draggable={false} width={216} height={126} />
   </div>;
 }
 
@@ -97,6 +123,7 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const rail = useRef<HTMLUListElement>(null);
+  const lastScrollIndex = useRef(startIndex);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
 
@@ -112,10 +139,12 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
     const list = rail.current;
     const card = list?.children[index] as HTMLElement | undefined;
     if (card && list && !expanded) {
-      const left = card.offsetLeft - list.offsetLeft;
+      const left = card.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft;
       if (left < list.scrollLeft || left + card.offsetWidth > list.scrollLeft + list.clientWidth) {
-        list.scrollTo({ left: left - (list.clientWidth - card.offsetWidth) / 2, behavior: reduced ? 'instant' : 'smooth' });
+        const jump = reduced || index === lastScrollIndex.current;
+        list.scrollTo({ left: left - (list.clientWidth - card.offsetWidth) / 2, behavior: jump ? 'instant' : 'smooth' });
       }
+      lastScrollIndex.current = index;
     }
   }, [index, expanded, reduced]);
   useLayoutEffect(() => { setTime(0); setDuration(0); }, [work.id]);
@@ -145,23 +174,23 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
       }} onClickCapture={e => {
         if (swiped.current) { e.stopPropagation(); swiped.current = false; }
       }}>
-        <FeaturedRecord work={work} spinning={phase === 'playing'} reduced={reduced} openLabel={copy.open} winnerLabel={copy.winner} onOpen={open} />
+        <FeaturedRecord work={work} phase={phase} onMovementEnd={transport.finishMovement} reduced={reduced} openLabel={copy.open} winnerLabel={copy.winner} onOpen={open} />
       </div>
       <button type="button" className="deck-step deck-back" aria-label={copy.previous} onClick={() => transport.skip(-1)}><ChevronLeft /></button>
       <button type="button" className="deck-step deck-next" aria-label={copy.next} onClick={() => transport.skip(1)}><ChevronRight /></button>
     </div>
     <div className="listening-player">
-      <audio ref={audio} src={work.audio || undefined} preload="metadata" {...transport.mediaEvents}
+      <audio ref={audio} src={work.audio || undefined} preload="auto" {...transport.mediaEvents}
         onTimeUpdate={e => setTime(e.currentTarget.currentTime)}
         onDurationChange={e => setDuration(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)} />
       <button type="button" className="listening-track-info" onClick={e => open(work, e.currentTarget)} aria-label={copy.open + ' ' + work.title}>
         <CoverArt work={work} /><span aria-live="polite" aria-atomic="true"><span key={work.id}><strong>{work.title}</strong><small>{work.artist}</small></span></span>
       </button>
       <div className="listening-controls">
-        <button type="button" aria-label={copy.previous} onClick={() => transport.skip(-1)}><SkipBack /></button>
+        <button type="button" aria-label={copy.previous} onClick={() => transport.skip(-1, true)}><SkipBack /></button>
         <button type="button" className="listening-play" aria-label={wantsPlay ? sound.pause : sound.play} disabled={!work.audio}
           aria-pressed={wantsPlay} onClick={transport.toggle}>{wantsPlay ? <Pause /> : <Play />}</button>
-        <button type="button" aria-label={copy.next} onClick={() => transport.skip(1)}><SkipForward /></button>
+        <button type="button" aria-label={copy.next} onClick={() => transport.skip(1, true)}><SkipForward /></button>
       </div>
       {work.audio ? <div className="listening-seek">
         <MusicWaveform signal={reduced ? null : transport.signal} appearance="arena" />

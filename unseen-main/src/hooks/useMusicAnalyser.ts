@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export type MusicSignal = { audio: HTMLAudioElement; analyser: AnalyserNode };
 
-export function useMusicAnalyser() {
+export function useMusicAnalyser(enableFades = false) {
   const contextRef = useRef<AudioContext | null>(null);
-  const sources = useRef(new Map<HTMLAudioElement, { source: MediaElementAudioSourceNode; signal: MusicSignal }>());
+  const sources = useRef(new Map<HTMLAudioElement, { source: MediaElementAudioSourceNode; signal: MusicSignal; gain?: GainNode }>());
   const [signal, setSignal] = useState<MusicSignal | null>(null);
 
   // Called directly by the Play gesture so browsers can unlock Web Audio.
@@ -23,9 +23,11 @@ export function useMusicAnalyser() {
         analyser.smoothingTimeConstant = .55;
         const source = context.createMediaElementSource(audio);
         // Keep playback independent from the visualisation branch.
-        source.connect(context.destination);
-        source.connect(analyser);
-        entry = { source, signal: { audio, analyser } };
+        const gain = enableFades ? context.createGain() : undefined;
+        const output = gain ? source.connect(gain) : source;
+        output.connect(context.destination);
+        output.connect(analyser);
+        entry = { source, signal: { audio, analyser }, gain };
         sources.current.set(audio, entry);
       }
       setSignal(entry.signal);
@@ -33,14 +35,24 @@ export function useMusicAnalyser() {
       // Unsupported analysis leaves the bars flat, without simulated music.
       setSignal(null);
     }
+  }, [enableFades]);
+
+  const fade = useCallback((audio: HTMLAudioElement, level: number, seconds: number) => {
+    const gain = sources.current.get(audio)?.gain;
+    if (!gain) return;
+    const now = gain.context.currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    gain.gain.linearRampToValueAtTime(level, now + seconds);
   }, []);
 
   useEffect(() => {
     const connected = sources.current;
     return () => {
-      connected.forEach(({ source, signal }) => {
+      connected.forEach(({ source, signal, gain }) => {
         signal.audio.pause();
         source.disconnect();
+        gain?.disconnect();
         signal.analyser.disconnect();
       });
       connected.clear();
@@ -50,5 +62,5 @@ export function useMusicAnalyser() {
     };
   }, []);
 
-  return { signal, prepareAudio };
+  return { signal, prepareAudio, fade };
 }

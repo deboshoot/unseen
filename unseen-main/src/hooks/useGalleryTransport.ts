@@ -2,24 +2,23 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useMusicAnalyser } from './useMusicAnalyser';
 
-const movementTime = { lifting: 320, ejecting: 650, inserting: 680, lowering: 260 };
-type Movement = keyof typeof movementTime;
-type Phase = Movement | 'idle' | 'playing' | 'paused';
-const moving = (phase: Phase): phase is Movement => phase in movementTime;
+type Movement = 'lifting' | 'ejecting' | 'inserting' | 'lowering';
+export type GalleryPhase = Movement | 'idle' | 'playing' | 'paused';
+const moving = (phase: GalleryPhase): phase is Movement => phase !== 'idle' && phase !== 'playing' && phase !== 'paused';
 
 export function useGalleryTransport(works: readonly { audio?: string }[], start: number, reduced: boolean, errorMessage: string) {
   const audio = useRef<HTMLAudioElement>(null);
   const target = useRef(start);
   const current = useRef(start);
-  const phaseRef = useRef<Phase>('idle');
+  const phaseRef = useRef<GalleryPhase>('idle');
   const intent = useRef(false);
   const request = useRef(0);
   const [index, setIndex] = useState(start);
-  const [phase, setPhase] = useState<Phase>('idle');
+  const [phase, setPhase] = useState<GalleryPhase>('idle');
   const [wantsPlay, setWantsPlay] = useState(false);
-  const { signal, prepareAudio } = useMusicAnalyser();
+  const { signal, prepareAudio, fade } = useMusicAnalyser(true);
 
-  const move = useCallback((next: Phase) => {
+  const move = useCallback((next: GalleryPhase) => {
     phaseRef.current = next;
     setPhase(next);
   }, []);
@@ -38,12 +37,13 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
     if (!media || !works[current.current].audio) return;
     const token = ++request.current;
     want(true);
+    fade(media, 0, 0);
     void media.play().catch(error => {
       if (token !== request.current || audio.current !== media) return;
       stop();
       if (error.name !== 'AbortError') toast.error(errorMessage);
     });
-  }, [works, errorMessage, stop, want]);
+  }, [works, errorMessage, stop, want, fade]);
 
   function toggle() {
     if (intent.current) { stop(); return; }
@@ -59,30 +59,37 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
     if (moving(phaseRef.current)) return;
     request.current++;
     move('lifting');
-    audio.current?.pause();
+    if (audio.current) fade(audio.current, 0, reduced ? 0 : .12);
   }
-  function skip(direction: number) {
-    select((target.current + direction + works.length) % works.length);
+  function skip(direction: number, audioOnly = false) {
+    for (let step = 1; step <= works.length; step++) {
+      const next = (target.current + direction * step + works.length) % works.length;
+      if (!audioOnly || works[next].audio) { select(next); return; }
+    }
   }
 
+  const finishMovement = useCallback((completed: string) => {
+    const stage = phaseRef.current;
+    if (completed !== stage || !moving(stage)) return;
+    if (stage === 'lifting') {
+      audio.current?.pause();
+      move('ejecting');
+    } else if (stage === 'ejecting') {
+      current.current = target.current;
+      setIndex(current.current);
+      move('inserting');
+    } else if (stage === 'inserting') move('lowering');
+    else if (target.current !== current.current) move('lifting');
+    else {
+      move('paused');
+      if (intent.current && works[current.current].audio) play();
+      else want(false);
+    }
+  }, [works, move, want, play]);
+
   useEffect(() => {
-    if (!moving(phase)) return;
-    const timer = window.setTimeout(() => {
-      if (phase === 'lifting') move('ejecting');
-      else if (phase === 'ejecting') {
-        current.current = target.current;
-        setIndex(current.current);
-        move('inserting');
-      } else if (phase === 'inserting') move('lowering');
-      else if (target.current !== current.current) move('lifting');
-      else {
-        move('paused');
-        if (intent.current && works[current.current].audio) play();
-        else want(false);
-      }
-    }, reduced ? 0 : movementTime[phase]);
-    return () => window.clearTimeout(timer);
-  }, [phase, reduced, works, move, want, play]);
+    if (reduced && moving(phase)) finishMovement(phase);
+  }, [phase, reduced, finishMovement]);
 
   useEffect(() => {
     const media = audio.current;
@@ -91,7 +98,11 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
 
   const mediaEvents = {
     onPlaying() {
-      if (intent.current && !audio.current?.paused && !moving(phaseRef.current)) move('playing');
+      const media = audio.current;
+      if (intent.current && media && !media.paused && !moving(phaseRef.current)) {
+        fade(media, 1, .09);
+        move('playing');
+      }
     },
     onWaiting() {
       if (phaseRef.current === 'playing') move('paused');
@@ -106,5 +117,5 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
       toast.error(errorMessage);
     },
   };
-  return { audio, index, phase, wantsPlay, signal, select, skip, stop, toggle, mediaEvents };
+  return { audio, index, phase, wantsPlay, signal, select, skip, stop, toggle, mediaEvents, finishMovement };
 }
