@@ -61,6 +61,18 @@ it('honors a pause during insertion even when another selection is queued', () =
   expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
 });
 
+it('keeps playback intent when the outgoing excerpt ends during the lift', () => {
+  const { container } = render(<Player />);
+  click('Play');
+  click('Next');
+  const media = container.querySelector('audio')!;
+  Object.defineProperty(media, 'ended', { value: true });
+  act(() => { media.dispatchEvent(new Event('ended')); });
+  for (let i = 0; i < 4; i++) nextPhase();
+  expect(media).toHaveAttribute('src', '/two.wav');
+  expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
+});
+
 it('skips silent sleeves on the transport and ignores an out-of-order animation completion', () => {
   render(<Player />);
   click('Previous track');

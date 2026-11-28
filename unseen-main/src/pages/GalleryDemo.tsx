@@ -1,11 +1,11 @@
 
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import useEmblaCarousel from 'embla-carousel-react';
-import { motion, motionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Heart, Link2, Maximize, Menu as MenuIcon, Minimize, Share, X } from 'lucide-react';
+import { motion, motionValue, useSpring, useTransform, type MotionValue } from 'framer-motion';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Link2, Maximize, Menu as MenuIcon, Minimize, Share, X } from 'lucide-react';
 import { toast } from 'sonner';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -57,27 +57,24 @@ const exhibits: { music: Exhibit[]; photo: PhotoExhibit[] } = {
 };
 
 const formatIndex = (value: number) => String(value).padStart(2, '0');
-const favoriteKeys = { photo: 'unseen-gallery-demo-photo-favorites', music: 'unseen-gallery-demo-music-favorites' };
 const exhibitLinkKeys = { photo: 'foto', music: 'vinile' };
-
-function readFavorites(room: Room) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(favoriteKeys[room]) ?? '[]');
-    if (Array.isArray(saved)) return exhibits[room].map(work => work.id).filter(id => saved.includes(id));
-  } catch { /* A browser may block local storage. */ }
-  return [];
+const motionPreference = '(prefers-reduced-motion: reduce)';
+const prefersReducedMotion = () => window.matchMedia(motionPreference).matches;
+function watchMotionPreference(change: () => void) {
+  const preference = window.matchMedia(motionPreference);
+  preference.addEventListener('change', change);
+  return () => preference.removeEventListener('change', change);
 }
 
 export default function GalleryDemo() {
   const { locale, t } = useI18n();
   const { search } = useLocation();
   const copy = galleryDemoCopy[locale];
-  const reduced = useReducedMotion() === true;
+  const reduced = useSyncExternalStore(watchMotionPreference, prefersReducedMotion);
   const params = new URLSearchParams(search);
   const linkedPhotoIndex = exhibits.photo.findIndex(work => work.id === params.get(exhibitLinkKeys.photo));
   const linkedMusicIndex = exhibits.music.findIndex(work => work.id === params.get(exhibitLinkKeys.music));
   const [room, setRoom] = useState<Room>(linkedPhotoIndex === -1 ? 'music' : 'photo');
-  const [favorites, setFavorites] = useState(() => ({ photo: readFavorites('photo'), music: readFavorites('music') }));
   const [detail, setDetail] = useState<Exhibit | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const screen = useRef<HTMLElement | null>(null);
@@ -90,14 +87,6 @@ export default function GalleryDemo() {
     document.addEventListener('fullscreenchange', update);
     return () => document.removeEventListener('fullscreenchange', update);
   }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(favoriteKeys.photo, JSON.stringify(favorites.photo));
-      localStorage.setItem(favoriteKeys.music, JSON.stringify(favorites.music));
-    }
-    catch { /* Keep favorites in memory when local storage is unavailable. */ }
-  }, [favorites]);
 
   const toggleFullscreen = async () => {
     try {
@@ -163,11 +152,7 @@ export default function GalleryDemo() {
       </header>
 
       <GalleryRoom key={room} room={room} copy={copy} sound={musicCopy[locale]} reduced={reduced} detailOpen={detail !== null}
-        menuContainer={screen.current}
-        startIndex={Math.max(0, room === 'photo' ? linkedPhotoIndex : linkedMusicIndex)} favorites={favorites[room]}
-        onFavorite={id => setFavorites(current => ({ ...current,
-          [room]: current[room].includes(id) ? current[room].filter(favorite => favorite !== id) : [...current[room], id],
-        }))}
+        startIndex={Math.max(0, room === 'photo' ? linkedPhotoIndex : linkedMusicIndex)}
         onShare={id => void copyLink(id)} onOpen={(work, button) => {
           opener.current = button;
           setDetail(work);
@@ -205,10 +190,7 @@ type RoomProps = {
   sound: SoundCopy;
   reduced: boolean;
   detailOpen: boolean;
-  menuContainer: HTMLElement | null;
   startIndex: number;
-  favorites: string[];
-  onFavorite: (id: string) => void;
   onShare: (id: string) => void;
   onOpen: (work: Exhibit, button: HTMLButtonElement) => void;
 };
@@ -219,7 +201,7 @@ function GalleryRoom(props: RoomProps) {
     : <PhotoRoom {...props} />;
 }
 
-function PhotoRoom({ copy, reduced, startIndex, favorites, onFavorite, onShare, onOpen }: RoomProps) {
+function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen }: RoomProps) {
   const works = exhibits.photo;
   const [viewport, carousel] = useEmblaCarousel({
     align: 'center', loop: true, containScroll: false, startIndex, watchFocus: false, duration: reduced ? 0 : 38,
@@ -297,8 +279,6 @@ function PhotoRoom({ copy, reduced, startIndex, favorites, onFavorite, onShare, 
     work: selected,
     room: 'photo' as const,
     copy,
-    favorite: favorites.includes(selected.id),
-    onFavorite: () => onFavorite(selected.id),
     onOpen: (event: MouseEvent<HTMLButtonElement>) => onOpen(selected, event.currentTarget),
   };
 
@@ -323,12 +303,10 @@ function PhotoRoom({ copy, reduced, startIndex, favorites, onFavorite, onShare, 
   </section>;
 }
 
-function WorkDock({ work, room, copy, favorite, onFavorite, onOpen, secondaryAction, children }: {
+function WorkDock({ work, room, copy, onOpen, secondaryAction, children }: {
   work: Exhibit;
   room: Room;
   copy: Copy;
-  favorite: boolean;
-  onFavorite: () => void;
   onOpen: (event: MouseEvent<HTMLButtonElement>) => void;
   secondaryAction: ReactNode;
   children: ReactNode;
@@ -343,8 +321,6 @@ function WorkDock({ work, room, copy, favorite, onFavorite, onOpen, secondaryAct
     </div>
     <div className="gallery-demo-dock-content">{children}</div>
     <div className="gallery-demo-actions">
-      <button type="button" className="gallery-demo-dock-icon gallery-demo-favorite" aria-label={copy.favorite} title={copy.favorite}
-        aria-pressed={favorite} onClick={onFavorite}><Heart size={24} strokeWidth={1.45} aria-hidden="true" /></button>
       {secondaryAction}
       <button type="button" className="gallery-demo-open" onClick={onOpen}>
         {copy.open}<ArrowUpRight size={19} aria-hidden="true" />

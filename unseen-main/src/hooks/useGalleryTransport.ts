@@ -59,7 +59,7 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
     if (moving(phaseRef.current)) return;
     request.current++;
     move('lifting');
-    if (audio.current) fade(audio.current, 0, reduced ? 0 : .12);
+    if (audio.current) fade(audio.current, 0, reduced ? 0 : .2);
   }
   function skip(direction: number, audioOnly = false) {
     for (let step = 1; step <= works.length; step++) {
@@ -100,7 +100,7 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
     onPlaying() {
       const media = audio.current;
       if (intent.current && media && !media.paused && !moving(phaseRef.current)) {
-        fade(media, 1, .09);
+        fade(media, 1, .16);
         move('playing');
       }
     },
@@ -110,7 +110,7 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
     onPause() {
       if (audio.current?.paused && !moving(phaseRef.current)) { want(false); move('paused'); }
     },
-    onEnded() { if (audio.current?.ended) stop(); },
+    onEnded() { if (audio.current?.ended && !moving(phaseRef.current)) stop(); },
     onError() {
       if (!audio.current?.error || !works[current.current].audio) return;
       stop();
