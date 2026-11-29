@@ -146,11 +146,11 @@
 .timeline-step { display:grid; place-items:center; width:42px; height:42px; border:1px solid #ffffff45; border-radius:50%; color:#dedbd8; background:#ffffff03; }
 .timeline-step svg { width:21px; height:21px; stroke-width:1.6; }
 .timeline-step:disabled { opacity:.3; cursor:default; }
-.winner-months { position:relative; width:100%; min-width:0; height:52px; margin:0; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain; cursor:grab; }
+.winner-months { position:relative; width:100%; min-width:0; height:52px; margin:0; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain; cursor:grab; user-select:none; -webkit-user-select:none; }
 .winner-months::-webkit-scrollbar { display:none; }
 .winner-months[data-dragging='true'],.winner-months[data-dragging='true'] button { cursor:grabbing; user-select:none; }
 .winner-month-track { position:relative; display:flex; width:100%; min-width:0; height:52px; }
-.winner-months button { position:relative; flex:0 0 calc(100% / 6); display:flex; align-items:center; justify-content:center; min-width:0; min-height:52px; font:400 15px/1 'Outfit',sans-serif; color:#d0cdca; white-space:nowrap; }
+.winner-months button { position:relative; flex:0 0 calc(100% / var(--timeline-visible-months,6)); display:flex; align-items:center; justify-content:center; min-width:0; min-height:52px; font:400 15px/1 'Outfit',sans-serif; color:#d0cdca; white-space:nowrap; cursor:inherit; }
 .winner-months button > .winner-month-label { position:relative; display:grid; place-items:center; width:100%; max-width:132px; height:44px; padding:0 9px; border:1px solid transparent; border-radius:50px; transition:color .2s,border-color .2s; }
 .winner-months button:disabled { color:#b7b3b0; }
 .winner-months button[aria-current='date'] > .winner-month-label { font-weight:500; color:#fff0eb; }

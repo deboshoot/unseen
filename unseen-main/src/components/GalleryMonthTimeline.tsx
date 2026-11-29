@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { animate, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { Locale } from '@/i18n';
@@ -98,9 +98,10 @@ export default function GalleryMonthTimeline({ count, selectedIndex, locale, red
     }
   };
 
-  return <nav className="winner-timeline" aria-label={copy.winnerMonths}>
+  return <nav className="winner-timeline" aria-label={copy.winnerMonths}
+    style={{ '--timeline-visible-months': Math.min(6, count + 1) } as CSSProperties}>
     <button type="button" className="timeline-step" aria-label={copy.earlierMonths} disabled={edges.start} onClick={() => step(-1)}><ArrowLeft /></button>
-    <div className="winner-months" ref={rail} onPointerDown={event => {
+    <div className="winner-months" ref={rail} onDragStart={event => event.preventDefault()} onPointerDown={event => {
       suppressClick.current = false;
       scrolling.current?.stop();
       scrolling.current = null;
