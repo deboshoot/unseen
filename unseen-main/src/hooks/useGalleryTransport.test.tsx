@@ -11,6 +11,7 @@ function Player() {
     <button onClick={() => player.finishMovement(player.phase)}>Finish movement</button>
     <output>{player.index} {player.phase}</output>
     <button onClick={player.toggle}>{player.wantsPlay ? 'Pause' : 'Play'}</button>
+    <button onClick={() => player.cue()}>Place record</button>
     <button onClick={() => player.skip(1)}>Next</button>
     <button onClick={() => player.skip(-1, true)}>Previous track</button>
     <button onClick={() => player.finishMovement('ejecting')}>Late ejection</button>
@@ -26,6 +27,30 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
 const click = (name: string) => act(() => screen.getByRole('button', { name }).click());
 const nextPhase = () => click('Finish movement');
+
+it('places the opening record silently and returns to idle with the same selection', () => {
+  render(<Player />);
+  click('Place record');
+  expect(screen.getByRole('status')).toHaveTextContent('0 inserting');
+  nextPhase();
+  expect(screen.getByRole('status')).toHaveTextContent('0 lowering');
+  nextPhase();
+  expect(screen.getByRole('status')).toHaveTextContent('0 idle');
+  expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+});
+
+it('honors Play and a new selection during arrival, starting only the requested record', () => {
+  render(<Player />);
+  click('Place record');
+  click('Play');
+  click('Next');
+  nextPhase();
+  nextPhase();
+  expect(screen.getByRole('status')).toHaveTextContent('0 lifting');
+  for (let i = 0; i < 4; i++) nextPhase();
+  expect(document.querySelector('audio')).toHaveAttribute('src', '/two.wav');
+  expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
+});
 
 it('commits the latest selection at insertion and resumes only the final record', () => {
   render(<Player />);

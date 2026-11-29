@@ -11,6 +11,7 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
   const target = useRef(start);
   const current = useRef(start);
   const phaseRef = useRef<GalleryPhase>('idle');
+  const afterPlacement = useRef<'idle' | 'paused'>('paused');
   const intent = useRef(false);
   const request = useRef(0);
   const [index, setIndex] = useState(start);
@@ -55,12 +56,20 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
 
   function select(next: number) {
     if (target.current === next) return;
+    afterPlacement.current = 'paused';
     target.current = next;
     if (moving(phaseRef.current)) return;
     request.current++;
     move('lifting');
     if (audio.current) fade(audio.current, 0, reduced ? 0 : .2);
   }
+
+  const cue = useCallback((alreadySeated = false) => {
+    const stage = phaseRef.current;
+    if (intent.current || (stage !== 'idle' && stage !== 'paused')) return;
+    afterPlacement.current = stage;
+    move(alreadySeated ? 'lifting' : 'inserting');
+  }, [move]);
   function skip(direction: number, audioOnly = false) {
     for (let step = 1; step <= works.length; step++) {
       const next = (target.current + direction * step + works.length) % works.length;
@@ -81,7 +90,7 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
     } else if (stage === 'inserting') move('lowering');
     else if (target.current !== current.current) move('lifting');
     else {
-      move('paused');
+      move(afterPlacement.current);
       if (intent.current && works[current.current].audio) play();
       else want(false);
     }
@@ -117,5 +126,5 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
       toast.error(errorMessage);
     },
   };
-  return { audio, index, phase, wantsPlay, signal, select, skip, stop, toggle, mediaEvents, finishMovement };
+  return { audio, index, phase, wantsPlay, signal, cue, select, skip, stop, toggle, mediaEvents, finishMovement };
 }

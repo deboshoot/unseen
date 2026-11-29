@@ -5,7 +5,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import useEmblaCarousel from 'embla-carousel-react';
 import { motion, motionValue, useSpring, useTransform, type MotionValue } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Link2, Maximize, Menu as MenuIcon, Minimize, Share, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Link2, Maximize, Menu as MenuIcon, Minimize, Share, X } from 'lucide-react';
 import { toast } from 'sonner';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -59,6 +59,13 @@ const exhibits: { music: Exhibit[]; photo: PhotoExhibit[] } = {
 const formatIndex = (value: number) => String(value).padStart(2, '0');
 const exhibitLinkKeys = { photo: 'foto', music: 'vinile' };
 const motionPreference = '(prefers-reduced-motion: reduce)';
+const recordMotionKey = 'unseen-gallery-record-motion';
+function readRecordMotion(): 'full' | 'reduced' | null {
+  try {
+    const value = localStorage.getItem(recordMotionKey);
+    return value === 'full' || value === 'reduced' ? value : null;
+  } catch { return null; }
+}
 const prefersReducedMotion = () => window.matchMedia(motionPreference).matches;
 function watchMotionPreference(change: () => void) {
   const preference = window.matchMedia(motionPreference);
@@ -70,17 +77,29 @@ export default function GalleryDemo() {
   const { locale, t } = useI18n();
   const { search } = useLocation();
   const copy = galleryDemoCopy[locale];
-  const reduced = useSyncExternalStore(watchMotionPreference, prefersReducedMotion);
+  const systemReduced = useSyncExternalStore(watchMotionPreference, prefersReducedMotion);
+  const [recordMotion, setRecordMotion] = useState(readRecordMotion);
   const params = new URLSearchParams(search);
   const linkedPhotoIndex = exhibits.photo.findIndex(work => work.id === params.get(exhibitLinkKeys.photo));
   const linkedMusicIndex = exhibits.music.findIndex(work => work.id === params.get(exhibitLinkKeys.music));
   const [room, setRoom] = useState<Room>(linkedPhotoIndex === -1 ? 'music' : 'photo');
+  // Record movement is part of the listening experience on desktop and mobile.
+  // Keep the gallery's explicit choice independent from the OS animation setting.
+  const reduced = room === 'music' ? recordMotion === 'reduced' : systemReduced;
   const [detail, setDetail] = useState<Exhibit | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const screen = useRef<HTMLElement | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const cameraX = useSpring(0, { stiffness: 95, damping: 22 });
   const nativeFullscreen = document.fullscreenEnabled === true;
+
+  function setAnimations(enabled: boolean) {
+    const choice = enabled ? 'full' : 'reduced';
+    setRecordMotion(choice);
+    try {
+      localStorage.setItem(recordMotionKey, choice);
+    } catch { /* The choice still applies to the current visit. */ }
+  }
 
   useEffect(() => {
     const update = () => setFullscreen(document.fullscreenElement === screen.current);
@@ -112,7 +131,7 @@ export default function GalleryDemo() {
     { to: '/campionato', label: copy.tournaments }, { to: '/gallery', label: t('nav.gallery') },
   ];
 
-  return <main className="gallery-demo" data-room={room} ref={screen} onPointerMove={event => {
+  return <main className="gallery-demo" data-room={room} data-motion={reduced ? 'reduced' : 'full'} ref={screen} onPointerMove={event => {
     if (room === 'photo' && !reduced && event.pointerType === 'mouse') cameraX.set((event.clientX / window.innerWidth - 0.5) * -16);
   }} onPointerLeave={() => cameraX.set(0)}>
     <motion.img className="gallery-demo-stage-wall" src={wall} alt="" width={1440} height={810} draggable={false}
@@ -141,6 +160,9 @@ export default function GalleryDemo() {
                   {navigation.map(link => <Menu.Item key={link.to} asChild><Link to={link.to}>{link.label}</Link></Menu.Item>)}
                 </div>}
                 {room === 'music' && <Menu.Item onSelect={() => setRoom('photo')}>{copy.photo}</Menu.Item>}
+                {room === 'music' && <Menu.CheckboxItem checked={!reduced} onCheckedChange={setAnimations}>
+                  {copy.recordMotion}<Menu.ItemIndicator><Check size={16} aria-hidden="true" /></Menu.ItemIndicator>
+                </Menu.CheckboxItem>}
                 <Menu.Item onSelect={() => void copyLink()}>{copy.copy}<Link2 size={15} aria-hidden="true" /></Menu.Item>
                 {nativeFullscreen && <Menu.Item onSelect={() => void toggleFullscreen()}>{fullscreen ? copy.exitFullscreen : copy.fullscreen}
                   {fullscreen ? <Minimize size={15} aria-hidden="true" /> : <Maximize size={15} aria-hidden="true" />}
@@ -152,6 +174,7 @@ export default function GalleryDemo() {
       </header>
 
       <GalleryRoom key={room} room={room} copy={copy} sound={musicCopy[locale]} reduced={reduced} detailOpen={detail !== null}
+        onEnableMotion={() => setAnimations(true)}
         startIndex={Math.max(0, room === 'photo' ? linkedPhotoIndex : linkedMusicIndex)}
         onShare={id => void copyLink(id)} onOpen={(work, button) => {
           opener.current = button;
@@ -190,6 +213,7 @@ type RoomProps = {
   sound: SoundCopy;
   reduced: boolean;
   detailOpen: boolean;
+  onEnableMotion: () => void;
   startIndex: number;
   onShare: (id: string) => void;
   onOpen: (work: Exhibit, button: HTMLButtonElement) => void;

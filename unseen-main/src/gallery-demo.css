@@ -530,10 +530,10 @@ body:has(.gallery-demo) .site-navbar { display: none; }
   .gallery-demo:fullscreen { overflow: hidden auto; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .gallery-demo *,
-  .gallery-demo-overlay,
-  .gallery-demo-detail { animation-duration: 0s !important; transition-duration: 0s !important; }
+.gallery-demo[data-motion='reduced'] *,
+.gallery-demo[data-motion='reduced'] *::before,
+.gallery-demo[data-motion='reduced'] *::after {
+  animation-duration: 0s !important; transition-duration: 0s !important; transition-delay: 0s !important;
 }
 
 .gallery-demo[data-room='music'] { background: #060505; }
@@ -580,7 +580,11 @@ body:has(.gallery-demo) .site-navbar { display: none; }
 .listening-heading small { display: block; margin-top: .13em; font: 350 .45em/1.16 var(--font-body, sans-serif); letter-spacing: -.025em; }
 .listening-stage, .record-deck { position: absolute; inset: 0; }
 .listening-stage { touch-action: pan-y pinch-zoom; }
-.record-deck { isolation: isolate; }
+.record-deck { isolation: isolate; overflow: clip; overflow-clip-margin: 5px; }
+.record-enable-motion {
+  display: block; position: relative; pointer-events: auto; min-height: 44px; margin-top: 3px;
+  color: #f4c5ae; font: 500 .79rem/1.2 var(--font-body); text-decoration: underline; text-underline-offset: .3em;
+}
 .record-art { display: block; isolation: isolate; overflow: hidden; }
 .record-art > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .record-art[data-portrait='true'] { background: var(--art-color); }
@@ -622,19 +626,63 @@ body:has(.gallery-demo) .site-navbar { display: none; }
 .listening-room[data-phase='lifting'] .record-contact-shadow { opacity: .48; transform: translateY(-50%) scale(.94); }
 .listening-room[data-phase='ejecting'] .record-contact-shadow { opacity: .08; transform: translate(5%, -56%) scale(.74); }
 .listening-room[data-phase='inserting'] .record-contact-shadow { opacity: .48; transform: translateY(-50%) scale(.94); }
-.record-carriage { position: absolute; left: 18.2%; top: 30.2%; width: 60.6%; aspect-ratio: 545/180; transform-origin: 50% 0; }
+.record-carriage {
+  --seated: translate3d(0%,0%,0) rotate(0deg) scale(1);
+  --lifted: translate3d(1%,-25%,0) rotate(0deg) scale(.995);
+  --by-sleeve: translate3d(37%,-121%,0) rotate(4deg) scale(.88);
+  --offstage: translate3d(181%,-166%,0) rotate(8deg) scale(.81);
+  position: absolute; inset: 50% 0 -50%; transform-origin: 50% 0;
+}
+.gallery-demo[data-motion='full'] .listening-room[data-phase='idle'] .record-deck[data-art-ready='false'] .record-carriage { visibility: hidden; }
+.listening-room[data-phase='lifting'] .record-carriage { animation: gallery-record-lifting .38s linear both; }
+.listening-room[data-phase='ejecting'] .record-carriage { animation: gallery-record-ejecting .66s linear both; }
+.listening-room[data-phase='inserting'] .record-carriage { animation: gallery-record-inserting .78s linear both; }
+.listening-room[data-phase='lowering'] .record-carriage { animation: gallery-record-lowering .44s linear both; }
+@keyframes gallery-record-lifting {
+  0%, 28% { transform: var(--seated); animation-timing-function: cubic-bezier(.45,0,.71,.52); }
+  to { transform: var(--lifted); }
+}
+@keyframes gallery-record-ejecting {
+  from { transform: var(--lifted); animation-timing-function: cubic-bezier(.28,.25,.56,.64); }
+  49% { transform: var(--by-sleeve); animation-timing-function: cubic-bezier(.36,.12,.52,.95); }
+  to { transform: var(--offstage); }
+}
+@keyframes gallery-record-inserting {
+  from { transform: var(--offstage); animation-timing-function: cubic-bezier(.21,.22,.49,.93); }
+  48% { transform: var(--by-sleeve); animation-timing-function: cubic-bezier(.34,.08,.64,.79); }
+  to { transform: var(--lifted); }
+}
+@keyframes gallery-record-lowering {
+  from { transform: var(--lifted); animation-timing-function: cubic-bezier(.2,.54,.3,1); }
+  82%, to { transform: var(--seated); }
+}
 .record-plane {
   position: absolute; inset: 0 auto auto 0; width: 100%; aspect-ratio: 1; border-radius: 50%;
   transform: translateY(-50%) perspective(185cqw) rotateX(71.3deg);
   box-shadow: 0 .43cqw .12cqw #080807, 0 .8cqw .55cqw #0009;
 }
 .record-plane .gallery-demo-disc { animation: gallery-demo-spin 5.2s linear infinite paused; }
+.listening-room[data-phase='playing'] .gallery-demo-disc { animation-play-state: running; }
+/* Half a revolution's angular speed over .52s is 18deg of travel.
+   This layer eases the motor in and lets the vinyl coast after the CSS spin pauses. */
+.record-inertia { position: absolute; inset: 0; transform: rotate(0deg); transition: transform .52s cubic-bezier(.333333,.666667,.666667,1); }
+.gallery-demo[data-motion='full'] .listening-room[data-phase='playing'] .record-inertia { transform: rotate(-18deg); }
 .record-plane .gallery-demo-disc > img { filter: none; }
 .record-plane .gallery-demo-disc .record-label { inset: 34.3%; border: 1px solid #ffffff24; background: var(--sleeve-tint); }
-.record-label img { position: absolute; inset: 0; }
+.record-label img { position: absolute; inset: 0; opacity: .82; }
 .record-reflection { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 8deg,transparent 0 8%, #debda92b 17%, #ffffee25 20%, transparent 30% 56%,#d7e5ee30 70%,transparent 79%); box-shadow: inset 0 0 .2cqw #eee9; }
 .record-reflection::after { content: ''; position: absolute; width: 1.15%; aspect-ratio: 1; top: 49.4%; left: 49.4%; border-radius: 50%; background: #dbd3c9; box-shadow: 0 .08cqw .2cqw #0009; }
 .record-arm-bearing { position: absolute; width: 25.4%; left: 62.4%; top: 14.4%; transform-origin: 96.8% 13.8%; transition: transform .41s cubic-bezier(.38,.04,.2,1); }
+.record-play-surface {
+  position: absolute; left: 18.2%; top: 30.2%; width: 60.6%; aspect-ratio: 545/180;
+  transform: translateY(-50%);
+  padding: 0; border: 0; overflow: visible; appearance: none; pointer-events: none; background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+.record-play-surface::before { content: ''; position: absolute; inset: 0; border-radius: 50%; }
+.record-play-surface:enabled::before, .record-play-surface:enabled .record-plane { pointer-events: auto; cursor: pointer; }
+.record-play-surface:focus-visible { outline: none; }
+.record-play-surface:focus-visible::before { outline: 2px solid #ffd2ba; outline-offset: 3px; }
 .record-tonearm { display: block; width: 100%; transform-origin: 96.8% 13.8%; transform: rotate(-10deg) skewY(5deg); transition: transform .32s cubic-bezier(.32,.02,.25,1); }
 .listening-room[data-phase='playing'] .record-tonearm { transform: rotate(-10deg); }
 .listening-room[data-phase='lowering'][data-wants-play='true'] .record-tonearm { transform: rotate(-10deg); transition-delay: .2s; }
@@ -862,7 +910,6 @@ body:has(.gallery-demo) .site-navbar { display: none; }
   .listening-controls .listening-play { width: 52px; height: 52px; }
   .listening-collection { grid-column: 1 / -1; width: 100%; margin: 0; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .record-plane .gallery-demo-disc { animation: none; }
-  .listening-cards button:hover .record-art img { transform: none; }
-}
+.gallery-demo[data-motion='reduced'] .record-plane .gallery-demo-disc,
+.gallery-demo[data-motion='reduced'] .record-carriage { animation: none; }
+.gallery-demo[data-motion='reduced'] .listening-cards button:hover .record-art img { transform: none; }

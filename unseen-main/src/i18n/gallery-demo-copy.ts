@@ -9,6 +9,7 @@ const it = {
   musicIntro: 'Sfoglia la collezione di vinili e ascolta gli estratti.', photoIntro: 'Scatti, visioni, storie dalla community.',
   photoHeading: ['Galleria', 'Fotografica'], sharePhoto: 'Copia il link alla fotografia',
   shareTrack: 'Copia il link al brano', noExcerpt: 'Estratto audio non disponibile',
+  recordMotion: 'Animazioni del giradischi', enableMotion: 'Attiva animazioni',
   photoNotes: {
     'still-water': 'Un incontro tra silenzio e altitudine, dove la luce disegna i confini tra cielo e terra.',
     spiral: 'La luce attraversa la scala e fa emergere la geometria delle sue linee.',
@@ -32,6 +33,7 @@ export const galleryDemoCopy: Record<Locale, typeof it> = {
     musicIntro: 'Browse the record collection and listen to the excerpts.', photoIntro: 'Photographs, viewpoints and stories from the community.',
     photoHeading: ['Photography', 'Gallery'], sharePhoto: 'Copy link to photograph',
     shareTrack: 'Copy link to track', noExcerpt: 'Audio excerpt unavailable',
+    recordMotion: 'Turntable animations', enableMotion: 'Enable animations',
     photoNotes: {
       'still-water': 'Silence meets altitude, where light draws the boundary between sky and earth.',
       spiral: 'Light crosses the staircase and reveals the geometry of its lines.',
@@ -52,6 +54,7 @@ export const galleryDemoCopy: Record<Locale, typeof it> = {
     musicIntro: 'Explora la colección de vinilos y escucha los fragmentos.', photoIntro: 'Fotografías, miradas e historias de la comunidad.',
     photoHeading: ['Galería', 'Fotográfica'], sharePhoto: 'Copiar enlace a la fotografía',
     shareTrack: 'Copiar enlace a la pista', noExcerpt: 'Fragmento de audio no disponible',
+    recordMotion: 'Animaciones del tocadiscos', enableMotion: 'Activar animaciones',
     photoNotes: {
       'still-water': 'Un encuentro entre silencio y altitud, donde la luz traza el límite entre el cielo y la tierra.',
       spiral: 'La luz atraviesa la escalera y revela la geometría de sus líneas.',
@@ -72,6 +75,7 @@ export const galleryDemoCopy: Record<Locale, typeof it> = {
     musicIntro: 'Parcourez la collection de vinyles et écoutez les extraits.', photoIntro: 'Photos, regards et histoires de la communauté.',
     photoHeading: ['Galerie', 'Photographique'], sharePhoto: 'Copier le lien vers la photographie',
     shareTrack: 'Copier le lien vers le morceau', noExcerpt: 'Extrait audio indisponible',
+    recordMotion: 'Animations de la platine', enableMotion: 'Activer les animations',
     photoNotes: {
       'still-water': 'Une rencontre entre silence et altitude, où la lumière dessine la frontière entre ciel et terre.',
       spiral: 'La lumière traverse l’escalier et révèle la géométrie de ses lignes.',
@@ -92,6 +96,7 @@ export const galleryDemoCopy: Record<Locale, typeof it> = {
     musicIntro: 'Entdecke die Plattensammlung und hör in die Ausschnitte rein.', photoIntro: 'Fotos, Blickwinkel und Geschichten aus der Community.',
     photoHeading: ['Galerie für', 'Fotografie'], sharePhoto: 'Link zum Foto kopieren',
     shareTrack: 'Link zum Titel kopieren', noExcerpt: 'Kein Audioausschnitt verfügbar',
+    recordMotion: 'Plattenspieler-Animationen', enableMotion: 'Animationen aktivieren',
     photoNotes: {
       'still-water': 'Stille trifft auf Höhe, wo das Licht die Grenze zwischen Himmel und Erde zeichnet.',
       spiral: 'Licht fällt auf die Treppe und legt die Geometrie ihrer Linien frei.',
