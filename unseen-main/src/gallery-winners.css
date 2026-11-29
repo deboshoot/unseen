@@ -62,6 +62,12 @@
 .record-jacket { width:31%; left:66%; top:7%; transform:matrix(1,.085,-.095,1,0,0); }
 .record-jacket-face .record-art[data-work='demo-1'] img { object-position:75% 44%; }
 .record-hardware { width:92%; left:6%; bottom:5%; transform:scaleY(.86); transform-origin:center bottom; }
+.record-cutout-definitions { position:absolute; width:0; height:0; pointer-events:none; }
+.record-chassis,.record-tonearm { filter:url(#gallery-cutout-edge); }
+.record-plane .gallery-demo-disc { mask-image:radial-gradient(closest-side,#000 calc(100% - .7px),transparent 100%); }
+.record-plane .gallery-demo-disc .record-label { inset:32.4%; border:0; box-shadow:none; mask-image:radial-gradient(closest-side,#000 calc(100% - .5px),transparent 100%); }
+.record-label img { opacity:1; }
+.record-reflection { box-shadow:none; background:conic-gradient(from 8deg,transparent 0 8%,#debda917 17%,#ffffee12 20%,transparent 30% 56%,#d7e5ee18 70%,transparent 79%); }
 .record-award { font-size:11px; letter-spacing:.01em; }
 .deck-step { display:none; }
 .listening-player {

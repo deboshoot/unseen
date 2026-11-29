@@ -10,8 +10,8 @@ import type { musicCopy } from '@/i18n/music-copy';
 import { useGalleryTransport, type GalleryPhase } from '@/hooks/useGalleryTransport';
 import GalleryTrackProgress from './GalleryTrackProgress';
 import GalleryArtistLinks from './GalleryArtistLinks';
-import chassis from '@/assets/gallery-demo/turntable-chassis.webp';
-import tonearm from '@/assets/gallery-demo/turntable-tonearm.webp';
+import chassis from '@/assets/gallery-demo/turntable-chassis-clean.webp';
+import tonearm from '@/assets/gallery-demo/turntable-tonearm-clean.webp';
 import vinyl from '@/assets/gallery-demo/record-grooves.webp';
 
 type Work = MusicSocials & { id: string; title: string; artist: string; image: string; audio?: string };
@@ -57,6 +57,12 @@ function FeaturedRecord({ work, phase, reduced, openLabel, winnerLabel, playLabe
   }, [artReady, reduced, onCue]);
 
   return <div className="record-deck" ref={deck} data-art-ready={artReady}>
+    <svg className="record-cutout-definitions" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs><filter id="gallery-cutout-edge" x="-2%" y="-2%" width="104%" height="104%" colorInterpolationFilters="sRGB">
+        <feMorphology in="SourceAlpha" operator="erode" radius=".3" result="clean-edge" />
+        <feComposite in="SourceGraphic" in2="clean-edge" operator="in" />
+      </filter></defs>
+    </svg>
     <button type="button" className="record-jacket" aria-label={openLabel + ' ' + work.title}
       onClick={e => onOpen(work, e.currentTarget)}>
       <AnimatePresence initial={false}>
