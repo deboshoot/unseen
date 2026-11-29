@@ -184,7 +184,7 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
     <div className="listening-player">
       <audio ref={audio} src={work.audio || undefined} preload="auto" {...transport.mediaEvents} />
       <button type="button" className="listening-track-info" onClick={e => open(work, e.currentTarget)} aria-label={copy.open + ' ' + work.title}>
-        <CoverArt work={work} /><span aria-live="polite" aria-atomic="true"><span key={work.id}><strong>{work.title}</strong><small>{work.artist}</small></span></span>
+        <span aria-live="polite" aria-atomic="true"><span key={work.id}><strong>{work.title}</strong><small>{work.artist}</small></span></span>
       </button>
       <GalleryArtistLinks key={work.id} track={work} openLabel={musicDemoCopy[locale].openTrackLinks}
         groupLabel={musicDemoCopy[locale].socialLinks} closeLabel={copy.close} emptyLabel={copy.noArtistLinks} />
