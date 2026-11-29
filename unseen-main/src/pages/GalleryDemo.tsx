@@ -12,6 +12,7 @@ import GalleryExhibitionHeading from '@/components/GalleryExhibitionHeading';
 import GalleryMonthTimeline from '@/components/GalleryMonthTimeline';
 import GallerySectionNav from '@/components/GallerySectionNav';
 import GalleryPhotoHistory from '@/components/GalleryPhotoHistory';
+import GalleryInvitation from '@/components/GalleryInvitation';
 import { useI18n } from '@/i18n/I18nProvider';
 import { galleryDemoCopy } from '@/i18n/gallery-demo-copy';
 import { musicCopy } from '@/i18n/music-copy';
@@ -188,6 +189,8 @@ export default function GalleryDemo() {
           setDetail(work);
         }} />
     </div>
+
+    <GalleryInvitation kind={room} />
 
     <Dialog.Root open={detail !== null} onOpenChange={open => { if (!open) setDetail(null); }}>
       <Dialog.Portal container={screen.current}>
