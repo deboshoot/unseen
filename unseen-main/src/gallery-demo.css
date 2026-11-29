@@ -328,8 +328,11 @@ body:has(.gallery-demo) .site-navbar { display: none; }
   margin-top: -24px;
   border-color: #c9c5c06a;
   background: #15151880;
-  opacity: 1;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .18s ease,border-color .2s ease,background-color .2s ease;
 }
+.gallery-demo-photo-wall:is([data-controls-active='true'],:has(:focus-visible)) :is(.gallery-demo-prev,.gallery-demo-next) { opacity:1; pointer-events:auto; }
 .gallery-demo-photo-wall :is(.gallery-demo-prev, .gallery-demo-next):hover { border-color: #f4e6dc; background: #292629; }
 .gallery-demo-photo-wall .gallery-demo-prev { left: var(--photo-gutter); }
 .gallery-demo-photo-wall .gallery-demo-next { right: var(--photo-gutter); }

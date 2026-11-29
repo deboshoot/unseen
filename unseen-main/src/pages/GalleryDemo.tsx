@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Menu from '@radix-ui/react-dropdown-menu';
@@ -235,6 +235,14 @@ function GalleryRoom(props: RoomProps) {
 
 function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale }: RoomProps) {
   const works = exhibits.photo;
+  const controlsTimer = useRef<number>();
+  const [controlsActive, setControlsActive] = useState(false);
+  const showControls = useCallback(() => {
+    setControlsActive(true);
+    window.clearTimeout(controlsTimer.current);
+    controlsTimer.current = window.setTimeout(() => setControlsActive(false), 1600);
+  }, []);
+  useEffect(() => () => window.clearTimeout(controlsTimer.current), []);
   const [viewport, carousel] = useEmblaCarousel({
     align: 'center', loop: true, containScroll: false, startIndex, watchFocus: false, duration: reduced ? 0 : 24,
   });
@@ -310,7 +318,12 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale }: RoomP
       <span className="gallery-demo-photo-arc gallery-demo-photo-arc-left" />
     </div>
     <GalleryExhibitionHeading title={copy.photoHeading} collection={copy.collection} intro={copy.photoIntro} />
-    <div className="gallery-demo-photo-wall">{galleryCarousel}</div>
+    <div className="gallery-demo-photo-wall" data-controls-active={controlsActive}
+      onWheelCapture={showControls} onPointerDownCapture={event => { if (event.button === 0) showControls(); }}
+      onPointerMoveCapture={event => { if (event.buttons & 1) showControls(); }} onPointerUpCapture={showControls}
+      onKeyDownCapture={event => { if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') showControls(); }}>
+      {galleryCarousel}
+    </div>
     <WorkDock {...dock} secondaryAction={<button type="button" className="gallery-demo-dock-icon" aria-label={copy.sharePhoto}
       title={copy.sharePhoto} onClick={() => onShare(selected.id)}><Share size={20} aria-hidden="true" /></button>}>
       <p className="gallery-demo-photo-note">{copy.photoNotes[selected.id]}</p>
