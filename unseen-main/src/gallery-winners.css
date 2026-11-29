@@ -25,7 +25,7 @@
   grid-template-columns: 1fr auto;
   width:calc(100% - 2 * var(--gallery-gutter));
   max-width:none;
-  min-height:clamp(70px,5.5vw,112px);
+  min-height:clamp(66px,4.5vw,76px);
   margin: 0 auto;
   padding: env(safe-area-inset-top, 0px) 0 0;
   background: transparent;
@@ -46,18 +46,18 @@
   display:grid;
   grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
   align-items:start;
-  gap:0 clamp(28px,3vw,80px);
+  gap:0 clamp(24px,2.2vw,48px);
   width:100%;
   max-width:none;
-  padding:clamp(30px,3vw,72px) var(--gallery-gutter) clamp(40px,4vw,96px);
+  padding:clamp(24px,2vw,36px) var(--gallery-gutter) 44px;
   margin:0 auto;
   overflow:visible;
 }
-.listening-hero { width:100%; height:clamp(350px,30vw,840px); aspect-ratio:auto; margin:0; }
+.listening-hero { width:100%; max-width:min(760px,76svh); height:clamp(300px,min(23vw,38svh),400px); aspect-ratio:auto; margin:0; justify-self:end; }
 .listening-heading { top:0; left:20px; }
-.listening-heading h1 { font:700 clamp(44px,6vw,144px)/.98 'Outfit',sans-serif; letter-spacing:-.045em; }
+.listening-heading h1 { font:700 clamp(44px,5.5vw,76px)/.98 'Outfit',sans-serif; letter-spacing:-.045em; }
 .listening-heading b { color:#ff2f24; }
-.listening-heading small { margin-top:7px; font:300 clamp(27px,2.65vw,60px)/1.05 'Outfit',sans-serif; letter-spacing:-.035em; }
+.listening-heading small { margin-top:7px; font:300 clamp(24px,2vw,32px)/1.05 'Outfit',sans-serif; letter-spacing:-.035em; }
 .record-deck { overflow:visible; }
 .record-jacket { width:31%; left:66%; top:7%; transform:matrix(1,.085,-.095,1,0,0); }
 .record-jacket-face .record-art[data-work='demo-1'] img { object-position:75% 44%; }
@@ -66,22 +66,24 @@
 .deck-step { display:none; }
 .listening-player {
   width:100%;
+  max-width:560px;
   margin:0;
   align-self:center;
-  padding:clamp(24px,2.5vw,64px);
-  min-height:clamp(275px,22vw,540px);
-  grid-template-columns:minmax(0,1fr) clamp(51px,3.5vw,76px);
+  justify-self:start;
+  padding:clamp(22px,1.8vw,28px);
+  min-height:clamp(260px,18vw,300px);
+  grid-template-columns:minmax(0,1fr) 48px;
   grid-template-areas:'track share' 'seek seek' 'controls controls';
-  gap:clamp(13px,1.2vw,28px) 14px;
+  gap:12px 14px;
   border:1px solid #ffffff2c;
   border-radius:28px;
   background:linear-gradient(130deg,#1b1a1b,#101010 80%);
   box-shadow:inset 0 1px 1px #ffffff12,0 20px 50px #0005;
 }
-.listening-track-info { gap:0; min-height:clamp(75px,5vw,120px); }
-.listening-track-info strong { font:600 clamp(25px,2.2vw,48px)/1.1 'Outfit',sans-serif; overflow-wrap:anywhere; }
-.listening-track-info small { font:300 clamp(18px,1.4vw,30px)/1.3 'Outfit',sans-serif; margin-top:6px; color:#dedbd8; }
-.listening-share { width:clamp(51px,3.5vw,76px); height:clamp(51px,3.5vw,76px); background:#ffffff04; align-self:start; margin-top:5px; }
+.listening-track-info { gap:0; min-height:64px; }
+.listening-track-info strong { font:600 clamp(23px,1.8vw,30px)/1.1 'Outfit',sans-serif; overflow-wrap:anywhere; }
+.listening-track-info small { font:300 clamp(16px,1.2vw,19px)/1.3 'Outfit',sans-serif; margin-top:6px; color:#dedbd8; }
+.listening-share { width:48px; height:48px; background:#ffffff04; align-self:start; margin-top:5px; }
 .listening-share:disabled { opacity:.35; cursor:default; }
 .listening-player[data-links-open='true'] { width:calc(100% - 56px); }
 .listening-player[data-links-open='true'] .listening-controls { gap:clamp(12px,2.5vw,45px); }
@@ -96,27 +98,27 @@
 .gallery-artist-links a:focus-visible { outline:2px solid #ff8b73; outline-offset:3px; }
 @keyframes gallery-social-drop { from { opacity:0; transform:translateY(-24px) scale(.75); } to { opacity:1; transform:translateY(0) scale(1); } }
 .listening-seek { width:100%; grid-template-columns:1fr auto 1fr; grid-template-areas:'slider slider slider' 'elapsed wave duration'; gap:1px 6px; }
-.listening-scrubber { height:clamp(28px,2.4vw,48px); }
+.listening-scrubber { height:30px; }
 .listening-progress-line { inset-inline:5px; height:5px; background:#ffffff35; }
 .listening-progress-fill { background:#eee7de; }
 .listening-progress-head::before { width:12px; height:12px; }
-.listening-seek > span { font:300 clamp(18px,1.3vw,26px)/1.3 'Outfit',sans-serif; color:#dcd9d5; }
+.listening-seek > span { font:300 17px/1.3 'Outfit',sans-serif; color:#dcd9d5; }
 .listening-duration::before { content:none; }
 .listening-seek .music-waveform { width:70px; max-width:70px; height:10px; opacity:.3; gap:1px; }
 .listening-seek .music-waveform span { background:#9c6353; }
-.listening-controls { gap:clamp(30px,3vw,72px); padding:0; }
+.listening-controls { gap:clamp(24px,2.4vw,40px); padding:0; }
 .listening-controls button { width:42px; height:42px; }
 .listening-controls svg { width:23px; height:23px; }
-.listening-controls .listening-play { width:clamp(70px,5.2vw,112px); height:clamp(70px,5.2vw,112px); background:#f1ebe1; border:0; color:#080808; }
+.listening-controls .listening-play { width:clamp(64px,4.5vw,76px); height:clamp(64px,4.5vw,76px); background:#f1ebe1; border:0; color:#080808; }
 .listening-controls .listening-play svg { width:29px; height:29px; }
 .listening-controls .listening-play:enabled:hover { background:#fff; color:#080808; }
 .listening-play[aria-pressed='false'] svg { margin-left:4px; }
 .listening-unavailable { grid-area:seek; min-height:48px; text-align:left; }
-.listening-collection { grid-column:1 / -1; width:100%; margin:clamp(29px,3vw,72px) 0 0; }
-.listening-collection .winner-section-header { display:grid; grid-template-columns:minmax(0,1.3fr) auto auto; gap:68px; margin:0 0 36px; align-items:center; }
+.listening-collection { grid-column:1 / -1; width:100%; margin:clamp(24px,2vw,32px) 0 0; }
+.listening-collection .winner-section-header { display:grid; grid-template-columns:minmax(0,1.3fr) auto auto; gap:clamp(18px,2.5vw,48px); margin:0 0 28px; align-items:center; }
 .winner-section-title { border-left:3px solid #ff503a; padding-left:25px; margin-left:14px; }
-.listening-collection .winner-section-title h2 { font:700 clamp(36px,3.65vw,76px)/1.1 'DM Sans',sans-serif; letter-spacing:-.025em; }
-.winner-section-title p { margin-top:3px; color:#c7c4c1; font:300 21px/1.3 'Outfit',sans-serif; white-space:nowrap; }
+.listening-collection .winner-section-title h2 { font:700 clamp(32px,2.8vw,44px)/1.1 'DM Sans',sans-serif; letter-spacing:-.025em; }
+.winner-section-title p { margin-top:3px; color:#c7c4c1; font:300 clamp(16px,1.3vw,20px)/1.3 'Outfit',sans-serif; white-space:nowrap; }
 .winner-categories { display:flex; gap:14px; align-items:center; }
 .winner-categories button { display:flex; align-items:center; justify-content:center; gap:12px; height:48px; padding:0 22px; border:1px solid #ffffff30; border-radius:50px; color:#e5e0dc; font:300 19px/1 'Outfit',sans-serif; }
 .winner-categories svg { width:25px; height:25px; }
@@ -126,13 +128,13 @@
 .listening-browse span { font:300 18px/1 'Outfit',sans-serif; margin-right:6px; }
 .listening-browse button { width:57px; height:57px; border-color:#ffffff35; }
 .listening-browse button svg { width:26px; height:26px; }
-.monthly-winner { position:relative; isolation:isolate; overflow:hidden; height:clamp(270px,22.5vw,620px); border:1px solid #ffffff33; border-radius:29px; background:#110b09; }
+.monthly-winner { position:relative; isolation:isolate; overflow:hidden; height:clamp(240px,min(18vw,29svh),300px); border:1px solid #ffffff33; border-radius:29px; background:#110b09; }
 .monthly-winner-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 43%; }
 .monthly-winner-shade { position:absolute; inset:0; background:linear-gradient(90deg,#050505c9,#11080673 42%,transparent 68%,#0303035c); }
 .monthly-winner-copy { position:absolute; left:5.5%; top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:20px; }
 .monthly-winner-copy > div { display:flex; flex-direction:column; align-items:flex-start; }
 .monthly-winner-copy p { margin:0 0 10px; color:#f6bca9; font:600 15px/1.2 'Outfit',sans-serif; text-transform:uppercase; letter-spacing:.24em; }
-.monthly-winner-copy h3 { font:700 clamp(40px,4vw,88px)/1.03 'DM Sans',sans-serif; letter-spacing:-.035em; }
+.monthly-winner-copy h3 { font:700 clamp(36px,3vw,52px)/1.03 'DM Sans',sans-serif; letter-spacing:-.035em; }
 .monthly-winner-copy > div > span:not(.winner-month) { margin-top:4px; font:300 27px/1.2 'Outfit',sans-serif; color:#ff957d; }
 .winner-laurel { width:64px; height:122px; color:#ff755c; filter:drop-shadow(0 0 10px #ff482438); }
 .winner-laurel.is-mirrored { transform:scaleX(-1); }
@@ -160,7 +162,7 @@
 .previous-winners-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(17px,1.8vw,40px); }
 .previous-winners-cards li { min-width:0; list-style:none; }
 .previous-winners-cards button { position:relative; display:block; overflow:hidden; width:100%; text-align:left; border:1px solid #ffffff30; border-radius:24px; background:linear-gradient(#161515,#0d0c0c); }
-.previous-winners-cards .record-art { height:clamp(136px,12vw,360px); border-bottom:1px solid #ffffff15; }
+.previous-winners-cards .record-art { height:clamp(136px,10vw,190px); border-bottom:1px solid #ffffff15; }
 .previous-winners-cards .record-art img { object-position:center 43%; transition:transform .4s ease; }
 .previous-winner-caption { display:grid; padding:12px 25px 13px; }
 .previous-winner-caption time { color:#d3cfcb; font:300 15px/1.2 'Outfit',sans-serif; }
@@ -173,29 +175,6 @@
   .previous-winners-cards button:hover .record-art img { transform:scale(1.04); }
   .winner-months button:enabled:hover > span { border-color:#ff826a; }
   .winner-categories button:hover,.timeline-step:hover,.winner-play:enabled:hover { background-color:#6a211633; }
-}
-@media(min-width:1500px) {
-  .gallery-demo[data-room='music'] .gallery-demo-logo img { width:clamp(41px,2.8vw,64px); height:clamp(41px,2.8vw,64px); }
-  .gallery-demo[data-room='music'] .gallery-demo-logo span { font-size:clamp(23px,1.7vw,40px); }
-  .gallery-demo[data-room='music'] .gallery-demo-header-actions { gap:clamp(35px,3vw,72px); }
-  .listening-controls > button:not(.listening-play) { width:56px; height:56px; }
-  .listening-controls svg { width:clamp(23px,1.7vw,36px); height:clamp(23px,1.7vw,36px); }
-  .listening-controls .listening-play svg { width:clamp(29px,2vw,44px); height:clamp(29px,2vw,44px); }
-  .winner-section-title p { font-size:clamp(21px,1.45vw,30px); }
-  .listening-collection .winner-section-header { margin-bottom:clamp(36px,3vw,72px); }
-  .monthly-winner-copy { gap:clamp(20px,2vw,48px); }
-  .monthly-winner-copy p { font-size:clamp(15px,1.1vw,24px); }
-  .monthly-winner-copy > div > span:not(.winner-month) { font-size:clamp(27px,2vw,44px); }
-  .winner-laurel { width:clamp(64px,5vw,112px); height:clamp(122px,9.5vw,210px); }
-  .monthly-winner-copy .winner-month { margin-top:clamp(12px,1.4vw,32px); font-size:clamp(19px,1.4vw,28px); }
-  .winner-play { width:clamp(54px,4vw,88px); height:clamp(54px,4vw,88px); }
-  .winner-play svg { width:clamp(23px,1.8vw,40px); height:clamp(23px,1.8vw,40px); }
-  .previous-winners-heading { margin-block:clamp(28px,2.5vw,56px); }
-  .previous-winners-heading h3 { font-size:clamp(28px,2.2vw,48px); }
-  .previous-winners-heading button { font-size:clamp(18px,1.4vw,28px); }
-  .previous-winner-caption { padding:clamp(16px,1.5vw,32px); }
-  .previous-winner-caption strong { font-size:clamp(24px,1.8vw,40px); }
-  .previous-winner-caption time,.previous-winner-caption small { font-size:clamp(15px,1.2vw,24px); }
 }
 @media(max-width:1199px) and (min-width:701px) {
   .listening-room { padding-inline:30px; gap:0 24px; }
