@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GalleryExhibitionHeading from '@/components/GalleryExhibitionHeading';
 import GalleryMonthTimeline from '@/components/GalleryMonthTimeline';
+import GallerySectionNav from '@/components/GallerySectionNav';
 import { useI18n } from '@/i18n/I18nProvider';
 import { galleryDemoCopy } from '@/i18n/gallery-demo-copy';
 import { musicCopy } from '@/i18n/music-copy';
@@ -153,10 +154,7 @@ export default function GalleryDemo() {
           <img src="/unseen-logo-transparent.png" alt="" width={29} height={29} />
           <span aria-hidden="true">UNSEEN</span>
         </Link>
-        <div className="gallery-demo-mode" role="group" aria-label={copy.categories}>
-          <button type="button" aria-pressed={room === 'music'} onClick={() => setRoom('music')}>{copy.music}</button>
-          <button type="button" aria-pressed={room === 'photo'} onClick={() => setRoom('photo')}>{copy.photo}</button>
-        </div>
+        <GallerySectionNav active={room} copy={copy} onChange={setRoom} />
         <div className="gallery-demo-header-actions">
           <LanguageSwitcher />
           <Menu.Root modal={false}>
@@ -181,7 +179,7 @@ export default function GalleryDemo() {
       </header>
 
       <GalleryRoom key={room} room={room} copy={copy} sound={musicCopy[locale]} reduced={reduced} detailOpen={detail !== null}
-        onShowPhoto={() => setRoom('photo')} locale={locale}
+        locale={locale}
         onArtworkColor={setArtworkColor}
         onEnableMotion={() => setAnimations(true)}
         startIndex={Math.max(0, room === 'photo' ? linkedPhotoIndex : linkedMusicIndex)}
@@ -223,7 +221,6 @@ type RoomProps = {
   reduced: boolean;
   detailOpen: boolean;
   onEnableMotion: () => void;
-  onShowPhoto: () => void;
   onArtworkColor: (color: string) => void;
   locale: Locale;
   startIndex: number;

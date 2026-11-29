@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Award, CalendarDays, Camera, ChevronLeft, ChevronRight, Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { ArrowRight, Award, CalendarDays, ChevronLeft, ChevronRight, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { musicDemoCopy } from '@/i18n/music-demo-copy';
 import type { Locale } from '@/i18n';
 import type { MusicSocials } from '@/lib/music-links';
@@ -27,7 +27,6 @@ type Props = {
   reduced: boolean;
   detailOpen: boolean;
   onEnableMotion: () => void;
-  onShowPhoto: () => void;
   onArtworkColor: (color: string) => void;
   locale: Locale;
   onOpen: (work: Work, button: HTMLButtonElement) => void;
@@ -113,7 +112,7 @@ function Laurel({ mirror = false }: { mirror?: boolean }) {
   </svg>;
 }
 
-export default function GalleryMusicRoom({ works, copy, sound, reduced, startIndex, detailOpen, onOpen, onEnableMotion, onShowPhoto, onArtworkColor, locale }: Props) {
+export default function GalleryMusicRoom({ works, copy, sound, reduced, startIndex, detailOpen, onOpen, onEnableMotion, onArtworkColor, locale }: Props) {
   const transport = useGalleryTransport(works, startIndex, reduced, sound.audioError);
   const { index, selectedIndex, isChangingRecord, phase, audio, stop, wantsPlay } = transport;
   const work = works[index];
@@ -207,10 +206,6 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
     <section className="listening-collection" aria-labelledby="gallery-winners">
       <header className="winner-section-header">
         <div className="winner-section-title"><h2 id="gallery-winners">{copy.winners}</h2><p>{copy.winnersIntro}</p></div>
-        <div className="winner-categories" role="group" aria-label={copy.categories}>
-          <button type="button" aria-pressed="true"><Music2 />{copy.musicLabel}</button>
-          <button type="button" aria-pressed="false" onClick={onShowPhoto}><Camera />{copy.photography}</button>
-        </div>
         <div className="listening-browse"><span>{String(selectedIndex + 1).padStart(2, '0')} <i>/</i> {String(works.length).padStart(2, '0')}</span>
           <button aria-label={copy.previous} onClick={() => skip(-1)}><ChevronLeft size={17} /></button>
           <button aria-label={copy.next} onClick={() => skip(1)}><ChevronRight size={17} /></button>
