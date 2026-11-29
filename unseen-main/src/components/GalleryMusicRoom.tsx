@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Award, CalendarDays, ChevronLeft, ChevronRight, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Award, CalendarDays, ChevronLeft, ChevronRight, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { musicDemoCopy } from '@/i18n/music-demo-copy';
 import type { Locale } from '@/i18n';
 import type { MusicSocials } from '@/lib/music-links';
@@ -16,7 +16,7 @@ import chassis from '@/assets/gallery-demo/turntable-chassis-clean.webp';
 import tonearm from '@/assets/gallery-demo/turntable-tonearm-clean.webp';
 import vinyl from '@/assets/gallery-demo/record-grooves.webp';
 
-type Work = MusicSocials & { id: string; title: string; artist: string; image: string; audio?: string };
+type Work = MusicSocials & { id: string; title: string; artist: string; image: string; cover_url?: string; audio?: string };
 const recordChangeStyle = Object.fromEntries(Object.entries(galleryRecordChangeDuration)
   .map(([phase, duration]) => ['--record-' + phase + '-duration', duration + 'ms'])) as CSSProperties;
 type Props = {
@@ -236,10 +236,19 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
       </div>
       <ul id="music-winners" className="previous-winners-cards" data-expanded={expanded}>
         {(expanded ? previous : previous.slice(0, 3)).map(({ item, i }) => <li key={item.id}>
-          <button type="button" aria-label={(item.audio ? sound.play : copy.select) + ' · ' + item.title + ' · ' + item.artist} onClick={() => playWork(i)}>
-            <CoverArt work={item} lazy={i >= 4} />
-            <span className="previous-winner-caption"><time dateTime={workMonth(i).toISOString().slice(0, 7)}>{formatMonth(workMonth(i))}</time><strong>{item.title}</strong><small>{item.artist}</small></span>
-            <span className="previous-winner-play" aria-hidden="true"><Play /></span>
+          <button type="button" className="previous-album" aria-label={(item.audio ? sound.play : copy.select) + ' · ' + item.title + ' · ' + item.artist} onClick={() => playWork(i)}>
+            <span className="previous-album-artwork" aria-hidden="true">
+              <span className="previous-album-shadow" />
+              <span className="previous-album-object">
+                <span className="previous-album-disc"><img src={vinyl} alt="" draggable={false} loading="lazy" /></span>
+                <span className="previous-album-spine" />
+                <span className="previous-album-front"><img src={item.cover_url || item.image} alt="" draggable={false} loading="lazy" /></span>
+              </span>
+            </span>
+            <span className="previous-winner-caption">
+              <time dateTime={workMonth(i).toISOString().slice(0, 7)}>{formatMonth(workMonth(i))}</time><strong>{item.title}</strong><small>{item.artist}</small>
+              <span className="previous-winner-play" aria-hidden="true">{item.audio ? <Play /> : <ArrowUpRight />}</span>
+            </span>
           </button>
         </li>)}
       </ul>

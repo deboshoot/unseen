@@ -159,20 +159,31 @@
 .previous-winners-heading h3 { font:600 28px/1.2 var(--font-display,sans-serif); letter-spacing:-.025em; }
 .previous-winners-heading button { display:flex; align-items:center; gap:12px; font:400 18px/1.2 var(--font-body,sans-serif); }
 .previous-winners-heading svg { width:24px; height:24px; }
-.previous-winners-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(17px,1.8vw,40px); }
+.previous-winners-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(24px,4vw,64px); margin:0; padding:14px 0 20px; }
 .previous-winners-cards li { min-width:0; list-style:none; }
-.previous-winners-cards button { position:relative; display:block; overflow:hidden; width:100%; text-align:left; border:1px solid #ffffff30; border-radius:24px; background:linear-gradient(#161515,#0d0c0c); }
-.previous-winners-cards .record-art { height:clamp(136px,10vw,190px); border-bottom:1px solid #ffffff15; }
-.previous-winners-cards .record-art img { object-position:center 43%; transition:transform .4s ease; }
-.previous-winner-caption { display:grid; padding:12px 25px 13px; }
+.previous-album { position:relative; display:block; width:100%; max-width:420px; margin:0 auto; padding:0; border:0; border-radius:4px; background:transparent; text-align:left; }
+.previous-album-artwork { position:relative; display:block; width:100%; aspect-ratio:1.13; perspective:1000px; }
+.previous-album-object { position:absolute; top:4%; left:8%; width:76%; aspect-ratio:1; transform-style:preserve-3d; transform:rotateX(4deg) rotateY(14deg) rotateZ(-2deg); transition:transform .45s cubic-bezier(.22,1,.36,1); }
+.previous-album-front { position:absolute; inset:0; overflow:hidden; border-radius:2px; background:#171717; transform:translateZ(6px); backface-visibility:hidden; box-shadow:0 1px 3px #0007; }
+.previous-album-front img { display:block; width:100%; height:100%; object-fit:cover; }
+.previous-album-front::after { content:''; position:absolute; inset:0; border:1px solid #ffffff20; background:linear-gradient(105deg,#ffffff15,transparent 18%,#00000008 70%,#0002); pointer-events:none; }
+.previous-album-spine { position:absolute; top:0; bottom:0; left:0; width:12px; background:linear-gradient(90deg,#141414,#393735 65%,#222); border-block:1px solid #ffffff15; transform:translateX(-50%) rotateY(-90deg); }
+.previous-album-disc { position:absolute; top:2%; left:21%; width:96%; aspect-ratio:1; overflow:hidden; border-radius:50%; background:#090909; box-shadow:1px 3px 7px #0009; transform:translateZ(-4px); transition:transform .45s cubic-bezier(.22,1,.36,1); }
+.previous-album-disc img { display:block; width:100%; height:100%; }
+.previous-album-shadow { position:absolute; left:7%; right:4%; bottom:1%; height:8%; border-radius:50%; background:#0008; filter:blur(10px); transform:rotate(-2deg); }
+.previous-winner-caption { display:grid; grid-template-columns:minmax(0,1fr) 38px; gap:3px 12px; padding:8px 8% 0; }
+.previous-winner-caption > time,.previous-winner-caption > strong,.previous-winner-caption > small { grid-column:1; }
 .previous-winner-caption time { color:#d3cfcb; font:400 15px/1.2 var(--font-body,sans-serif); }
-.previous-winner-caption strong { font:600 24px/1.2 var(--font-display,sans-serif); letter-spacing:-.025em; margin-top:4px; }
-.previous-winner-caption small { color:#ccc7c3; font:400 15px/1.2 var(--font-body,sans-serif); margin-top:3px; }
-.previous-winner-play { position:absolute; right:17px; bottom:35px; display:grid; place-items:center; width:33px; height:33px; border:1px solid #eee8de; border-radius:50%; }
-.previous-winner-play svg { width:16px; height:16px; fill:currentColor; margin-left:2px; }
+.previous-winner-caption strong { font:600 24px/1.2 var(--font-display,sans-serif); letter-spacing:-.025em; margin-top:2px; overflow-wrap:anywhere; }
+.previous-winner-caption small { color:#aaa6a1; font:400 15px/1.2 var(--font-body,sans-serif); }
+.previous-winner-play { display:grid; grid-column:2; grid-row:1 / 4; place-self:center end; place-items:center; width:38px; height:38px; border:1px solid #ffffff35; border-radius:50%; color:#f5f0ec; }
+.previous-winner-play svg { width:16px; height:16px; }
+.previous-winner-play .lucide-play { fill:currentColor; margin-left:2px; }
 .gallery-demo[data-room='music'] button:focus-visible { outline:2px solid #ff8b73; outline-offset:5px; }
 @media(hover:hover) {
-  .previous-winners-cards button:hover .record-art img { transform:scale(1.04); }
+  .previous-album:hover .previous-album-object,.previous-album:focus-visible .previous-album-object { transform:translateY(-6px) rotateX(2deg) rotateY(4deg); }
+  .previous-album:hover .previous-album-disc,.previous-album:focus-visible .previous-album-disc { transform:translate3d(12px,0,-4px); }
+  .previous-album:hover .previous-winner-play { border-color:hsl(var(--primary)/.6); color:hsl(var(--primary)); }
   .winner-months button:enabled:hover > span { color:#f5f0ec; }
   .timeline-step:enabled:hover { border-color:hsl(var(--primary)/.45); color:hsl(var(--primary)); background-color:hsl(var(--foreground)/.04); }
   .winner-play:enabled:hover { background-color:#6a211633; }
@@ -261,17 +272,14 @@
   .previous-winners-heading h3 { font-size:24px; }
   .previous-winners-heading button { max-width:145px; font-size:13px; gap:5px; }
   .previous-winners-heading svg { width:20px; flex:none; }
-  .previous-winners-cards { display:flex; gap:13px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; padding:1px 0 8px; }
+  .previous-winners-cards { display:flex; gap:18px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; padding:16px 0 18px; }
   .previous-winners-cards li { flex:0 0 78%; scroll-snap-align:start; }
   .previous-winners-cards[data-expanded='true'] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); overflow:visible; }
-  .previous-winners-cards button { border-radius:18px; }
-  .previous-winners-cards .record-art { height:135px; }
-  .previous-winner-caption { padding:12px 16px; }
-  .previous-winner-caption strong { font-size:23px; padding-right:30px; }
+  .previous-winner-caption { padding:8px 8% 0; }
+  .previous-winner-caption strong { font-size:23px; }
   .previous-winner-caption time,.previous-winner-caption small { font-size:13px; }
-  .previous-winner-play { right:13px; bottom:32px; width:29px; height:29px; }
-  .previous-winners-cards[data-expanded='true'] .record-art { height:105px; }
-  .previous-winners-cards[data-expanded='true'] .previous-winner-caption { padding-inline:10px; }
+  .previous-winner-play { width:34px; height:34px; }
+  .previous-winners-cards[data-expanded='true'] .previous-winner-caption { grid-template-columns:minmax(0,1fr); padding-inline:4px; }
   .previous-winners-cards[data-expanded='true'] .previous-winner-caption strong { font-size:18px; padding-right:23px; }
-  .previous-winners-cards[data-expanded='true'] .previous-winner-play { width:25px; height:25px; right:8px; }
+  .previous-winners-cards[data-expanded='true'] .previous-winner-play { grid-column:1; grid-row:4; place-self:start; width:30px; height:30px; margin-top:6px; }
 }

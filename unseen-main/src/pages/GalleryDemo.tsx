@@ -40,7 +40,7 @@ import '@/gallery-winners.css';
 const ease = [0.22, 1, 0.36, 1] as const;
 
 type Room = 'music' | 'photo';
-type Exhibit = MusicSocials & { id: string; title: string; artist: string; image: string; audio?: string };
+type Exhibit = MusicSocials & { id: string; title: string; artist: string; image: string; cover_url?: string; audio?: string };
 type Copy = (typeof galleryDemoCopy)['it'];
 type PhotoId = keyof Copy['photoNotes'];
 type PhotoExhibit = Exhibit & { id: PhotoId };
