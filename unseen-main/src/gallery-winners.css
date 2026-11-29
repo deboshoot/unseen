@@ -1,17 +1,24 @@
 /* The music exhibition follows the supplied winners-gallery reference. */
+@property --gallery-cover-color {
+  syntax:'<color>';
+  inherits:true;
+  initial-value:#737373;
+}
 .gallery-demo[data-room='music'] {
   --gallery-accent: #ff432f;
   background: #060606;
   color: #f5f4f2;
   font-family: 'Outfit', sans-serif;
+  transition:--gallery-cover-color .8s ease;
 }
+.gallery-demo[data-room='music'][data-motion='reduced'] { transition:none; }
 .gallery-demo[data-room='music']::after {
   position:fixed;
   inset:0;
   background:
-    radial-gradient(ellipse 85% 65% at 23% 32%, #611b1380, transparent 80%),
-    radial-gradient(ellipse 75% 65% at 78% 85%, #49110c66, transparent 80%),
-    linear-gradient(120deg, #080606, #100705 50%, #070606);
+    radial-gradient(ellipse 85% 65% at 23% 32%, color-mix(in srgb, var(--gallery-cover-color) 40%, transparent), transparent 80%),
+    radial-gradient(ellipse 75% 65% at 78% 85%, color-mix(in srgb, var(--gallery-cover-color) 27%, transparent), transparent 80%),
+    linear-gradient(120deg, color-mix(in srgb, var(--gallery-cover-color) 8%, #060606), color-mix(in srgb, var(--gallery-cover-color) 14%, #060606) 50%, color-mix(in srgb, var(--gallery-cover-color) 8%, #060606));
 }
 .gallery-demo[data-room='music'] .gallery-demo-header {
   grid-template-columns: 1fr auto;
@@ -34,6 +41,7 @@
 .record-menu-links { border-bottom:1px solid #fff2; padding-bottom:5px; margin-bottom:5px; }
 .listening-room {
   --gallery-width: 100%;
+  --sleeve-tint:var(--gallery-cover-color);
   display:grid;
   grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
   align-items:start;

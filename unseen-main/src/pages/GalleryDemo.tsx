@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Menu from '@radix-ui/react-dropdown-menu';
@@ -13,6 +13,7 @@ import { galleryDemoCopy } from '@/i18n/gallery-demo-copy';
 import { musicCopy } from '@/i18n/music-copy';
 import type { Locale } from '@/i18n';
 import type { MusicSocials } from '@/lib/music-links';
+import { neutralCoverColor } from '@/lib/cover-color';
 import { adminGalleryDemoPath } from '@/lib/auth-redirect';
 import { demoTracks } from '@/lib/music';
 import afterhours from '@/assets/gallery-demo/afterhours.webp';
@@ -84,6 +85,7 @@ export default function GalleryDemo() {
   const copy = galleryDemoCopy[locale];
   const systemReduced = useSyncExternalStore(watchMotionPreference, prefersReducedMotion);
   const [recordMotion, setRecordMotion] = useState(readRecordMotion);
+  const [artworkColor, setArtworkColor] = useState(neutralCoverColor);
   const params = new URLSearchParams(search);
   const linkedPhotoIndex = exhibits.photo.findIndex(work => work.id === params.get(exhibitLinkKeys.photo));
   const linkedMusicIndex = exhibits.music.findIndex(work => work.id === params.get(exhibitLinkKeys.music));
@@ -136,7 +138,8 @@ export default function GalleryDemo() {
     { to: '/campionato', label: copy.tournaments }, { to: '/gallery', label: t('nav.gallery') },
   ];
 
-  return <main className="gallery-demo" data-room={room} data-motion={reduced ? 'reduced' : 'full'} ref={screen} onPointerMove={event => {
+  return <main className="gallery-demo" data-room={room} data-motion={reduced ? 'reduced' : 'full'} ref={screen}
+    style={{ '--gallery-cover-color': artworkColor } as CSSProperties} onPointerMove={event => {
     if (room === 'photo' && !reduced && event.pointerType === 'mouse') cameraX.set((event.clientX / window.innerWidth - 0.5) * -16);
   }} onPointerLeave={() => cameraX.set(0)}>
     <motion.img className="gallery-demo-stage-wall" src={wall} alt="" width={1440} height={810} draggable={false}
@@ -177,6 +180,7 @@ export default function GalleryDemo() {
 
       <GalleryRoom key={room} room={room} copy={copy} sound={musicCopy[locale]} reduced={reduced} detailOpen={detail !== null}
         onShowPhoto={() => setRoom('photo')} locale={locale}
+        onArtworkColor={setArtworkColor}
         onEnableMotion={() => setAnimations(true)}
         startIndex={Math.max(0, room === 'photo' ? linkedPhotoIndex : linkedMusicIndex)}
         onShare={id => void copyLink(id)} onOpen={(work, button) => {
@@ -218,6 +222,7 @@ type RoomProps = {
   detailOpen: boolean;
   onEnableMotion: () => void;
   onShowPhoto: () => void;
+  onArtworkColor: (color: string) => void;
   locale: Locale;
   startIndex: number;
   onShare: (id: string) => void;

@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Award, CalendarDays, Camera, ChevronLeft, ChevronRight, Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { musicDemoCopy } from '@/i18n/music-demo-copy';
 import type { Locale } from '@/i18n';
 import type { MusicSocials } from '@/lib/music-links';
+import { loadCoverColor } from '@/lib/cover-color';
 import type { galleryDemoCopy } from '@/i18n/gallery-demo-copy';
 import type { musicCopy } from '@/i18n/music-copy';
 import { useGalleryTransport, type GalleryPhase } from '@/hooks/useGalleryTransport';
@@ -23,20 +24,13 @@ type Props = {
   detailOpen: boolean;
   onEnableMotion: () => void;
   onShowPhoto: () => void;
+  onArtworkColor: (color: string) => void;
   locale: Locale;
   onOpen: (work: Work, button: HTMLButtonElement) => void;
 };
 
-// The opening pair follows the red and blue portrait treatment of the reference.
-const lighting: Record<string, string> = {
-  'demo-1': '#ae3f31', 'demo-2': '#326bb0', 'smoked-glass': '#bf512a',
-  reflections: '#df7438', 'night-crossing': '#ce6337', 'grey-tide': '#747e86',
-  helix: '#93928e', quiet: '#948c80',
-};
-
 function CoverArt({ work, lazy = false }: { work: Work; lazy?: boolean }) {
-  return <span className="record-art" data-work={work.id}
-    style={{ '--art-color': lighting[work.id] } as CSSProperties}>
+  return <span className="record-art" data-work={work.id}>
     <img src={work.image} alt="" draggable={false} loading={lazy ? 'lazy' : 'eager'} />
   </span>;
 }
@@ -109,7 +103,7 @@ function Laurel({ mirror = false }: { mirror?: boolean }) {
   </svg>;
 }
 
-export default function GalleryMusicRoom({ works, copy, sound, reduced, startIndex, detailOpen, onOpen, onEnableMotion, onShowPhoto, locale }: Props) {
+export default function GalleryMusicRoom({ works, copy, sound, reduced, startIndex, detailOpen, onOpen, onEnableMotion, onShowPhoto, onArtworkColor, locale }: Props) {
   const transport = useGalleryTransport(works, startIndex, reduced, sound.audioError);
   const { index, phase, audio, stop, wantsPlay } = transport;
   const work = works[index];
@@ -121,6 +115,11 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
 
   useEffect(() => { if (detailOpen) stop(); }, [detailOpen, stop]);
   useEffect(() => {
+    let current = true;
+    void loadCoverColor(work.image).then(color => { if (current) onArtworkColor(color); });
+    return () => { current = false; };
+  }, [work.image, onArtworkColor]);
+  useEffect(() => {
     for (const offset of [-1, 1]) {
       const img = new Image();
       img.src = works[(index + offset + works.length) % works.length].image;
@@ -128,7 +127,6 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
     }
   }, [index, works]);
   useEffect(() => { setMonthShift(0); }, [index]);
-  const tint = lighting[work.id] ?? '#a77763';
   const open = (item: Work, button: HTMLButtonElement) => { stop(); onOpen(item, button); };
   const showTurntable = () => {
     if (reduced || !stage.current) return;
@@ -152,8 +150,7 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
     if (next === index) transport.toggle();
     else { transport.select(next); if (!wantsPlay && works[next].audio) transport.toggle(); }
   };
-  return <section className="gallery-demo-music listening-room" data-phase={phase} data-wants-play={wantsPlay} aria-label={copy.musicLabel}
-    style={{ '--sleeve-tint': tint } as CSSProperties}>
+  return <section className="gallery-demo-music listening-room" data-phase={phase} data-wants-play={wantsPlay} aria-label={copy.musicLabel}>
     <div className="listening-hero">
       <div className="listening-heading">
         <h1>{copy.title}<b aria-hidden="true">.</b><small>{copy.qualifier}</small></h1>
