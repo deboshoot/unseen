@@ -10,6 +10,8 @@ const it = {
   photoHeading: ['Galleria', 'Fotografica'], sharePhoto: 'Copia il link alla fotografia',
   shareTrack: 'Copia il link al brano', noExcerpt: 'Estratto audio non disponibile',
   recordMotion: 'Animazioni del giradischi', enableMotion: 'Attiva animazioni',
+  winnersIntro: 'Gli artisti che hanno vinto i tornei mensili.', photography: 'Fotografia',
+  monthlyWinner: 'Vincitore del mese', previousWinners: 'Vincitori precedenti', winnerMonths: 'Vincitori per mese', earlierMonths: 'Mesi precedenti', laterMonths: 'Mesi successivi',
   photoNotes: {
     'still-water': 'Un incontro tra silenzio e altitudine, dove la luce disegna i confini tra cielo e terra.',
     spiral: 'La luce attraversa la scala e fa emergere la geometria delle sue linee.',
@@ -34,6 +36,8 @@ export const galleryDemoCopy: Record<Locale, typeof it> = {
     photoHeading: ['Photography', 'Gallery'], sharePhoto: 'Copy link to photograph',
     shareTrack: 'Copy link to track', noExcerpt: 'Audio excerpt unavailable',
     recordMotion: 'Turntable animations', enableMotion: 'Enable animations',
+    winnersIntro: 'The artists who won the monthly tournaments.', photography: 'Photography',
+    monthlyWinner: 'Winner of the month', previousWinners: 'Previous winners', winnerMonths: 'Winners by month', earlierMonths: 'Earlier months', laterMonths: 'Later months',
     photoNotes: {
       'still-water': 'Silence meets altitude, where light draws the boundary between sky and earth.',
       spiral: 'Light crosses the staircase and reveals the geometry of its lines.',
@@ -55,6 +59,8 @@ export const galleryDemoCopy: Record<Locale, typeof it> = {
     photoHeading: ['Galería', 'Fotográfica'], sharePhoto: 'Copiar enlace a la fotografía',
     shareTrack: 'Copiar enlace a la pista', noExcerpt: 'Fragmento de audio no disponible',
     recordMotion: 'Animaciones del tocadiscos', enableMotion: 'Activar animaciones',
+    winnersIntro: 'Los artistas que ganaron los torneos mensuales.', photography: 'Fotografía',
+    monthlyWinner: 'Ganador del mes', previousWinners: 'Ganadores anteriores', winnerMonths: 'Ganadores por mes', earlierMonths: 'Meses anteriores', laterMonths: 'Meses siguientes',
     photoNotes: {
       'still-water': 'Un encuentro entre silencio y altitud, donde la luz traza el límite entre el cielo y la tierra.',
       spiral: 'La luz atraviesa la escalera y revela la geometría de sus líneas.',
@@ -76,6 +82,8 @@ export const galleryDemoCopy: Record<Locale, typeof it> = {
     photoHeading: ['Galerie', 'Photographique'], sharePhoto: 'Copier le lien vers la photographie',
     shareTrack: 'Copier le lien vers le morceau', noExcerpt: 'Extrait audio indisponible',
     recordMotion: 'Animations de la platine', enableMotion: 'Activer les animations',
+    winnersIntro: 'Les artistes qui ont remporté les tournois mensuels.', photography: 'Photographie',
+    monthlyWinner: 'Lauréat du mois', previousWinners: 'Lauréats précédents', winnerMonths: 'Lauréats par mois', earlierMonths: 'Mois précédents', laterMonths: 'Mois suivants',
     photoNotes: {
       'still-water': 'Une rencontre entre silence et altitude, où la lumière dessine la frontière entre ciel et terre.',
       spiral: 'La lumière traverse l’escalier et révèle la géométrie de ses lignes.',
@@ -97,6 +105,8 @@ export const galleryDemoCopy: Record<Locale, typeof it> = {
     photoHeading: ['Galerie für', 'Fotografie'], sharePhoto: 'Link zum Foto kopieren',
     shareTrack: 'Link zum Titel kopieren', noExcerpt: 'Kein Audioausschnitt verfügbar',
     recordMotion: 'Plattenspieler-Animationen', enableMotion: 'Animationen aktivieren',
+    winnersIntro: 'Die Gewinner der monatlichen Turniere.', photography: 'Fotografie',
+    monthlyWinner: 'Gewinner des Monats', previousWinners: 'Bisherige Gewinner', winnerMonths: 'Gewinner nach Monat', earlierMonths: 'Frühere Monate', laterMonths: 'Spätere Monate',
     photoNotes: {
       'still-water': 'Stille trifft auf Höhe, wo das Licht die Grenze zwischen Himmel und Erde zeichnet.',
       spiral: 'Licht fällt auf die Treppe und legt die Geometrie ihrer Linien frei.',

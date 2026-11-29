@@ -14,8 +14,10 @@ import { musicCopy } from '@/i18n/music-copy';
 import { adminGalleryDemoPath } from '@/lib/auth-redirect';
 import { demoTracks } from '@/lib/music';
 import afterhours from '@/assets/gallery-demo/afterhours.webp';
-import novaPortrait from '@/assets/gallery-demo/nova-portrait.webp';
-import lyraPortrait from '@/assets/gallery-demo/lyra-portrait.webp';
+import winnerPortrait from '@/assets/gallery-demo/winner-nova.webp';
+import bluePortrait from '@/assets/gallery-demo/winner-lyra.webp';
+import redPortrait from '@/assets/gallery-demo/winner-kaze.webp';
+import echoesPortrait from '@/assets/gallery-demo/winner-mira.webp';
 import glass from '@/assets/gallery-demo/vetro-fume.webp';
 import reflection from '@/assets/gallery-demo/riflessi.webp';
 import stillWater from '@/assets/gallery-demo/acqua-ferma.webp';
@@ -27,6 +29,7 @@ import wall from '@/assets/gallery-demo/parete-grafite.webp';
 import glassAudio from '@/assets/gallery-demo/vetro-fume-estratto.wav';
 import reflectionAudio from '@/assets/gallery-demo/riflessi-estratto.wav';
 import '@/gallery-demo.css';
+import '@/gallery-winners.css';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -39,10 +42,10 @@ type SoundCopy = (typeof musicCopy)['it'];
 
 const exhibits: { music: Exhibit[]; photo: PhotoExhibit[] } = {
   music: [
-    { id: demoTracks[0].id, title: demoTracks[0].title, artist: demoTracks[0].artist, audio: demoTracks[0].audio_url, image: novaPortrait },
-    { id: demoTracks[1].id, title: demoTracks[1].title, artist: demoTracks[1].artist, audio: demoTracks[1].audio_url, image: lyraPortrait },
-    { id: 'smoked-glass', title: 'Vetro fumé', artist: 'OMBRA', image: glass, audio: glassAudio },
-    { id: 'reflections', title: 'Riflessi', artist: 'ÉCO', image: reflection, audio: reflectionAudio },
+    { id: demoTracks[0].id, title: demoTracks[0].title, artist: demoTracks[0].artist, audio: demoTracks[0].audio_url, image: winnerPortrait },
+    { id: demoTracks[1].id, title: demoTracks[1].title, artist: demoTracks[1].artist, audio: demoTracks[1].audio_url, image: bluePortrait },
+    { id: 'smoked-glass', title: 'Redline', artist: 'KAZE', image: redPortrait, audio: glassAudio },
+    { id: 'reflections', title: 'Echoes', artist: 'MIRA', image: echoesPortrait, audio: reflectionAudio },
     { id: 'night-crossing', title: 'Passaggio notturno', artist: 'NOVA', image: afterhours },
     { id: 'grey-tide', title: 'Marea grigia', artist: 'Milo Riva', image: winterSea },
     { id: 'helix', title: 'Elica', artist: 'Ada Ferri', image: spiral },
@@ -143,9 +146,6 @@ export default function GalleryDemo() {
           <img src="/unseen-logo-transparent.png" alt="" width={29} height={29} />
           <span aria-hidden="true">UNSEEN</span>
         </Link>
-        {room === 'music' && <nav className="record-navigation" aria-label={copy.menu}>
-          {navigation.map(link => <Link key={link.to} to={link.to}>{link.label}</Link>)}
-        </nav>}
         <div className="gallery-demo-mode" role="group" aria-label={copy.categories}>
           <button type="button" aria-pressed={room === 'music'} onClick={() => setRoom('music')}>{copy.music}</button>
           <button type="button" aria-pressed={room === 'photo'} onClick={() => setRoom('photo')}>{copy.photo}</button>
@@ -156,7 +156,7 @@ export default function GalleryDemo() {
             <Menu.Trigger className="gallery-demo-menu-trigger" aria-label={copy.menu}><MenuIcon size={24} strokeWidth={1.45} aria-hidden="true" /></Menu.Trigger>
             <Menu.Portal container={screen.current}>
               <Menu.Content className="gallery-demo-menu" align="end" sideOffset={7} collisionPadding={12}>
-                {room === 'music' && <div className="record-mobile-links">
+                {room === 'music' && <div className="record-menu-links">
                   {navigation.map(link => <Menu.Item key={link.to} asChild><Link to={link.to}>{link.label}</Link></Menu.Item>)}
                 </div>}
                 {room === 'music' && <Menu.Item onSelect={() => setRoom('photo')}>{copy.photo}</Menu.Item>}
@@ -174,6 +174,7 @@ export default function GalleryDemo() {
       </header>
 
       <GalleryRoom key={room} room={room} copy={copy} sound={musicCopy[locale]} reduced={reduced} detailOpen={detail !== null}
+        onShowPhoto={() => setRoom('photo')} locale={locale}
         onEnableMotion={() => setAnimations(true)}
         startIndex={Math.max(0, room === 'photo' ? linkedPhotoIndex : linkedMusicIndex)}
         onShare={id => void copyLink(id)} onOpen={(work, button) => {
@@ -214,6 +215,8 @@ type RoomProps = {
   reduced: boolean;
   detailOpen: boolean;
   onEnableMotion: () => void;
+  onShowPhoto: () => void;
+  locale: string;
   startIndex: number;
   onShare: (id: string) => void;
   onOpen: (work: Exhibit, button: HTMLButtonElement) => void;

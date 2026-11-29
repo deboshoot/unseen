@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowDown, ArrowRight, ArrowUpRight, Award, ChevronLeft, ChevronRight, Disc3, Link2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { ArrowRight, Award, CalendarDays, Camera, ChevronLeft, ChevronRight, Link2, Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import type { galleryDemoCopy } from '@/i18n/gallery-demo-copy';
 import type { musicCopy } from '@/i18n/music-copy';
 import { useGalleryTransport, type GalleryPhase } from '@/hooks/useGalleryTransport';
@@ -18,6 +18,8 @@ type Props = {
   reduced: boolean;
   detailOpen: boolean;
   onEnableMotion: () => void;
+  onShowPhoto: () => void;
+  locale: string;
   onOpen: (work: Work, button: HTMLButtonElement) => void;
   onShare: (id: string) => void;
 };
@@ -30,7 +32,7 @@ const lighting: Record<string, string> = {
 };
 
 function CoverArt({ work, lazy = false }: { work: Work; lazy?: boolean }) {
-  return <span className="record-art" data-portrait={work.id === 'demo-1' || work.id === 'demo-2'}
+  return <span className="record-art" data-work={work.id}
     style={{ '--art-color': lighting[work.id] } as CSSProperties}>
     <img src={work.image} alt="" draggable={false} loading={lazy ? 'lazy' : 'eager'} />
   </span>;
@@ -95,14 +97,22 @@ function FeaturedRecord({ work, phase, reduced, openLabel, winnerLabel, playLabe
   </div>;
 }
 
-export default function GalleryMusicRoom({ works, copy, sound, reduced, startIndex, detailOpen, onOpen, onShare, onEnableMotion }: Props) {
+function Laurel({ mirror = false }: { mirror?: boolean }) {
+  return <svg className={`winner-laurel${mirror ? ' is-mirrored' : ''}`} viewBox="0 0 60 120" aria-hidden="true">
+    <path d="M49 111C14 94 8 53 30 12" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    {[0, 1, 2, 3, 4, 5, 6].map(i => <g key={i} transform={`translate(${24 - Math.sin(i / 6 * Math.PI) * 12 + i * 2.3},${19 + i * 12}) rotate(${-20 - i * 8})`}>
+      <path d="M0 3C-12 0-15-10-12-15C-3-12 0-6 0 3ZM1 5C1-7 8-13 14-13C15-4 9 3 1 5Z" fill="currentColor" />
+    </g>)}
+  </svg>;
+}
+
+export default function GalleryMusicRoom({ works, copy, sound, reduced, startIndex, detailOpen, onOpen, onShare, onEnableMotion, onShowPhoto, locale }: Props) {
   const transport = useGalleryTransport(works, startIndex, reduced, sound.audioError);
   const { index, phase, audio, stop, wantsPlay } = transport;
   const work = works[index];
   const [expanded, setExpanded] = useState(false);
-  const rail = useRef<HTMLUListElement>(null);
+  const [monthShift, setMonthShift] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
-  const lastScrollIndex = useRef(startIndex);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
 
@@ -114,18 +124,7 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
       void img.decode?.().catch(() => {});
     }
   }, [index, works]);
-  useEffect(() => {
-    const list = rail.current;
-    const card = list?.children[index] as HTMLElement | undefined;
-    if (card && list && !expanded) {
-      const left = card.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft;
-      if (left < list.scrollLeft || left + card.offsetWidth > list.scrollLeft + list.clientWidth) {
-        const jump = reduced || index === lastScrollIndex.current;
-        list.scrollTo({ left: left - (list.clientWidth - card.offsetWidth) / 2, behavior: jump ? 'instant' : 'smooth' });
-      }
-      lastScrollIndex.current = index;
-    }
-  }, [index, expanded, reduced]);
+  useEffect(() => { setMonthShift(0); }, [index]);
   const tint = lighting[work.id] ?? '#a77763';
   const open = (item: Work, button: HTMLButtonElement) => { stop(); onOpen(item, button); };
   const showTurntable = () => {
@@ -138,6 +137,18 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
     }
   };
   const skip = (direction: number, audioOnly = false) => { showTurntable(); transport.skip(direction, audioOnly); };
+  // These are dated example exhibits in the private gallery preview.
+  const workMonth = (i: number) => new Date(Date.UTC(2026, 10 - i, 1));
+  const formatMonth = (date: Date, short = false) => {
+    const value = new Intl.DateTimeFormat(locale, { month: short ? 'short' : 'long', year: 'numeric', timeZone: 'UTC' }).format(date).replace('.', '');
+    return value.charAt(0).toUpperCase() + value.slice(1);
+  };
+  const months = Array.from({ length: 8 }, (_, i) => new Date(Date.UTC(2026, 10 - index - 3 + monthShift + i, 1)));
+  const previous = works.map((item, i) => ({ item, i })).filter(({ i }) => i > index);
+  const playWork = (next: number) => {
+    if (next === index) transport.toggle();
+    else { transport.select(next); if (!wantsPlay && works[next].audio) transport.toggle(); }
+  };
   return <section className="gallery-demo-music listening-room" data-phase={phase} data-wants-play={wantsPlay} aria-label={copy.musicLabel}
     style={{ '--sleeve-tint': tint } as CSSProperties}>
     <div className="listening-atmosphere" aria-hidden="true">
@@ -191,36 +202,57 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
       </div>
     </div>
     <section className="listening-collection" aria-labelledby="gallery-winners">
-      <header><h2 id="gallery-winners">{copy.winners}</h2>
+      <header className="winner-section-header">
+        <div className="winner-section-title"><h2 id="gallery-winners">{copy.winners}</h2><p>{copy.winnersIntro}</p></div>
+        <div className="winner-categories" role="group" aria-label={copy.categories}>
+          <button type="button" aria-pressed="true"><Music2 />{copy.musicLabel}</button>
+          <button type="button" aria-pressed="false" onClick={onShowPhoto}><Camera />{copy.photography}</button>
+        </div>
         <div className="listening-browse"><span>{String(index + 1).padStart(2, '0')} <i>/</i> {String(works.length).padStart(2, '0')}</span>
           <button aria-label={copy.previous} onClick={() => skip(-1)}><ChevronLeft size={17} /></button>
           <button aria-label={copy.next} onClick={() => skip(1)}><ChevronRight size={17} /></button>
         </div>
       </header>
-      <ul id="music-winners" className="listening-cards" ref={rail} data-expanded={expanded}>
-        {works.map((item, i) => <li key={item.id}>
-          <button type="button" aria-pressed={index === i} aria-label={copy.select + ' · ' + item.title + ' · ' + item.artist}
-            onKeyDown={e => {
-              if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-              e.preventDefault();
-              const next = (i + (e.key === 'ArrowRight' ? 1 : -1) + works.length) % works.length;
-              rail.current?.children[next]?.querySelector('button')?.focus({ preventScroll: true });
-              transport.select(next);
-            }}
-            onClick={() => {
-              showTurntable();
-              if (i === index && (phase === 'idle' || phase === 'paused') && !reduced) transport.cue(true);
-              else transport.select(i);
-            }}>
+      <article className="monthly-winner" aria-label={copy.monthlyWinner}>
+        <img className="monthly-winner-image" src={work.image} alt="" draggable={false} />
+        <div className="monthly-winner-shade" />
+        <div className="monthly-winner-copy" aria-live="polite">
+          <Laurel />
+          <div><p>{copy.monthlyWinner}</p><h3>{work.title}</h3><span>{work.artist}</span>
+            <span className="winner-month"><CalendarDays />{formatMonth(workMonth(index))}</span>
+          </div>
+          <Laurel mirror />
+        </div>
+        <button type="button" className="winner-play" disabled={!work.audio} aria-label={(wantsPlay ? sound.pause : sound.play) + ' · ' + work.title} aria-pressed={wantsPlay} onClick={transport.toggle}>
+          {wantsPlay ? <Pause /> : <Play />}
+        </button>
+      </article>
+      <nav className="winner-timeline" aria-label={copy.winnerMonths}>
+        <button type="button" className="timeline-step" aria-label={copy.earlierMonths} onClick={() => setMonthShift(value => value - 1)}><ChevronLeft /></button>
+        <div className="winner-months">
+          {months.map(date => {
+            const next = 10 - ((date.getUTCFullYear() - 2026) * 12 + date.getUTCMonth());
+            const active = next === index;
+            return <button type="button" key={date.toISOString()} aria-current={active ? 'date' : undefined}
+              disabled={next < 0 || next >= works.length} aria-label={formatMonth(date)} onClick={() => transport.select(next)}>
+              <span>{formatMonth(date, true)}</span><i />
+            </button>;
+          })}
+        </div>
+        <button type="button" className="timeline-step" aria-label={copy.laterMonths} onClick={() => setMonthShift(value => value + 1)}><ChevronRight /></button>
+      </nav>
+      <div className="previous-winners-heading"><h3>{copy.previousWinners}</h3>
+        <button type="button" aria-expanded={expanded} aria-controls="music-winners" onClick={() => setExpanded(!expanded)}>{expanded ? copy.collapse : copy.viewAll}<ArrowRight /></button>
+      </div>
+      <ul id="music-winners" className="previous-winners-cards" data-expanded={expanded}>
+        {(expanded ? previous : previous.slice(0, 3)).map(({ item, i }) => <li key={item.id}>
+          <button type="button" aria-label={(item.audio ? sound.play : copy.select) + ' · ' + item.title + ' · ' + item.artist} onClick={() => playWork(i)}>
             <CoverArt work={item} lazy={i >= 4} />
-            <span className="listening-card-caption"><strong>{item.title}</strong><small>{item.artist}</small></span>
-            <span className="listening-card-icon">{index === i ? <Disc3 size={18} /> : <ArrowUpRight size={16} />}</span>
+            <span className="previous-winner-caption"><time dateTime={workMonth(i).toISOString().slice(0, 7)}>{formatMonth(workMonth(i))}</time><strong>{item.title}</strong><small>{item.artist}</small></span>
+            <span className="previous-winner-play" aria-hidden="true"><Play /></span>
           </button>
         </li>)}
       </ul>
-      <button type="button" className="listening-expand" aria-expanded={expanded} aria-controls="music-winners" onClick={() => setExpanded(!expanded)}>
-        {expanded ? copy.collapse : copy.viewAll}{expanded ? <ArrowDown size={16} style={{ rotate: '180deg' }} /> : <ArrowRight size={16} />}
-      </button>
     </section>
   </section>;
 }
