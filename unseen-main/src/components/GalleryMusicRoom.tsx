@@ -108,6 +108,7 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
   const { index, phase, audio, stop, wantsPlay } = transport;
   const work = works[index];
   const [expanded, setExpanded] = useState(false);
+  const [artistLinksOpen, setArtistLinksOpen] = useState(false);
   const [monthShift, setMonthShift] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -127,6 +128,7 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
     }
   }, [index, works]);
   useEffect(() => { setMonthShift(0); }, [index]);
+  useEffect(() => { setArtistLinksOpen(false); }, [work.id]);
   const open = (item: Work, button: HTMLButtonElement) => { stop(); onOpen(item, button); };
   const showTurntable = () => {
     if (reduced || !stage.current) return;
@@ -178,13 +180,14 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
       <button type="button" className="deck-step deck-back" aria-label={copy.previous} onClick={() => transport.skip(-1)}><ChevronLeft /></button>
       <button type="button" className="deck-step deck-next" aria-label={copy.next} onClick={() => transport.skip(1)}><ChevronRight /></button>
     </div>
-    <div className="listening-player">
+    <div className="listening-player" data-links-open={artistLinksOpen}>
       <audio ref={audio} src={work.audio || undefined} preload="auto" {...transport.mediaEvents} />
       <button type="button" className="listening-track-info" onClick={e => open(work, e.currentTarget)} aria-label={copy.open + ' ' + work.title}>
         <span aria-live="polite" aria-atomic="true"><span key={work.id}><strong>{work.title}</strong><small>{work.artist}</small></span></span>
       </button>
       <GalleryArtistLinks key={work.id} track={work} openLabel={musicDemoCopy[locale].openTrackLinks}
-        groupLabel={musicDemoCopy[locale].socialLinks} closeLabel={copy.close} emptyLabel={copy.noArtistLinks} />
+        groupLabel={musicDemoCopy[locale].socialLinks} closeLabel={copy.close} emptyLabel={copy.noArtistLinks}
+        onOpenChange={setArtistLinksOpen} />
       {work.audio
         ? <GalleryTrackProgress key={work.audio} audio={audio} reduced={reduced} signal={reduced ? null : transport.signal} seekLabel={sound.seek} />
         : <p className="listening-unavailable">{copy.noExcerpt}</p>}
