@@ -5,7 +5,6 @@
   initial-value:#737373;
 }
 .gallery-demo[data-room='music'] {
-  --gallery-gutter:clamp(20px,4vw,112px);
   background: #060606;
   color: #f5f4f2;
   font-family: var(--font-body,sans-serif);
@@ -20,24 +19,6 @@
     radial-gradient(ellipse 75% 65% at 78% 85%, color-mix(in srgb, var(--gallery-cover-color) 27%, transparent), transparent 80%),
     linear-gradient(120deg, color-mix(in srgb, var(--gallery-cover-color) 8%, #060606), color-mix(in srgb, var(--gallery-cover-color) 14%, #060606) 50%, color-mix(in srgb, var(--gallery-cover-color) 8%, #060606));
 }
-.gallery-demo[data-room='music'] .gallery-demo-header {
-  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
-  width:calc(100% - 2 * var(--gallery-gutter));
-  max-width:none;
-  min-height:clamp(66px,4.5vw,76px);
-  margin: 0 auto;
-  padding: env(safe-area-inset-top, 0px) 0 0;
-  background: transparent;
-  border-color: #ffffff0d;
-}
-.gallery-demo[data-room='music'] .gallery-demo-logo { display:flex; width:fit-content; align-items:center; gap:13px; margin:0; }
-.gallery-demo[data-room='music'] .gallery-demo-logo img { width:41px; height:41px; }
-.gallery-demo[data-room='music'] .gallery-demo-logo span { display:block; font:600 23px/1 var(--font-display,sans-serif); letter-spacing:.22em; }
-.gallery-demo[data-room='music'] .gallery-demo-header-actions { gap:35px; }
-.gallery-demo[data-room='music'] .gallery-demo-header-actions > div > button { height:44px; padding-inline:14px; gap:11px; border-color:#ffffff25; }
-.gallery-demo[data-room='music'] .gallery-demo-header-actions > div > button > span { width:23px; height:23px; }
-.gallery-demo[data-room='music'] .gallery-demo-menu-trigger { width:40px; margin:0; }
-.gallery-demo[data-room='music'] .gallery-demo-menu-trigger svg { width:35px; height:35px; stroke-width:1.6; }
 .record-menu-links { border-bottom:1px solid #fff2; padding-bottom:5px; margin-bottom:5px; }
 .listening-room {
   --gallery-width: 100%;
@@ -48,7 +29,7 @@
   gap:0 clamp(24px,2.2vw,48px);
   width:100%;
   max-width:none;
-  padding:clamp(24px,2vw,36px) var(--gallery-gutter) 44px;
+  padding:var(--gallery-heading-space) var(--gallery-gutter) 44px;
   margin:0 auto;
   overflow:visible;
 }
@@ -212,15 +193,6 @@
   .winner-months button > span { padding-inline:7px; }
 }
 @media(max-width:700px) {
-  .gallery-demo[data-room='music'] { --gallery-gutter:clamp(16px,4vw,28px); }
-  .gallery-demo[data-room='music'] .gallery-demo-header { grid-template-columns:minmax(0,1fr) auto; width:calc(100% - 2 * var(--gallery-gutter)); min-height:66px; }
-  .gallery-demo[data-room='music'] .gallery-demo-logo { gap:8px; }
-  .gallery-demo[data-room='music'] .gallery-demo-logo img { width:30px; height:30px; }
-  .gallery-demo[data-room='music'] .gallery-demo-logo span { font-size:17px; }
-  .gallery-demo[data-room='music'] .gallery-demo-header-actions { gap:14px; }
-  .gallery-demo[data-room='music'] .gallery-demo-header-actions > div > button { height:36px; padding-inline:10px; }
-  .gallery-demo[data-room='music'] .gallery-demo-header-actions > div > button > span { width:20px; height:20px; }
-  .gallery-demo[data-room='music'] .gallery-demo-menu-trigger svg { width:29px; height:29px; }
   .listening-room { display:block; padding:24px var(--gallery-gutter) 35px; }
   .listening-hero { display:block; height:auto; aspect-ratio:1.5; padding:0; }
   .listening-stage { position:absolute; inset:0; aspect-ratio:auto; }
