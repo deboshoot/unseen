@@ -11,6 +11,7 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GalleryExhibitionHeading from '@/components/GalleryExhibitionHeading';
 import GalleryMonthTimeline from '@/components/GalleryMonthTimeline';
 import GallerySectionNav from '@/components/GallerySectionNav';
+import GalleryPhotoHistory from '@/components/GalleryPhotoHistory';
 import { useI18n } from '@/i18n/I18nProvider';
 import { galleryDemoCopy } from '@/i18n/gallery-demo-copy';
 import { musicCopy } from '@/i18n/music-copy';
@@ -332,6 +333,7 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale }: RoomP
       <GalleryMonthTimeline count={works.length} selectedIndex={index} locale={locale} reduced={reduced} copy={copy}
         onSelect={next => carousel?.scrollTo(next, reduced)} />
     </div>
+    <GalleryPhotoHistory works={works} copy={copy} locale={locale} onOpen={onOpen} />
   </section>;
 }
 

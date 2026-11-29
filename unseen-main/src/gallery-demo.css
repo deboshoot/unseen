@@ -356,8 +356,16 @@ body:has(.gallery-demo) .site-navbar { display: none; }
   color: #f1eeec;
 }
 .gallery-demo-music-dock { margin-top: 0; }
-.gallery-demo-photo-timeline { width:min(calc(100% - clamp(36px,25.2cqw,550px)),1620px); margin:0 auto; }
+.gallery-demo-photo-timeline,.gallery-demo-photo-history { width:min(calc(100% - clamp(36px,25.2cqw,550px)),1620px); margin:0 auto; }
 .gallery-demo-photo-timeline .winner-timeline { margin-top:12px; }
+.gallery-demo-photo-history { margin-top:34px; }
+.gallery-demo-photo-history .previous-winners-heading { margin-top:0; }
+.gallery-demo-photo-history h2 { min-width:0; }
+.previous-photo { position:relative; display:block; width:100%; max-width:420px; margin:0 auto; padding:0; border:0; border-radius:4px; background:transparent; text-align:left; }
+.previous-photo-artwork { position:relative; display:block; width:100%; aspect-ratio:1.13; }
+.previous-photo-frame { position:absolute; top:4%; left:10%; width:80%; aspect-ratio:1; padding:clamp(8px,1.2vw,16px); border:1px solid #c5c0b8; outline:3px solid #383736; background:#e6e1d8; box-shadow:0 8px 22px #0005; transition:transform .35s ease; }
+.previous-photo-frame img { display:block; width:100%; height:100%; object-fit:contain; border:1px solid #312f2d80; background:#131313; }
+@media(hover:hover) { .previous-photo:hover .previous-photo-frame,.previous-photo:focus-visible .previous-photo-frame { transform:translateY(-4px); } }
 .gallery-demo-dock-work {
   position: relative;
   display: flex;
@@ -425,7 +433,7 @@ body:has(.gallery-demo) .site-navbar { display: none; }
   .gallery-demo-photo-wall .gallery-demo-viewport { width: 92%; }
   .gallery-demo-photo-wall .gallery-demo-slide { flex-basis: 38%; }
   .gallery-demo-dock { width: calc(100% - clamp(28px, 9cqw, 88px)); gap: 15px; }
-  .gallery-demo-photo-timeline { width:calc(100% - clamp(28px,9cqw,88px)); }
+  .gallery-demo-photo-timeline,.gallery-demo-photo-history { width:calc(100% - clamp(28px,9cqw,88px)); }
 }
 @media (min-width: 681px) and (max-width: 940px) and (min-height: 950px) {
   .gallery-demo-photo { --photo-stage-top: clamp(70px, 8.5dvh, 108px); }
