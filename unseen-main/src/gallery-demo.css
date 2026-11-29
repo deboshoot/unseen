@@ -342,7 +342,7 @@ body:has(.gallery-demo) .site-navbar { display: none; }
   display: grid;
   width: min(calc(100% - clamp(36px, 25.2cqw, 550px)), 1620px);
   grid-template-columns: minmax(0, .85fr) minmax(0, 1.35fr) max-content;
-  align-items: center;
+  align-items: start;
   gap: clamp(24px, 3.2cqw, 64px);
   margin: clamp(18px, 2.4dvh, 30px) auto 0;
   padding: 24px 0 18px;
@@ -355,9 +355,12 @@ body:has(.gallery-demo) .site-navbar { display: none; }
 .gallery-photo-caption h2 { font: 400 clamp(24px, 1.8cqw, 34px)/1.12 var(--font-display, sans-serif); letter-spacing: -.035em; overflow-wrap: anywhere; }
 .gallery-photo-artist { margin-top: 9px; color: #aaa39e; font-size: 10px; line-height: 1.5; letter-spacing: .2em; text-transform: uppercase; }
 .gallery-demo-photo-note {
+  min-width: 0;
   max-width: 46ch;
   color: #bbb4ad;
   font: 400 clamp(20px, 1.35cqw, 25px)/1.4 'Instrument Serif', Georgia, serif;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 .gallery-photo-caption-actions { display: flex; align-items: center; gap: clamp(14px, 2cqw, 36px); }
