@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Award, CalendarDays, Camera, ChevronLeft, ChevronRight, Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Award, CalendarDays, Camera, ChevronLeft, ChevronRight, Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { musicDemoCopy } from '@/i18n/music-demo-copy';
 import type { Locale } from '@/i18n';
 import type { MusicSocials } from '@/lib/music-links';
@@ -110,6 +110,7 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
   const [expanded, setExpanded] = useState(false);
   const [artistLinksOpen, setArtistLinksOpen] = useState(false);
   const [monthShift, setMonthShift] = useState(0);
+  const monthRail = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
@@ -129,6 +130,19 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
   }, [index, works]);
   useEffect(() => { setMonthShift(0); }, [index]);
   useEffect(() => { setArtistLinksOpen(false); }, [work.id]);
+  useLayoutEffect(() => {
+    const rail = monthRail.current;
+    if (!rail) return;
+    const centerSelectedMonth = () => {
+      const active = rail.querySelector<HTMLElement>('[aria-current="date"]');
+      if (!active) return;
+      rail.scrollTo({ left: Math.max(0, active.offsetLeft - (rail.clientWidth - active.offsetWidth) / 2),
+        behavior: reduced ? 'instant' : 'smooth' });
+    };
+    centerSelectedMonth();
+    window.addEventListener('resize', centerSelectedMonth);
+    return () => window.removeEventListener('resize', centerSelectedMonth);
+  }, [index, monthShift, reduced]);
   const open = (item: Work, button: HTMLButtonElement) => { stop(); onOpen(item, button); };
   const showTurntable = () => {
     if (reduced || !stage.current) return;
@@ -146,7 +160,7 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
     const value = new Intl.DateTimeFormat(locale, { month: short ? 'short' : 'long', year: 'numeric', timeZone: 'UTC' }).format(date).replace('.', '');
     return value.charAt(0).toUpperCase() + value.slice(1);
   };
-  const months = Array.from({ length: 8 }, (_, i) => new Date(Date.UTC(2026, 10 - index - 3 + monthShift + i, 1)));
+  const months = Array.from({ length: 6 }, (_, i) => new Date(Date.UTC(2026, 10 - index - 3 + monthShift + i, 1)));
   const previous = works.map((item, i) => ({ item, i })).filter(({ i }) => i > index);
   const playWork = (next: number) => {
     if (next === index) transport.toggle();
@@ -225,18 +239,18 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
         </button>
       </article>
       <nav className="winner-timeline" aria-label={copy.winnerMonths}>
-        <button type="button" className="timeline-step" aria-label={copy.earlierMonths} onClick={() => setMonthShift(value => value - 1)}><ChevronLeft /></button>
-        <div className="winner-months">
+        <button type="button" className="timeline-step" aria-label={copy.earlierMonths} onClick={() => setMonthShift(value => value - 1)}><ArrowLeft /></button>
+        <div className="winner-months" ref={monthRail}>
           {months.map(date => {
             const next = 10 - ((date.getUTCFullYear() - 2026) * 12 + date.getUTCMonth());
             const active = next === index;
             return <button type="button" key={date.toISOString()} aria-current={active ? 'date' : undefined}
               disabled={next < 0 || next >= works.length} aria-label={formatMonth(date)} onClick={() => transport.select(next)}>
-              <span>{formatMonth(date, true)}</span><i />
+              <span>{formatMonth(date, true)}</span>
             </button>;
           })}
         </div>
-        <button type="button" className="timeline-step" aria-label={copy.laterMonths} onClick={() => setMonthShift(value => value + 1)}><ChevronRight /></button>
+        <button type="button" className="timeline-step" aria-label={copy.laterMonths} onClick={() => setMonthShift(value => value + 1)}><ArrowRight /></button>
       </nav>
       <div className="previous-winners-heading"><h3>{copy.previousWinners}</h3>
         <button type="button" aria-expanded={expanded} aria-controls="music-winners" onClick={() => setExpanded(!expanded)}>{expanded ? copy.collapse : copy.viewAll}<ArrowRight /></button>
