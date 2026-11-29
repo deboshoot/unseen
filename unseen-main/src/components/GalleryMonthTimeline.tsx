@@ -18,9 +18,12 @@ export default function GalleryMonthTimeline({ count, selectedIndex, locale, red
   const positioned = useRef(false);
   const scrolling = useRef<ReturnType<typeof animate> | null>(null);
   const scrollGoal = useRef(0);
+  const controlsTimer = useRef<number>();
+  const touchInput = useRef(false);
   const suppressClick = useRef(false);
   const drag = useRef<{ id: number; x: number; scroll: number; lastX: number; time: number; velocity: number; moved: boolean } | null>(null);
   const [edges, setEdges] = useState({ start: false, end: false });
+  const [controlsActive, setControlsActive] = useState(false);
   const [pill, setPill] = useState({ x: 0, width: 0, animate: false });
   const scrollTo = useCallback((left: number, smooth = true) => {
     const viewport = rail.current;
@@ -35,7 +38,16 @@ export default function GalleryMonthTimeline({ count, selectedIndex, locale, red
       onComplete: () => { scrolling.current = null; },
     });
   }, [reduced]);
-  useEffect(() => () => scrolling.current?.stop(), []);
+  useEffect(() => () => {
+    scrolling.current?.stop();
+    window.clearTimeout(controlsTimer.current);
+  }, []);
+
+  const showTouchControls = () => {
+    setControlsActive(true);
+    window.clearTimeout(controlsTimer.current);
+    controlsTimer.current = window.setTimeout(() => setControlsActive(false), 1600);
+  };
 
   useLayoutEffect(() => {
     const viewport = rail.current;
@@ -98,7 +110,17 @@ export default function GalleryMonthTimeline({ count, selectedIndex, locale, red
     }
   };
 
-  return <nav className="winner-timeline" aria-label={copy.winnerMonths}
+  return <nav className="winner-timeline" aria-label={copy.winnerMonths} data-controls-active={controlsActive}
+    onPointerDownCapture={event => {
+      touchInput.current = event.pointerType !== 'mouse';
+      if (touchInput.current) showTouchControls();
+    }} onPointerMoveCapture={event => {
+      if (touchInput.current && event.buttons) showTouchControls();
+    }} onPointerUpCapture={() => {
+      if (touchInput.current) showTouchControls();
+    }} onScrollCapture={() => {
+      if (touchInput.current) showTouchControls();
+    }}
     style={{ '--timeline-visible-months': Math.min(6, count + 1) } as CSSProperties}>
     <button type="button" className="timeline-step" aria-label={copy.earlierMonths} disabled={edges.start} onClick={() => step(-1)}><ArrowLeft /></button>
     <div className="winner-months" ref={rail} onDragStart={event => event.preventDefault()} onPointerDown={event => {

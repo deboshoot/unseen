@@ -138,9 +138,11 @@
 .winner-play svg { width:23px; height:23px; fill:currentColor; }
 .winner-play:disabled { opacity:.35; }
 .winner-timeline { position:relative; isolation:isolate; display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:clamp(12px,3vw,40px); height:52px; margin:20px 0 0; padding:0 2px; border-bottom:1px solid hsl(var(--foreground)/.1); background:transparent; }
-.timeline-step { display:grid; place-items:center; width:42px; height:42px; border:1px solid hsl(var(--foreground)/.18); border-radius:50%; color:#c9c7c4; background:transparent; transition:color .2s,border-color .2s,background-color .2s; }
+.timeline-step { display:grid; place-items:center; width:42px; height:42px; border:1px solid hsl(var(--foreground)/.18); border-radius:50%; color:#c9c7c4; background:transparent; opacity:0; pointer-events:none; transition:opacity .18s,color .2s,border-color .2s,background-color .2s; }
 .timeline-step svg { width:21px; height:21px; stroke-width:1.6; }
-.timeline-step:disabled { opacity:.3; cursor:default; }
+.timeline-step:disabled { cursor:default; }
+.winner-timeline:is([data-controls-active='true'],:has(:focus-visible)) .timeline-step { opacity:1; pointer-events:auto; }
+.winner-timeline:is([data-controls-active='true'],:has(:focus-visible)) .timeline-step:disabled { opacity:.3; pointer-events:none; }
 .winner-months { position:relative; width:100%; min-width:0; height:52px; margin:0; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain; cursor:grab; user-select:none; -webkit-user-select:none; }
 .winner-months::-webkit-scrollbar { display:none; }
 .winner-months[data-dragging='true'],.winner-months[data-dragging='true'] button { cursor:grabbing; user-select:none; }
@@ -178,6 +180,8 @@
 .previous-winner-play .lucide-play { fill:currentColor; margin-left:2px; }
 .gallery-demo[data-room='music'] button:focus-visible { outline:2px solid #ff8b73; outline-offset:5px; }
 @media(hover:hover) {
+  .winner-timeline:hover .timeline-step { opacity:1; pointer-events:auto; }
+  .winner-timeline:hover .timeline-step:disabled { opacity:.3; pointer-events:none; }
   .previous-album:hover .previous-album-object,.previous-album:focus-visible .previous-album-object { transform:translateY(-6px) rotateX(2deg) rotateY(4deg); }
   .previous-album:hover .previous-album-disc,.previous-album:focus-visible .previous-album-disc { transform:translate3d(12px,0,-4px); }
   .previous-album:hover .previous-winner-play { border-color:hsl(var(--primary)/.6); color:hsl(var(--primary)); }
