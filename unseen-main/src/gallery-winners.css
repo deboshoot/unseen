@@ -118,13 +118,10 @@
 .listening-play[aria-pressed='false'] svg { margin-left:4px; }
 .listening-unavailable { grid-area:seek; min-height:48px; text-align:left; }
 .listening-collection { grid-column:1 / -1; width:100%; margin:clamp(24px,2vw,32px) 0 0; }
-.listening-collection .winner-section-header { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:clamp(18px,2.5vw,48px); margin:0 0 28px; align-items:center; }
+.listening-collection .winner-section-header { margin:0 0 28px; }
 .winner-section-title { border-left:3px solid #ff503a; padding-left:25px; margin-left:14px; }
 .listening-collection .winner-section-title h2 { font:700 clamp(32px,2.8vw,44px)/1.1 var(--font-display,sans-serif); letter-spacing:-.025em; }
 .winner-section-title p { margin-top:3px; color:#c7c4c1; font:400 clamp(16px,1.3vw,20px)/1.3 var(--font-body,sans-serif); white-space:nowrap; }
-.listening-browse { gap:13px; }
-.listening-browse button { width:57px; height:57px; border-color:#ffffff35; }
-.listening-browse button svg { width:26px; height:26px; }
 .monthly-winner { position:relative; isolation:isolate; overflow:hidden; height:clamp(240px,min(18vw,29svh),300px); border:1px solid #ffffff33; border-radius:29px; background:#110b09; }
 .monthly-winner-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 43%; }
 .monthly-winner-shade { position:absolute; inset:0; background:linear-gradient(90deg,#050505c9,#11080673 42%,transparent 68%,#0303035c); }
@@ -208,10 +205,8 @@
   .listening-track-info { min-height:60px; }
   .listening-track-info strong { font-size:22px; }
   .listening-controls { gap:30px; }
-  .listening-collection .winner-section-header { gap:18px; grid-template-columns:1fr auto; }
   .winner-section-title { margin:0; }
   .winner-section-title p { white-space:normal; }
-  .listening-browse { justify-self:end; }
   .winner-timeline { gap:10px; }
   .winner-months { width:100%; margin-left:0; }
   .winner-months button { font-size:14px; }
@@ -243,13 +238,10 @@
   .listening-seek > span { font-size:16px; }
   .listening-scrubber { height:30px; }
   .listening-collection { margin-top:40px; }
-  .listening-collection .winner-section-header { grid-template-columns:1fr auto; gap:22px 8px; margin-bottom:24px; }
+  .listening-collection .winner-section-header { margin-bottom:24px; }
   .winner-section-title { margin:0; padding-left:14px; }
   .listening-collection .winner-section-title h2 { font-size:clamp(29px,7.6vw,38px); }
   .winner-section-title p { font-size:15px; white-space:normal; }
-  .listening-browse { gap:5px; justify-self:end; }
-  .listening-browse button { width:44px; height:44px; }
-  .listening-browse button svg { width:18px; height:18px; }
   .monthly-winner { height:clamp(225px,60vw,340px); border-radius:22px; }
   .monthly-winner-image { object-position:65% center; }
   .monthly-winner-shade { background:linear-gradient(90deg,#050505e8,#0a04049c 48%,#0505051f); }

@@ -206,10 +206,6 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
     <section className="listening-collection" aria-labelledby="gallery-winners">
       <header className="winner-section-header">
         <div className="winner-section-title"><h2 id="gallery-winners">{copy.winners}</h2><p>{copy.winnersIntro}</p></div>
-        <div className="listening-browse">
-          <button aria-label={copy.previous} onClick={() => skip(-1)}><ChevronLeft size={17} /></button>
-          <button aria-label={copy.next} onClick={() => skip(1)}><ChevronRight size={17} /></button>
-        </div>
       </header>
       <article className="monthly-winner" aria-label={copy.monthlyWinner}>
         <AnimatePresence initial={false}>
