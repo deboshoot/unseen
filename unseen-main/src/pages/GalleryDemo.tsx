@@ -9,6 +9,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Link2, Maximize, Menu as Me
 import { toast } from 'sonner';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GalleryExhibitionHeading from '@/components/GalleryExhibitionHeading';
+import GalleryMonthTimeline from '@/components/GalleryMonthTimeline';
 import { useI18n } from '@/i18n/I18nProvider';
 import { galleryDemoCopy } from '@/i18n/gallery-demo-copy';
 import { musicCopy } from '@/i18n/music-copy';
@@ -236,10 +237,10 @@ function GalleryRoom(props: RoomProps) {
     : <PhotoRoom {...props} />;
 }
 
-function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen }: RoomProps) {
+function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale }: RoomProps) {
   const works = exhibits.photo;
   const [viewport, carousel] = useEmblaCarousel({
-    align: 'center', loop: true, containScroll: false, startIndex, watchFocus: false, duration: reduced ? 0 : 38,
+    align: 'center', loop: true, containScroll: false, startIndex, watchFocus: false, duration: reduced ? 0 : 24,
   });
   const [index, setIndex] = useState(startIndex);
   const [distances] = useState(() => works.map((_, i) => {
@@ -304,12 +305,6 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen }: RoomProps) {
   const position = <p className="gallery-demo-position" aria-live="polite">
     <span className="sr-only">{copy.position} </span>{formatIndex(index + 1)} <span>/</span> {formatIndex(works.length)}
   </p>;
-  const pagination = <ul className="gallery-demo-pagination" aria-label={copy.select}>
-    {works.map((work, i) => <li key={work.id}>
-      <button type="button" aria-label={work.title} aria-pressed={i === index} onClick={() => carousel?.scrollTo(i, reduced)} />
-    </li>)}
-  </ul>;
-
   const dock = {
     work: selected,
     room: 'photo' as const,
@@ -329,7 +324,10 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen }: RoomProps) {
       title={copy.sharePhoto} onClick={() => onShare(selected.id)}><Share size={20} aria-hidden="true" /></button>}>
       <p className="gallery-demo-photo-note">{copy.photoNotes[selected.id]}</p>
     </WorkDock>
-    {pagination}
+    <div className="gallery-demo-photo-timeline">
+      <GalleryMonthTimeline count={works.length} selectedIndex={index} locale={locale} reduced={reduced} copy={copy}
+        onSelect={next => carousel?.scrollTo(next, reduced)} />
+    </div>
   </section>;
 }
 

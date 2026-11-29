@@ -21,7 +21,7 @@ export default function GalleryMonthTimeline({ count, selectedIndex, locale, red
   const suppressClick = useRef(false);
   const drag = useRef<{ id: number; x: number; scroll: number; lastX: number; time: number; velocity: number; moved: boolean } | null>(null);
   const [edges, setEdges] = useState({ start: false, end: false });
-  const [pill, setPill] = useState({ x: 0, width: 0 });
+  const [pill, setPill] = useState({ x: 0, width: 0, animate: false });
   const scrollTo = useCallback((left: number, smooth = true) => {
     const viewport = rail.current;
     if (!viewport) return;
@@ -49,7 +49,7 @@ export default function GalleryMonthTimeline({ count, selectedIndex, locale, red
       const active = viewport.querySelector<HTMLButtonElement>('[aria-current="date"]');
       if (!active) return;
       const width = Math.min(132, active.offsetWidth - 8);
-      setPill({ x: active.offsetLeft + (active.offsetWidth - width) / 2, width });
+      setPill({ x: active.offsetLeft + (active.offsetWidth - width) / 2, width, animate: smooth });
       const centered = active.offsetLeft - (viewport.clientWidth - active.offsetWidth) / 2;
       scrollTo(Math.round(centered / active.offsetWidth) * active.offsetWidth, smooth);
       updateEdges();
@@ -130,7 +130,7 @@ export default function GalleryMonthTimeline({ count, selectedIndex, locale, red
     }}>
       <div className="winner-month-track">
         <motion.span className="winner-month-highlight" aria-hidden="true" initial={false} animate={{ x: pill.x, width: pill.width }}
-          transition={{ duration: reduced ? 0 : .22, ease: [.22, 1, .36, 1] }} />
+          transition={{ duration: reduced || !pill.animate ? 0 : .22, ease: [.22, 1, .36, 1] }} />
         {Array.from({ length: count + 2 }, (_, position) => {
           const index = count - 1 - position;
           // Dated example exhibits in the private gallery preview, oldest first.

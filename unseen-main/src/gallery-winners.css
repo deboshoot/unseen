@@ -165,7 +165,7 @@
 .winner-months button[aria-current='date'] > .winner-month-label { font-weight:500; color:#fff0eb; }
 .winner-month-highlight { position:absolute; top:4px; left:0; height:44px; border:1px solid #ff614b; border-radius:50px; background:linear-gradient(180deg,#86251f88,#5a171080); box-shadow:inset 0 1px 2px #ffb0a42b,0 0 22px #ff442744; pointer-events:none; }
 .winner-month-highlight::after { content:''; position:absolute; left:50%; bottom:-1px; width:65%; max-width:92px; height:2px; transform:translateX(-50%); background:linear-gradient(90deg,transparent,#fff4e8,transparent); box-shadow:0 0 12px 4px #ff402980; }
-.gallery-demo[data-room='music'] .winner-months button:focus-visible { outline-offset:-4px; border-radius:50px; }
+.gallery-demo .winner-months button:focus-visible { outline-offset:-4px; border-radius:50px; }
 .previous-winners-heading { display:flex; justify-content:space-between; align-items:center; gap:20px; margin:28px 0 25px; }
 .previous-winners-heading h3 { font:600 28px/1.2 'Outfit',sans-serif; letter-spacing:-.025em; }
 .previous-winners-heading button { display:flex; align-items:center; gap:12px; font:400 18px/1.2 'Outfit',sans-serif; }
