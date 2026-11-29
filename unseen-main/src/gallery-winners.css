@@ -180,6 +180,22 @@
   .winner-months button:enabled:hover > span { border-color:#ff826a; }
   .winner-categories button:hover,.timeline-step:hover,.winner-play:enabled:hover { background-color:#6a211633; }
 }
+@media(min-width:1200px) {
+  .listening-room { grid-template-columns:minmax(0,calc(50% + 180px)) minmax(0,1fr); }
+  .listening-hero { max-width:min(860px,90svh); height:clamp(330px,min(27vw,42svh),440px); justify-self:end; }
+  .listening-heading { left:12px; }
+  .listening-heading h1 { font-size:clamp(52px,4.6vw,64px); }
+  .listening-heading small { font-size:clamp(24px,1.8vw,28px); }
+  .record-jacket { width:34%; left:62%; top:4%; }
+  .record-hardware { width:90%; left:5%; bottom:3%; }
+  .listening-player { max-width:460px; min-height:260px; padding:24px; gap:10px 14px; border-color:#ffffff22; }
+  .listening-track-info { min-height:60px; }
+  .listening-track-info strong { font-size:26px; }
+  .listening-track-info small { font-size:18px; }
+  .listening-controls { gap:30px; }
+  .listening-controls .listening-play { width:66px; height:66px; }
+  .listening-collection { margin-top:20px; }
+}
 @media(max-width:1199px) and (min-width:701px) {
   .listening-room { padding-inline:30px; gap:0 24px; }
   .listening-hero { height:310px; }
