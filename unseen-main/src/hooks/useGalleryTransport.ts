@@ -5,7 +5,7 @@ import { useMusicAnalyser } from './useMusicAnalyser';
 type Movement = 'lifting' | 'ejecting' | 'inserting' | 'lowering';
 export type GalleryPhase = Movement | 'idle' | 'playing' | 'paused';
 const moving = (phase: GalleryPhase): phase is Movement => phase !== 'idle' && phase !== 'playing' && phase !== 'paused';
-export const galleryRecordChangeDuration = { lifting: 90, ejecting: 130, inserting: 200, lowering: 100 };
+export const galleryRecordChangeDuration = { lifting: 380, ejecting: 660, inserting: 780, lowering: 440 };
 
 export function useGalleryTransport(works: readonly { audio?: string }[], start: number, reduced: boolean, errorMessage: string) {
   const audio = useRef<HTMLAudioElement>(null);
@@ -66,7 +66,7 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
     if (moving(phaseRef.current)) return;
     request.current++;
     move('lifting');
-    if (audio.current) fade(audio.current, 0, reduced ? 0 : .06);
+    if (audio.current) fade(audio.current, 0, reduced ? 0 : .2);
   }
 
   const cue = useCallback((alreadySeated = false) => {

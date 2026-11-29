@@ -72,7 +72,7 @@ function FeaturedRecord({ work, phase, reduced, openLabel, winnerLabel, playLabe
       <AnimatePresence initial={false}>
         <motion.span key={work.id} className="record-jacket-face"
           initial={reduced ? false : { opacity: 0, y: '3%' }} animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .2, ease: [.25,.65,.3,1] }}>
+          exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .44, ease: [.25,.65,.3,1] }}>
           <CoverArt work={work} />
         </motion.span>
       </AnimatePresence>

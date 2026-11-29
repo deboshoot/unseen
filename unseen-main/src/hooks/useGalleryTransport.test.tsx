@@ -32,12 +32,12 @@ const nextPhase = () => click('Finish movement');
 it('finishes a month change even when offscreen CSS animation events never arrive', () => {
   render(<Player />);
   click('Next');
-  act(() => vi.advanceTimersByTime(120));
+  act(() => vi.runOnlyPendingTimers());
   click('Next');
-  act(() => vi.advanceTimersByTime(160));
+  act(() => vi.runOnlyPendingTimers());
   expect(screen.getByRole('status')).toHaveTextContent('2 inserting');
-  act(() => vi.advanceTimersByTime(230));
-  act(() => vi.advanceTimersByTime(130));
+  act(() => vi.runOnlyPendingTimers());
+  act(() => vi.runOnlyPendingTimers());
   expect(screen.getByRole('status')).toHaveTextContent('2 paused');
   expect(screen.getByTestId('selection')).toHaveTextContent('2');
 });
