@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Menu from '@radix-ui/react-dropdown-menu';
@@ -309,13 +309,6 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale }: RoomP
       </button>
   </>;
 
-  const dock = {
-    work: selected,
-    room: 'photo' as const,
-    copy,
-    onOpen: (event: MouseEvent<HTMLButtonElement>) => onOpen(selected, event.currentTarget),
-  };
-
   return <section className="gallery-demo-exhibition gallery-demo-photo" aria-label={copy.photo}>
     <div className="gallery-demo-photo-ambient" aria-hidden="true">
       <span className="gallery-demo-photo-arc gallery-demo-photo-arc-left" />
@@ -327,41 +320,25 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale }: RoomP
       onKeyDownCapture={event => { if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') showControls(); }}>
       {galleryCarousel}
     </div>
-    <WorkDock {...dock} secondaryAction={<button type="button" className="gallery-demo-dock-icon" aria-label={copy.sharePhoto}
-      title={copy.sharePhoto} onClick={() => onShare(selected.id)}><Share size={20} aria-hidden="true" /></button>}>
+    <div className="gallery-photo-caption">
+      <div className="gallery-demo-selection" aria-live="polite" aria-atomic="true">
+        <h2>{selected.title}</h2>
+        <p className="gallery-photo-artist">{selected.artist}</p>
+      </div>
       <p className="gallery-demo-photo-note">{copy.photoNotes[selected.id]}</p>
-    </WorkDock>
+      <div className="gallery-photo-caption-actions">
+        <button type="button" className="gallery-photo-share" aria-label={copy.sharePhoto}
+          title={copy.sharePhoto} onClick={() => onShare(selected.id)}><Share size={18} strokeWidth={1.4} aria-hidden="true" /></button>
+        <button type="button" className="gallery-photo-explore" onClick={event => onOpen(selected, event.currentTarget)}>
+          {copy.open}<ArrowUpRight size={18} strokeWidth={1.4} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
     <div className="gallery-demo-photo-timeline">
       <GalleryMonthTimeline count={works.length} selectedIndex={index} locale={locale} reduced={reduced} copy={copy}
         onSelect={next => carousel?.scrollTo(next, reduced)} />
     </div>
   </section>;
-}
-
-function WorkDock({ work, room, copy, onOpen, secondaryAction, children }: {
-  work: Exhibit;
-  room: Room;
-  copy: Copy;
-  onOpen: (event: MouseEvent<HTMLButtonElement>) => void;
-  secondaryAction: ReactNode;
-  children: ReactNode;
-}) {
-  return <div className={`gallery-demo-dock gallery-demo-${room}-dock`}>
-    <div className="gallery-demo-dock-work">
-      <img src={work.image} alt="" width={84} height={68} decoding="async" draggable={false} />
-      <div className="gallery-demo-selection" aria-live="polite" aria-atomic="true">
-        <h2>{work.title}</h2>
-        <p className="gallery-demo-artist">{work.artist}</p>
-      </div>
-    </div>
-    <div className="gallery-demo-dock-content">{children}</div>
-    <div className="gallery-demo-actions">
-      {secondaryAction}
-      <button type="button" className="gallery-demo-open" onClick={onOpen}>
-        {copy.open}<ArrowUpRight size={19} aria-hidden="true" />
-      </button>
-    </div>
-  </div>;
 }
 
 function PhotoPrint({ work, distance, active, reduced, label, onClick }: {
