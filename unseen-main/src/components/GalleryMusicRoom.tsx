@@ -1,15 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Award, CalendarDays, Camera, ChevronLeft, ChevronRight, Link2, Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { ArrowRight, Award, CalendarDays, Camera, ChevronLeft, ChevronRight, Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { musicDemoCopy } from '@/i18n/music-demo-copy';
+import type { Locale } from '@/i18n';
+import type { MusicSocials } from '@/lib/music-links';
 import type { galleryDemoCopy } from '@/i18n/gallery-demo-copy';
 import type { musicCopy } from '@/i18n/music-copy';
 import { useGalleryTransport, type GalleryPhase } from '@/hooks/useGalleryTransport';
 import GalleryTrackProgress from './GalleryTrackProgress';
+import GalleryArtistLinks from './GalleryArtistLinks';
 import chassis from '@/assets/gallery-demo/turntable-chassis.webp';
 import tonearm from '@/assets/gallery-demo/turntable-tonearm.webp';
 import vinyl from '@/assets/gallery-demo/record-grooves.webp';
 
-type Work = { id: string; title: string; artist: string; image: string; audio?: string };
+type Work = MusicSocials & { id: string; title: string; artist: string; image: string; audio?: string };
 type Props = {
   works: Work[];
   copy: (typeof galleryDemoCopy)['it'];
@@ -19,9 +23,8 @@ type Props = {
   detailOpen: boolean;
   onEnableMotion: () => void;
   onShowPhoto: () => void;
-  locale: string;
+  locale: Locale;
   onOpen: (work: Work, button: HTMLButtonElement) => void;
-  onShare: (id: string) => void;
 };
 
 // The opening pair follows the red and blue portrait treatment of the reference.
@@ -106,7 +109,7 @@ function Laurel({ mirror = false }: { mirror?: boolean }) {
   </svg>;
 }
 
-export default function GalleryMusicRoom({ works, copy, sound, reduced, startIndex, detailOpen, onOpen, onShare, onEnableMotion, onShowPhoto, locale }: Props) {
+export default function GalleryMusicRoom({ works, copy, sound, reduced, startIndex, detailOpen, onOpen, onEnableMotion, onShowPhoto, locale }: Props) {
   const transport = useGalleryTransport(works, startIndex, reduced, sound.audioError);
   const { index, phase, audio, stop, wantsPlay } = transport;
   const work = works[index];
@@ -183,8 +186,8 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
       <button type="button" className="listening-track-info" onClick={e => open(work, e.currentTarget)} aria-label={copy.open + ' ' + work.title}>
         <CoverArt work={work} /><span aria-live="polite" aria-atomic="true"><span key={work.id}><strong>{work.title}</strong><small>{work.artist}</small></span></span>
       </button>
-      <button type="button" className="listening-share" aria-label={copy.shareTrack} title={copy.shareTrack}
-        onClick={() => onShare(work.id)}><Link2 size={20} strokeWidth={1.65} /></button>
+      <GalleryArtistLinks key={work.id} track={work} openLabel={musicDemoCopy[locale].openTrackLinks}
+        groupLabel={musicDemoCopy[locale].socialLinks} closeLabel={copy.close} emptyLabel={copy.noArtistLinks} />
       {work.audio
         ? <GalleryTrackProgress key={work.audio} audio={audio} reduced={reduced} signal={reduced ? null : transport.signal} seekLabel={sound.seek} />
         : <p className="listening-unavailable">{copy.noExcerpt}</p>}

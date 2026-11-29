@@ -11,6 +11,8 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useI18n } from '@/i18n/I18nProvider';
 import { galleryDemoCopy } from '@/i18n/gallery-demo-copy';
 import { musicCopy } from '@/i18n/music-copy';
+import type { Locale } from '@/i18n';
+import type { MusicSocials } from '@/lib/music-links';
 import { adminGalleryDemoPath } from '@/lib/auth-redirect';
 import { demoTracks } from '@/lib/music';
 import afterhours from '@/assets/gallery-demo/afterhours.webp';
@@ -34,7 +36,7 @@ import '@/gallery-winners.css';
 const ease = [0.22, 1, 0.36, 1] as const;
 
 type Room = 'music' | 'photo';
-type Exhibit = { id: string; title: string; artist: string; image: string; audio?: string };
+type Exhibit = MusicSocials & { id: string; title: string; artist: string; image: string; audio?: string };
 type Copy = (typeof galleryDemoCopy)['it'];
 type PhotoId = keyof Copy['photoNotes'];
 type PhotoExhibit = Exhibit & { id: PhotoId };
@@ -42,8 +44,8 @@ type SoundCopy = (typeof musicCopy)['it'];
 
 const exhibits: { music: Exhibit[]; photo: PhotoExhibit[] } = {
   music: [
-    { id: demoTracks[0].id, title: demoTracks[0].title, artist: demoTracks[0].artist, audio: demoTracks[0].audio_url, image: winnerPortrait },
-    { id: demoTracks[1].id, title: demoTracks[1].title, artist: demoTracks[1].artist, audio: demoTracks[1].audio_url, image: bluePortrait },
+    { ...demoTracks[0], audio: demoTracks[0].audio_url, image: winnerPortrait },
+    { ...demoTracks[1], audio: demoTracks[1].audio_url, image: bluePortrait },
     { id: 'smoked-glass', title: 'Redline', artist: 'KAZE', image: redPortrait, audio: glassAudio },
     { id: 'reflections', title: 'Echoes', artist: 'MIRA', image: echoesPortrait, audio: reflectionAudio },
     { id: 'night-crossing', title: 'Passaggio notturno', artist: 'NOVA', image: afterhours },
@@ -216,7 +218,7 @@ type RoomProps = {
   detailOpen: boolean;
   onEnableMotion: () => void;
   onShowPhoto: () => void;
-  locale: string;
+  locale: Locale;
   startIndex: number;
   onShare: (id: string) => void;
   onOpen: (work: Exhibit, button: HTMLButtonElement) => void;

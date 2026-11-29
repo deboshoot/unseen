@@ -10,6 +10,7 @@ const it = {
   photoHeading: ['Galleria', 'Fotografica'], sharePhoto: 'Copia il link alla fotografia',
   shareTrack: 'Copia il link al brano', noExcerpt: 'Estratto audio non disponibile',
   recordMotion: 'Animazioni del giradischi', enableMotion: 'Attiva animazioni',
+  noArtistLinks: 'L’artista non ha inserito link',
   winnersIntro: 'Gli artisti che hanno vinto i tornei mensili.', photography: 'Fotografia',
   monthlyWinner: 'Vincitore del mese', previousWinners: 'Vincitori precedenti', winnerMonths: 'Vincitori per mese', earlierMonths: 'Mesi precedenti', laterMonths: 'Mesi successivi',
   photoNotes: {
@@ -36,6 +37,7 @@ export const galleryDemoCopy: Record<Locale, typeof it> = {
     photoHeading: ['Photography', 'Gallery'], sharePhoto: 'Copy link to photograph',
     shareTrack: 'Copy link to track', noExcerpt: 'Audio excerpt unavailable',
     recordMotion: 'Turntable animations', enableMotion: 'Enable animations',
+    noArtistLinks: 'The artist has not added any links',
     winnersIntro: 'The artists who won the monthly tournaments.', photography: 'Photography',
     monthlyWinner: 'Winner of the month', previousWinners: 'Previous winners', winnerMonths: 'Winners by month', earlierMonths: 'Earlier months', laterMonths: 'Later months',
     photoNotes: {
@@ -59,6 +61,7 @@ export const galleryDemoCopy: Record<Locale, typeof it> = {
     photoHeading: ['Galería', 'Fotográfica'], sharePhoto: 'Copiar enlace a la fotografía',
     shareTrack: 'Copiar enlace a la pista', noExcerpt: 'Fragmento de audio no disponible',
     recordMotion: 'Animaciones del tocadiscos', enableMotion: 'Activar animaciones',
+    noArtistLinks: 'El artista no ha añadido enlaces',
     winnersIntro: 'Los artistas que ganaron los torneos mensuales.', photography: 'Fotografía',
     monthlyWinner: 'Ganador del mes', previousWinners: 'Ganadores anteriores', winnerMonths: 'Ganadores por mes', earlierMonths: 'Meses anteriores', laterMonths: 'Meses siguientes',
     photoNotes: {
@@ -82,6 +85,7 @@ export const galleryDemoCopy: Record<Locale, typeof it> = {
     photoHeading: ['Galerie', 'Photographique'], sharePhoto: 'Copier le lien vers la photographie',
     shareTrack: 'Copier le lien vers le morceau', noExcerpt: 'Extrait audio indisponible',
     recordMotion: 'Animations de la platine', enableMotion: 'Activer les animations',
+    noArtistLinks: 'L’artiste n’a pas ajouté de liens',
     winnersIntro: 'Les artistes qui ont remporté les tournois mensuels.', photography: 'Photographie',
     monthlyWinner: 'Lauréat du mois', previousWinners: 'Lauréats précédents', winnerMonths: 'Lauréats par mois', earlierMonths: 'Mois précédents', laterMonths: 'Mois suivants',
     photoNotes: {
@@ -105,6 +109,7 @@ export const galleryDemoCopy: Record<Locale, typeof it> = {
     photoHeading: ['Galerie für', 'Fotografie'], sharePhoto: 'Link zum Foto kopieren',
     shareTrack: 'Link zum Titel kopieren', noExcerpt: 'Kein Audioausschnitt verfügbar',
     recordMotion: 'Plattenspieler-Animationen', enableMotion: 'Animationen aktivieren',
+    noArtistLinks: 'Der Künstler hat keine Links hinzugefügt',
     winnersIntro: 'Die Gewinner der monatlichen Turniere.', photography: 'Fotografie',
     monthlyWinner: 'Gewinner des Monats', previousWinners: 'Bisherige Gewinner', winnerMonths: 'Gewinner nach Monat', earlierMonths: 'Frühere Monate', laterMonths: 'Spätere Monate',
     photoNotes: {
