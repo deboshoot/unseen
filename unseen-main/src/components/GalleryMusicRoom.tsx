@@ -11,6 +11,7 @@ import { useGalleryTransport, type GalleryPhase } from '@/hooks/useGalleryTransp
 import GalleryTrackProgress from './GalleryTrackProgress';
 import GalleryArtistLinks from './GalleryArtistLinks';
 import GalleryMonthTimeline from './GalleryMonthTimeline';
+import GalleryExhibitionHeading from './GalleryExhibitionHeading';
 import chassis from '@/assets/gallery-demo/turntable-chassis-clean.webp';
 import tonearm from '@/assets/gallery-demo/turntable-tonearm-clean.webp';
 import vinyl from '@/assets/gallery-demo/record-grooves.webp';
@@ -158,11 +159,10 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
     else { transport.select(next); if (!wantsPlay && works[next].audio) transport.toggle(); }
   };
   return <section className="gallery-demo-music listening-room" data-phase={phase} data-wants-play={wantsPlay} aria-label={copy.musicLabel}>
+    <GalleryExhibitionHeading title={copy.musicHeading} collection={copy.collection} intro={copy.musicIntro}>
+      {reduced && <button type="button" className="record-enable-motion" onClick={onEnableMotion}>{copy.enableMotion}</button>}
+    </GalleryExhibitionHeading>
     <div className="listening-hero">
-      <div className="listening-heading">
-        <h1>{copy.title}<b aria-hidden="true">.</b><small>{copy.qualifier}</small></h1>
-        {reduced && <button type="button" className="record-enable-motion" onClick={onEnableMotion}>{copy.enableMotion}</button>}
-      </div>
       <div className="listening-stage" ref={stage} onTouchStart={e => {
         swiped.current = false;
         touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;

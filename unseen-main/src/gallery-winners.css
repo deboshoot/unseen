@@ -54,10 +54,7 @@
   overflow:visible;
 }
 .listening-hero { width:100%; max-width:min(760px,76svh); height:clamp(300px,min(23vw,38svh),400px); aspect-ratio:auto; margin:0; justify-self:end; }
-.listening-heading { top:0; left:20px; }
-.listening-heading h1 { font:700 clamp(44px,5.5vw,76px)/.98 'Outfit',sans-serif; letter-spacing:-.045em; }
-.listening-heading b { color:#ff2f24; }
-.listening-heading small { margin-top:7px; font:300 clamp(24px,2vw,32px)/1.05 'Outfit',sans-serif; letter-spacing:-.035em; }
+.listening-room > .gallery-exhibition-heading { grid-column:1 / -1; padding-top:0; margin-bottom:20px; }
 .record-deck { overflow:visible; }
 .record-jacket { width:31%; left:66%; top:7%; transform:matrix(1,.085,-.095,1,0,0); }
 .record-jacket-face .record-art[data-work='demo-1'] img { object-position:75% 44%; }
@@ -189,9 +186,6 @@
 @media(min-width:1200px) {
   .listening-room { grid-template-columns:minmax(0,calc(50% + 180px)) minmax(0,1fr); }
   .listening-hero { max-width:min(860px,90svh); height:clamp(330px,min(27vw,42svh),440px); justify-self:end; }
-  .listening-heading { left:12px; }
-  .listening-heading h1 { font-size:clamp(52px,4.6vw,64px); }
-  .listening-heading small { font-size:clamp(24px,1.8vw,28px); }
   .record-jacket { width:34%; left:62%; top:4%; }
   .record-hardware { width:90%; left:5%; bottom:3%; }
   .listening-player { max-width:460px; min-height:260px; padding:24px; gap:10px 14px; border-color:#ffffff22; }
@@ -205,8 +199,6 @@
 @media(max-width:1199px) and (min-width:701px) {
   .listening-room { padding-inline:30px; gap:0 24px; }
   .listening-hero { height:310px; }
-  .listening-heading { left:8px; }
-  .listening-heading small { font-size:27px; }
   .listening-player { width:100%; padding:20px; min-height:255px; }
   .listening-track-info { min-height:60px; }
   .listening-track-info strong { font-size:22px; }
@@ -236,9 +228,6 @@
   .gallery-demo[data-room='music'] .gallery-demo-menu-trigger svg { width:29px; height:29px; }
   .listening-room { display:block; padding:24px var(--gallery-gutter) 35px; }
   .listening-hero { display:block; height:auto; aspect-ratio:1.5; padding:0; }
-  .listening-heading { position:absolute; inset:0 auto auto 0; max-width:none; margin:0; }
-  .listening-heading h1 { font-size:clamp(39px,10.7vw,62px); }
-  .listening-heading small { font-size:clamp(22px,5.5vw,30px); margin-top:5px; }
   .listening-stage { position:absolute; inset:0; aspect-ratio:auto; }
   .record-jacket { width:32%; left:65%; top:13%; }
   .record-hardware { width:100%; left:0; bottom:0; transform:none; }

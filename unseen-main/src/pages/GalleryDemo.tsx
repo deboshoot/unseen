@@ -8,6 +8,7 @@ import { motion, motionValue, useSpring, useTransform, type MotionValue } from '
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Link2, Maximize, Menu as MenuIcon, Minimize, Share, X } from 'lucide-react';
 import { toast } from 'sonner';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import GalleryExhibitionHeading from '@/components/GalleryExhibitionHeading';
 import { useI18n } from '@/i18n/I18nProvider';
 import { galleryDemoCopy } from '@/i18n/gallery-demo-copy';
 import { musicCopy } from '@/i18n/music-copy';
@@ -316,17 +317,12 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen }: RoomProps) {
     onOpen: (event: MouseEvent<HTMLButtonElement>) => onOpen(selected, event.currentTarget),
   };
 
-  const [heading, qualifier] = copy.photoHeading;
   return <section className="gallery-demo-exhibition gallery-demo-photo" aria-label={copy.photo}>
     <div className="gallery-demo-photo-ambient" aria-hidden="true">
       <span className="gallery-demo-photo-arc gallery-demo-photo-arc-left" />
       <span className="gallery-demo-photo-arc gallery-demo-photo-arc-right" />
     </div>
-    <div className="gallery-demo-photo-heading">
-      <p className="gallery-demo-kicker">{copy.collection}</p>
-      <h1>{heading} <span>{qualifier}</span><span className="gallery-demo-photo-period" aria-hidden="true">.</span></h1>
-      <p>{copy.photoIntro}</p>
-    </div>
+    <GalleryExhibitionHeading title={copy.photoHeading} collection={copy.collection} intro={copy.photoIntro} />
     <div className="gallery-demo-photo-wall">{galleryCarousel}</div>
     {position}
     <WorkDock {...dock} secondaryAction={<button type="button" className="gallery-demo-dock-icon" aria-label={copy.sharePhoto}

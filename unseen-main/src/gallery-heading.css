@@ -1,0 +1,25 @@
+.gallery-exhibition-heading {
+  min-width:0;
+  padding:clamp(22px,4dvh,44px) 16px 0;
+  color:#f5f0ec;
+  font-family:'DM Sans',sans-serif;
+  text-align:center;
+}
+.gallery-exhibition-heading .gallery-demo-kicker { margin:0; color:#c5bfbc; font-size:.68rem; letter-spacing:.43em; text-transform:uppercase; }
+.gallery-exhibition-heading h1 {
+  margin:9px 0 7px;
+  font-family:var(--font-display,'Outfit',sans-serif);
+  font-size:clamp(2.2rem,4.23vw,4.95rem);
+  font-weight:350;
+  line-height:.98;
+  letter-spacing:-.036em;
+  text-wrap:balance;
+}
+.gallery-exhibition-heading-accent { color:hsl(var(--primary)); white-space:nowrap; }
+.gallery-exhibition-intro { margin:0; color:#c9c3c1; font-size:clamp(.88rem,1.06vw,1.12rem); }
+.gallery-exhibition-heading .record-enable-motion { margin:7px auto 0; }
+@media(max-width:680px) {
+  .gallery-exhibition-heading h1 { margin-block:9px 6px; font-size:clamp(1.95rem,8.2vw,3rem); }
+  .gallery-exhibition-heading .gallery-demo-kicker { font-size:.59rem; letter-spacing:.27em; }
+  .gallery-exhibition-intro { font-size:.85rem; }
+}
