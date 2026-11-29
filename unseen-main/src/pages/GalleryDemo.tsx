@@ -308,7 +308,6 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale }: RoomP
   return <section className="gallery-demo-exhibition gallery-demo-photo" aria-label={copy.photo}>
     <div className="gallery-demo-photo-ambient" aria-hidden="true">
       <span className="gallery-demo-photo-arc gallery-demo-photo-arc-left" />
-      <span className="gallery-demo-photo-arc gallery-demo-photo-arc-right" />
     </div>
     <GalleryExhibitionHeading title={copy.photoHeading} collection={copy.collection} intro={copy.photoIntro} />
     <div className="gallery-demo-photo-wall">{galleryCarousel}</div>
