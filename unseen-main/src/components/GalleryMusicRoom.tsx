@@ -151,12 +151,6 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
   };
   return <section className="gallery-demo-music listening-room" data-phase={phase} data-wants-play={wantsPlay} aria-label={copy.musicLabel}
     style={{ '--sleeve-tint': tint } as CSSProperties}>
-    <div className="listening-atmosphere" aria-hidden="true">
-      <AnimatePresence initial={false}>
-        <motion.span key={tint} style={{ backgroundColor: tint }} initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .8, ease: 'easeInOut' }} />
-      </AnimatePresence>
-    </div>
     <div className="listening-hero">
       <div className="listening-heading">
         <h1>{copy.title}<b aria-hidden="true">.</b><small>{copy.qualifier}</small></h1>
