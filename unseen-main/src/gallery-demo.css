@@ -217,6 +217,23 @@ body:has(.gallery-demo) .site-navbar { display: none; }
   padding-bottom: max(clamp(20px, 3dvh, 34px), env(safe-area-inset-bottom, 0px));
 }
 
+.gallery-demo[data-published='true'] .gallery-demo-photo[data-single='true'] { --photo-size: clamp(280px, 52dvh, 620px); }
+.gallery-demo[data-published='true'] .gallery-demo-photo[data-single='true'] .gallery-demo-slide { flex-basis: 100%; }
+.gallery-demo[data-published='true'] .gallery-demo-photo[data-single='true'] .winner-months button { flex-basis: 100%; }
+.gallery-demo[data-published='true'] .gallery-demo-photo[data-single='true'] .gallery-demo-viewport { cursor: default; }
+.gallery-demo[data-published='true'] .gallery-demo-print .gallery-demo-object { aspect-ratio: auto; }
+.gallery-demo[data-published='true'] .gallery-demo-print .gallery-demo-frame { position: relative; }
+.gallery-demo[data-published='true'] .gallery-demo-print .gallery-demo-frame img { display: block; height: auto; object-fit: contain; }
+.gallery-photo-profile { display: flex; width: fit-content; align-items: center; gap: 7px; min-height: 32px; margin-top: 5px; color: #aaa39e; font-size: 10px; overflow-wrap: anywhere; }
+.gallery-photo-profile:hover { color: hsl(var(--primary)); }
+.gallery-public-state { flex: 1; padding-top: var(--gallery-heading-space); }
+.gallery-public-state > .gallery-exhibition-heading { padding-top: 0; }
+.gallery-public-state > p, .gallery-public-state > div { max-width: 520px; min-height: 240px; margin: 0 auto; padding: 60px 24px; color: #aaa39e; font-size: 14px; line-height: 1.8; text-align: center; }
+.gallery-public-state h2 { margin-bottom: 20px; font: 400 34px/1.2 'Instrument Serif', Georgia, serif; color: #f5f0ec; }
+.gallery-public-state :is(button, a), .gallery-public-notice button { display: inline-block; margin-top: 18px; padding: 10px 0; border-bottom: 1px solid hsl(var(--primary) / .5); color: #f5f0ec; }
+.gallery-public-notice { margin: 20px var(--gallery-gutter); color: #aaa39e; font-size: 12px; }
+.gallery-demo-detail .gallery-photo-detail-story { margin-top: 14px; color: #bbb4ad; font-size: 14px; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
+
 .gallery-demo-photo-ambient { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
 .gallery-demo-photo-arc {
   position: absolute;

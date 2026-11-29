@@ -6,6 +6,7 @@ import type { galleryDemoCopy } from '@/i18n/gallery-demo-copy';
 
 type Props = {
   count: number;
+  months?: readonly string[];
   selectedIndex: number;
   locale: Locale;
   reduced: boolean;
@@ -13,7 +14,7 @@ type Props = {
   onSelect: (index: number) => void;
 };
 
-export default function GalleryMonthTimeline({ count, selectedIndex, locale, reduced, copy, onSelect }: Props) {
+export default function GalleryMonthTimeline({ count, months, selectedIndex, locale, reduced, copy, onSelect }: Props) {
   const rail = useRef<HTMLDivElement>(null);
   const positioned = useRef(false);
   const scrolling = useRef<ReturnType<typeof animate> | null>(null);
@@ -92,7 +93,7 @@ export default function GalleryMonthTimeline({ count, selectedIndex, locale, red
       viewport.removeEventListener('scroll', updateEdges);
       viewport.removeEventListener('wheel', wheel);
     };
-  }, [selectedIndex, count, locale, scrollTo]);
+  }, [selectedIndex, count, months, locale, scrollTo]);
 
   const step = (direction: number) => {
     const viewport = rail.current;
@@ -121,7 +122,7 @@ export default function GalleryMonthTimeline({ count, selectedIndex, locale, red
     }} onScrollCapture={() => {
       if (touchInput.current) showTouchControls();
     }}
-    style={{ '--timeline-visible-months': Math.min(6, count + 1) } as CSSProperties}>
+    style={{ '--timeline-visible-months': Math.min(6, months ? count : count + 1) } as CSSProperties}>
     <button type="button" className="timeline-step" aria-label={copy.earlierMonths} disabled={edges.start} onClick={() => step(-1)}><ArrowLeft /></button>
     <div className="winner-months" ref={rail} onDragStart={event => event.preventDefault()} onPointerDown={event => {
       suppressClick.current = false;
@@ -154,10 +155,10 @@ export default function GalleryMonthTimeline({ count, selectedIndex, locale, red
       <div className="winner-month-track">
         <motion.span className="winner-month-highlight" aria-hidden="true" initial={false} animate={{ x: pill.x, width: pill.width }}
           transition={{ duration: reduced || !pill.animate ? 0 : .22, ease: [.22, 1, .36, 1] }} />
-        {Array.from({ length: count + 2 }, (_, position) => {
+        {Array.from({ length: months ? count : count + 2 }, (_, position) => {
           const index = count - 1 - position;
-          // Dated example exhibits in the private gallery preview, oldest first.
-          const date = new Date(Date.UTC(2026, 10 - index, 1));
+          // Published editions supply their real dates; only the private preview uses example months.
+          const date = months ? new Date(`${months[index].slice(0, 7)}-01T12:00:00Z`) : new Date(Date.UTC(2026, 10 - index, 1));
           const format = (month: 'short' | 'long') => {
             const value = new Intl.DateTimeFormat(locale, { month, year: 'numeric', timeZone: 'UTC' }).format(date).replace('.', '');
             return value.charAt(0).toUpperCase() + value.slice(1);
@@ -172,7 +173,7 @@ export default function GalleryMonthTimeline({ count, selectedIndex, locale, red
               const buttons = rail.current?.querySelectorAll('button');
               buttons?.[count - 1 - next]?.focus({ preventScroll: true });
               onSelect(next);
-            }}><span className="winner-month-label">{format('short')}</span></button>;
+            }}><span className="winner-month-label">{format(months && count === 1 ? 'long' : 'short')}</span></button>;
         })}
       </div>
     </div>

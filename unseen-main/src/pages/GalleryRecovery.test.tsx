@@ -1,13 +1,17 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Gallery from './Gallery';
 const mocks = vi.hoisted(() => ({ from: vi.fn(), recovery: vi.fn() }));
 vi.mock('@/supabaseClient', () => ({ supabase: { from: mocks.from } }));
 vi.mock('@/lib/public-recovery', () => ({ loadPublicRecovery: mocks.recovery }));
-vi.mock('@/i18n/I18nProvider', () => ({ useI18n: () => ({ locale: 'it' }) }));
-afterEach(cleanup);
+vi.mock('@/i18n/I18nProvider', () => ({ useI18n: () => ({ locale: 'it', t: (key: string) => key }) }));
+beforeEach(() => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+  vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} });
+});
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 describe('gallery recovery during a project restriction', () => {
   it('restores the real archived winner and story, labels the saved data, and does not request blocked originals', async () => {
     mocks.from.mockImplementation((table: string) => {
@@ -26,7 +30,7 @@ describe('gallery recovery during a project restriction', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Consultazione temporanea');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(container.querySelector('img[src*="supabase.co/storage"]')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Guarda da vicino: Winner from October' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Apri opera$/ }));
     expect(await screen.findByRole('dialog')).toHaveTextContent('The published story.');
     client.clear();
   });

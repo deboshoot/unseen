@@ -5,15 +5,19 @@ import * as Dialog from '@radix-ui/react-dialog';
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import useEmblaCarousel from 'embla-carousel-react';
 import { motion, motionValue, useSpring, useTransform, type MotionValue } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Link2, Maximize, Menu as MenuIcon, Minimize, Share, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Instagram, Link2, Maximize, Menu as MenuIcon, Minimize, Share, X } from 'lucide-react';
 import { toast } from 'sonner';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GalleryExhibitionHeading from '@/components/GalleryExhibitionHeading';
 import GalleryMonthTimeline from '@/components/GalleryMonthTimeline';
 import GallerySectionNav from '@/components/GallerySectionNav';
 import GalleryInvitation from '@/components/GalleryInvitation';
+import RecoveryImage from '@/components/RecoveryImage';
+import RecoveryNotice from '@/components/RecoveryNotice';
 import { useI18n } from '@/i18n/I18nProvider';
 import { galleryDemoCopy } from '@/i18n/gallery-demo-copy';
+import { galleryCopy } from '@/i18n/gallery-copy';
+import { getInstagramProfile } from '@/lib/instagram';
 import { musicCopy } from '@/i18n/music-copy';
 import type { Locale } from '@/i18n';
 import type { MusicSocials } from '@/lib/music-links';
@@ -45,6 +49,8 @@ type Exhibit = MusicSocials & { id: string; title: string; artist: string; image
 type Copy = (typeof galleryDemoCopy)['it'];
 type PhotoId = keyof Copy['photoNotes'];
 type PhotoExhibit = Exhibit & { id: PhotoId };
+export type PublishedPhoto = Exhibit & { description: string; monthKey: string; socialLink?: string; recovery?: boolean; championship?: { id: string; name: string } };
+type PhotoCollection = { works: PublishedPhoto[]; loading: boolean; error?: string; recoveryAt?: string | null; onRetry: () => void };
 type SoundCopy = (typeof musicCopy)['it'];
 
 const exhibits: { music: Exhibit[]; photo: PhotoExhibit[] } = {
@@ -82,17 +88,23 @@ function watchMotionPreference(change: () => void) {
   return () => preference.removeEventListener('change', change);
 }
 
-export default function GalleryDemo() {
+export default function GalleryDemo({ photoCollection, onMusic }: { photoCollection?: PhotoCollection; onMusic?: () => void } = {}) {
   const { locale, t } = useI18n();
   const { search } = useLocation();
   const copy = galleryDemoCopy[locale];
+  const collectionCopy = galleryCopy[locale];
+  const photoWorks = photoCollection?.works ?? exhibits.photo.map(work => ({ ...work, description: copy.photoNotes[work.id] }));
   const systemReduced = useSyncExternalStore(watchMotionPreference, prefersReducedMotion);
   const [recordMotion, setRecordMotion] = useState(readRecordMotion);
   const [artworkColor, setArtworkColor] = useState(neutralCoverColor);
   const params = new URLSearchParams(search);
-  const linkedPhotoIndex = exhibits.photo.findIndex(work => work.id === params.get(exhibitLinkKeys.photo));
+  const linkedPhotoIndex = photoWorks.findIndex(work => work.id === params.get(exhibitLinkKeys.photo));
   const linkedMusicIndex = exhibits.music.findIndex(work => work.id === params.get(exhibitLinkKeys.music));
-  const [room, setRoom] = useState<Room>(linkedPhotoIndex === -1 ? 'music' : 'photo');
+  const [room, setRoom] = useState<Room>(photoCollection || linkedPhotoIndex !== -1 ? 'photo' : 'music');
+  const chooseRoom = (value: Room) => {
+    if (photoCollection && value === 'music') { onMusic?.(); return; }
+    setRoom(value);
+  };
   // Record movement is part of the listening experience on desktop and mobile.
   // Keep the gallery's explicit choice independent from the OS animation setting.
   const reduced = room === 'music' ? recordMotion === 'reduced' : systemReduced;
@@ -127,7 +139,7 @@ export default function GalleryDemo() {
   const copyLink = async (workId?: string) => {
     const feedback = workId ? { position: 'top-center' as const } : undefined;
     try {
-      const url = new URL(adminGalleryDemoPath, window.location.origin);
+      const url = new URL(photoCollection ? '/gallery' : adminGalleryDemoPath, window.location.origin);
       if (workId) url.searchParams.set(exhibitLinkKeys[room], workId);
       await navigator.clipboard.writeText(url.href);
       toast.success(copy.copied, feedback);
@@ -141,7 +153,7 @@ export default function GalleryDemo() {
     { to: '/campionato', label: copy.tournaments }, { to: '/gallery', label: t('nav.gallery') },
   ];
 
-  return <main className="gallery-demo" data-room={room} data-motion={reduced ? 'reduced' : 'full'} ref={screen}
+  return <main className="gallery-demo" data-room={room} data-published={photoCollection ? 'true' : undefined} data-motion={reduced ? 'reduced' : 'full'} ref={screen}
     style={{ '--gallery-cover-color': artworkColor } as CSSProperties} onPointerMove={event => {
     if (room === 'photo' && !reduced && event.pointerType === 'mouse') cameraX.set((event.clientX / window.innerWidth - 0.5) * -16);
   }} onPointerLeave={() => cameraX.set(0)}>
@@ -150,18 +162,18 @@ export default function GalleryDemo() {
       transition={{ duration: reduced ? 0 : 1.1, ease }} style={reduced ? undefined : { x: cameraX }} />
     <div className="gallery-demo-shell">
       <header className="gallery-demo-header">
-        <Link to="/admin" className="gallery-demo-logo" aria-label={copy.back} title={copy.back}>
+        <Link to={photoCollection ? '/' : '/admin'} className="gallery-demo-logo" aria-label={photoCollection ? t('nav.home') : copy.back} title={photoCollection ? t('nav.home') : copy.back}>
           <img src="/unseen-logo-transparent.png" alt="" width={29} height={29} />
           <span aria-hidden="true">UNSEEN</span>
         </Link>
-        <GallerySectionNav active={room} copy={copy} onChange={setRoom} />
+        <GallerySectionNav active={room} copy={copy} onChange={chooseRoom} />
         <div className="gallery-demo-header-actions">
           <LanguageSwitcher />
           <Menu.Root modal={false}>
             <Menu.Trigger className="gallery-demo-menu-trigger" aria-label={copy.menu}><MenuIcon size={24} strokeWidth={1.45} aria-hidden="true" /></Menu.Trigger>
             <Menu.Portal container={screen.current}>
               <Menu.Content className="gallery-demo-menu" align="end" sideOffset={7} collisionPadding={12}>
-                {room === 'music' && <div className="record-menu-links">
+                {(room === 'music' || photoCollection) && <div className="record-menu-links">
                   {navigation.map(link => <Menu.Item key={link.to} asChild><Link to={link.to}>{link.label}</Link></Menu.Item>)}
                 </div>}
                 {room === 'music' && <Menu.Item onSelect={() => setRoom('photo')}>{copy.photo}</Menu.Item>}
@@ -178,7 +190,12 @@ export default function GalleryDemo() {
         </div>
       </header>
 
-      <GalleryRoom key={room} room={room} copy={copy} sound={musicCopy[locale]} reduced={reduced} detailOpen={detail !== null}
+      {photoCollection?.recoveryAt && <RecoveryNotice at={photoCollection.recoveryAt} onRetry={photoCollection.onRetry} />}
+      {photoCollection && (photoCollection.loading || !photoWorks.length) ? <section className="gallery-public-state">
+        <GalleryExhibitionHeading title={copy.photoHeading} collection={copy.collection} intro={copy.photoIntro} />
+        {photoCollection.loading ? <p role="status">{collectionCopy.loading}</p> : photoCollection.error ? <div role="alert"><p>{photoCollection.error}</p><button onClick={photoCollection.onRetry}>{collectionCopy.retry}</button></div> : <div><h2>{collectionCopy.emptyTitle}</h2><p>{collectionCopy.emptyPhoto}</p><Link to="/campionato?tipo=foto">{collectionCopy.discover}</Link></div>}
+      </section> : <GalleryRoom key={`${room}-${photoWorks.map(work => work.id).join(',')}`} room={room} copy={copy} sound={musicCopy[locale]} reduced={reduced} detailOpen={detail !== null}
+        photoWorks={photoWorks} published={Boolean(photoCollection)}
         locale={locale}
         onArtworkColor={setArtworkColor}
         onEnableMotion={() => setAnimations(true)}
@@ -186,7 +203,8 @@ export default function GalleryDemo() {
         onShare={id => void copyLink(id)} onOpen={(work, button) => {
           opener.current = button;
           setDetail(work);
-        }} />
+        }} />}
+      {photoCollection?.error && photoWorks.length > 0 && <div className="gallery-public-notice" role="alert"><p>{photoCollection.error}</p><button onClick={photoCollection.onRetry}>{collectionCopy.retry}</button></div>}
     </div>
 
     <GalleryInvitation kind={room} />
@@ -203,10 +221,11 @@ export default function GalleryDemo() {
           opener.current?.focus({ preventScroll: true });
         }}>
           {detail && <>
-            <img src={detail.image} alt={detail.title} width={600} height={600} />
+            <RecoveryImage recovery={Boolean((detail as PublishedPhoto).recovery)} src={detail.image} alt={detail.title} width={600} height={600} />
             <div>
               <Dialog.Title>{detail.title}</Dialog.Title>
-              <Dialog.Description>{detail.artist} · {copy.sample}</Dialog.Description>
+              <Dialog.Description>{detail.artist}{!photoCollection && <> · {copy.sample}</>}</Dialog.Description>
+              {photoCollection && <p className="gallery-photo-detail-story">{(detail as PublishedPhoto).description}</p>}
             </div>
           </>}
           <Dialog.Close className="gallery-demo-round gallery-demo-close" aria-label={copy.close}><X size={18} aria-hidden="true" /></Dialog.Close>
@@ -217,6 +236,8 @@ export default function GalleryDemo() {
 }
 
 type RoomProps = {
+  photoWorks: (Exhibit & { description: string; monthKey?: string; socialLink?: string; recovery?: boolean; championship?: { id: string; name: string } })[];
+  published: boolean;
   room: Room;
   copy: Copy;
   sound: SoundCopy;
@@ -236,8 +257,7 @@ function GalleryRoom(props: RoomProps) {
     : <PhotoRoom {...props} />;
 }
 
-function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale }: RoomProps) {
-  const works = exhibits.photo;
+function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale, photoWorks: works, published }: RoomProps) {
   const controlsTimer = useRef<number>();
   const [controlsActive, setControlsActive] = useState(false);
   const showControls = useCallback(() => {
@@ -247,7 +267,7 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale }: RoomP
   }, []);
   useEffect(() => () => window.clearTimeout(controlsTimer.current), []);
   const [viewport, carousel] = useEmblaCarousel({
-    align: 'center', loop: true, containScroll: false, startIndex, watchFocus: false, duration: reduced ? 0 : 24,
+    align: 'center', loop: works.length > 1, containScroll: false, startIndex, watchFocus: false, duration: reduced ? 0 : 24,
   });
   const [index, setIndex] = useState(startIndex);
   const [distances] = useState(() => works.map((_, i) => {
@@ -255,6 +275,7 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale }: RoomP
     return motionValue(gap - Math.round(gap / works.length) * works.length);
   }));
   const selected = works[index];
+  const profile = getInstagramProfile(selected.socialLink);
 
   useEffect(() => {
     if (!carousel) return;
@@ -301,15 +322,15 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale }: RoomP
           </li>)}
         </ul>
       </div>
-      <button type="button" className="gallery-demo-round gallery-demo-prev" aria-label={copy.previous} aria-controls="gallery-demo-works" onClick={() => carousel?.scrollPrev(reduced)}>
+      {works.length > 1 && <><button type="button" className="gallery-demo-round gallery-demo-prev" aria-label={copy.previous} aria-controls="gallery-demo-works" onClick={() => carousel?.scrollPrev(reduced)}>
         <ArrowLeft size={17} aria-hidden="true" />
       </button>
       <button type="button" className="gallery-demo-round gallery-demo-next" aria-label={copy.next} aria-controls="gallery-demo-works" onClick={() => carousel?.scrollNext(reduced)}>
         <ArrowRight size={17} aria-hidden="true" />
-      </button>
+      </button></>}
   </>;
 
-  return <section className="gallery-demo-exhibition gallery-demo-photo" aria-label={copy.photo}>
+  return <section className="gallery-demo-exhibition gallery-demo-photo" data-single={works.length === 1} aria-label={copy.photo}>
     <div className="gallery-demo-photo-ambient" aria-hidden="true">
       <span className="gallery-demo-photo-arc gallery-demo-photo-arc-left" />
     </div>
@@ -324,8 +345,10 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale }: RoomP
       <div className="gallery-demo-selection" aria-live="polite" aria-atomic="true">
         <h2>{selected.title}</h2>
         <p className="gallery-photo-artist">{selected.artist}</p>
+        {profile && <a className="gallery-photo-profile" href={profile.href} target="_blank" rel="noopener noreferrer"><Instagram size={12} aria-hidden="true" />@{profile.username}<ArrowUpRight size={12} aria-hidden="true" /></a>}
+        {selected.championship && <Link className="gallery-photo-profile" to={`/campionato?tipo=foto&id=${selected.championship.id}`}>{selected.championship.name}<ArrowUpRight size={12} aria-hidden="true" /></Link>}
       </div>
-      <p className="gallery-demo-photo-note">{copy.photoNotes[selected.id]}</p>
+      <p className="gallery-demo-photo-note">{selected.description}</p>
       <div className="gallery-photo-caption-actions">
         <button type="button" className="gallery-photo-share" aria-label={copy.sharePhoto}
           title={copy.sharePhoto} onClick={() => onShare(selected.id)}><Share size={18} strokeWidth={1.4} aria-hidden="true" /></button>
@@ -336,13 +359,14 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale }: RoomP
     </div>
     <div className="gallery-demo-photo-timeline">
       <GalleryMonthTimeline count={works.length} selectedIndex={index} locale={locale} reduced={reduced} copy={copy}
+        months={published ? works.map(work => work.monthKey!) : undefined}
         onSelect={next => carousel?.scrollTo(next, reduced)} />
     </div>
   </section>;
 }
 
 function PhotoPrint({ work, distance, active, reduced, label, onClick }: {
-  work: Exhibit; distance: MotionValue<number>; active: boolean; reduced: boolean;
+  work: Exhibit & { recovery?: boolean }; distance: MotionValue<number>; active: boolean; reduced: boolean;
   label: string; onClick: (event: MouseEvent<HTMLButtonElement>) => void;
 }) {
   const scale = useTransform(distance, [-1.5, -1, 0, 1, 1.5], [0.56, 0.67, 1, 0.67, 0.56]);
@@ -358,7 +382,7 @@ function PhotoPrint({ work, distance, active, reduced, label, onClick }: {
       aria-label={`${label} ${work.title}`} onClick={onClick}>
       <span className="gallery-demo-object">
         <span className="gallery-demo-frame">
-          <img src={work.image} alt="" width={510} height={510} decoding="async" draggable={false} />
+          <RecoveryImage recovery={work.recovery} src={work.image} alt="" width={510} height={510} decoding="async" draggable={false} />
         </span>
       </span>
     </button>

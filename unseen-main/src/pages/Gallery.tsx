@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronDown, Instagram, Plus } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Instagram, Plus } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArtworkDetailModal } from '@/components/ArtworkDetailModal';
@@ -16,6 +16,9 @@ import { isServiceRestricted, ServiceRequestError } from '@/lib/service-availabi
 import { loadPublicRecovery } from '@/lib/public-recovery';
 import RecoveryNotice from '@/components/RecoveryNotice';
 import RecoveryImage from '@/components/RecoveryImage';
+import type { PublishedPhoto } from './GalleryDemo';
+
+const GalleryExhibition = lazy(() => import('./GalleryDemo'));
 
 type GalleryWork = { id: string; titolo: string; autore: string; immagine_url: string; storia: string; social_link: string };
 type GalleryMonth = { id: string; month_key: string; month_label: string; winner_id: string; people_choice_id: string; jury_choice_id: string };
@@ -36,7 +39,6 @@ export default function Gallery() {
   const [archiveError, setArchiveError] = useState(false);
   const [archiveRecoveryAt, setArchiveRecoveryAt] = useState<string | null>(null);
   const [archiveRevision, setArchiveRevision] = useState(0);
-  const [expandedMonth, setExpandedMonth] = useState<string | null>(null);
   const champions = useQuery({
     queryKey: ['gallery-champions', kind, page],
     queryFn: async ({ signal }) => {
@@ -68,7 +70,7 @@ export default function Gallery() {
       const { data, error, status } = await supabase.from('gallery_months').select('id, month_key, month_label, winner_id, people_choice_id, jury_choice_id').order('month_key', { ascending: false });
       if (error) throw new ServiceRequestError(error.message, status);
       const galleryMonths = (data ?? []) as GalleryMonth[];
-      const ids = [...new Set(galleryMonths.flatMap(month => [month.winner_id, month.people_choice_id, month.jury_choice_id]).filter(Boolean))];
+      const ids = [...new Set(galleryMonths.map(month => month.winner_id).filter(Boolean))];
       const works = ids.length ? await supabase.from('opere').select('id, titolo, immagine_url, autore, storia, social_link').in('id', ids) : { data: [], error: null, status: 200 };
       if (works.error) throw new ServiceRequestError(works.error.message, works.status);
       if (alive) {
@@ -103,17 +105,20 @@ export default function Gallery() {
   const profile = featuredWork ? getInstagramProfile(featuredWork.social_link) : null;
   const submitPath = kind === 'music' ? '/submit?tipo=musica' : '/submit';
 
-  const awards = (month: GalleryMonth) => {
-    const selections = [{ id: month.people_choice_id, label: text.second }, { id: month.jury_choice_id, label: text.third }].filter(item => artworks[item.id]);
-    if (!selections.length) return null;
-    const expanded = expandedMonth === month.id;
-    return <div className="collection-awards">
-      <button type="button" className="collection-awards-toggle" aria-expanded={expanded} aria-controls={`awards-${month.id}`} onClick={() => setExpandedMonth(expanded ? null : month.id)}><span>{expanded ? text.hideAwards : text.otherAwards}<small>{String(selections.length).padStart(2, '0')}</small></span><ChevronDown size={17} /></button>
-      {expanded && <div id={`awards-${month.id}`} className="collection-awards-grid">{selections.map(item => <GalleryCard key={item.label} work={artworks[item.id]} recovery={Boolean(recoveryAt)} category={item.label} onOpen={() => setSelectedWork(artworks[item.id])} />)}</div>}
-    </div>;
-  };
+  const publishedPhotos: PublishedPhoto[] = [
+    ...rows.filter(row => row.kind === 'photo').map(row => ({ id: row.entry_id, title: row.entry.title.trim(), artist: row.entry.artist.trim(), image: row.entry.image_url,
+      description: artworks[row.entry.artwork_id ?? row.entry_id]?.storia || text.photoNote, monthKey: row.month_key,
+      socialLink: row.entry.instagram_username, recovery: Boolean(recoveryAt), championship: { id: row.championship_id, name: row.championship.name } })),
+    ...legacy.map(month => { const work = artworks[month.winner_id]; return { id: work.id, title: work.titolo.trim(), artist: work.autore.trim(), image: work.immagine_url,
+      description: work.storia || text.noDescription, monthKey: month.month_key, socialLink: work.social_link, recovery: Boolean(recoveryAt) }; }),
+  ].filter((work, index, all) => all.findIndex(other => other.monthKey.slice(0, 7) === work.monthKey.slice(0, 7)) === index)
+    .sort((a, b) => b.monthKey.localeCompare(a.monthKey));
+  const publicPhotography = kind === 'photo' ? <Suspense fallback={<div className="collection-loading" role="status">{text.loading}</div>}><GalleryExhibition photoCollection={{ works: publishedPhotos, loading,
+    error: champions.error ? text.loadError : archiveError ? text.archiveError : undefined, recoveryAt,
+    onRetry: () => { void champions.refetch(); setArchiveRevision(value => value + 1); } }}
+    onMusic={() => { setKind('music'); setPage(0); setActiveAudio(null); }} /></Suspense> : null;
 
-  return <main className="unseen-collection">
+  return publicPhotography ?? <main className="unseen-collection">
     <div className="collection-shell">
       <motion.header className="collection-hero" initial={reduceMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }}>
         <div><p className="collection-eyebrow">{text.collection}</p><h1>{text.title}<span>.</span></h1></div>
@@ -121,7 +126,7 @@ export default function Gallery() {
       </motion.header>
 
       <div className="collection-navigation">
-        <nav aria-label={text.categories}>{(['photo', 'music'] as const).map((value, index) => <button type="button" key={value} aria-pressed={kind === value} onClick={() => { setKind(value); setPage(0); setActiveAudio(null); setExpandedMonth(null); }}><span aria-hidden="true">0{index + 1}</span>{value === 'photo' ? text.photo : text.music}</button>)}</nav>
+        <nav aria-label={text.categories}>{(['photo', 'music'] as const).map((value, index) => <button type="button" key={value} aria-pressed={kind === value} onClick={() => { setKind(value); setPage(0); setActiveAudio(null); }}><span aria-hidden="true">0{index + 1}</span>{value === 'photo' ? text.photo : text.music}</button>)}</nav>
         <p className="collection-archive-label"><span />{text.permanent}</p>
       </div>
 
@@ -150,7 +155,6 @@ export default function Gallery() {
             {featuredChampion && <Link className="collection-tournament" to={championshipPath(kind, featuredChampion.championship_id)}>{featuredChampion.championship.name}<ArrowUpRight size={14} /></Link>}
           </div>
         </div>
-        {featuredMonth && awards(featuredMonth)}
       </section>}
 
       {!loading && !hasError && !featuredWork && <section className={`collection-empty ${kind === 'music' ? 'is-music' : ''}`} aria-label={text.emptyLabel}>
@@ -162,7 +166,7 @@ export default function Gallery() {
         <div className="collection-section-line"><p><span>02 /</span> {text.previous}</p><span>{text.archiveNote}</span></div>
         <div className={`collection-grid ${kind === 'music' ? 'is-music' : ''}`}>
           {rows.slice(1).map(item => <article className="collection-entry" key={item.championship_id}><p className="collection-entry-period">{galleryMonthLabel(item.month_key, locale)}</p>{kind === 'music' ? <MusicRecord track={{ ...item.entry, cover_url: item.entry.image_url, audio_url: item.entry.audio_url ?? '' }} activeId={activeAudio} onActiveChange={setActiveAudio} /> : <GalleryCard work={championWork(item)} category={text.monthlyChampion} onOpen={() => setSelectedWork(championWork(item))} />}<Link className="collection-tournament" to={championshipPath(kind, item.championship_id)}>{item.championship.name}<ArrowUpRight size={14} /></Link></article>)}
-          {remainingMonths.map(month => <article className="collection-entry" key={month.id}><p className="collection-entry-period">{galleryMonthLabel(month.month_key, locale)}</p><GalleryCard recovery={Boolean(recoveryAt)} work={artworks[month.winner_id]} category={text.photoWinner} onOpen={() => setSelectedWork(artworks[month.winner_id])} />{awards(month)}</article>)}
+          {remainingMonths.map(month => <article className="collection-entry" key={month.id}><p className="collection-entry-period">{galleryMonthLabel(month.month_key, locale)}</p><GalleryCard recovery={Boolean(recoveryAt)} work={artworks[month.winner_id]} category={text.photoWinner} onOpen={() => setSelectedWork(artworks[month.winner_id])} /></article>)}
         </div>
       </section>}
 
