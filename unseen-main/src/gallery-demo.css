@@ -206,6 +206,8 @@ body:has(.gallery-demo) .site-navbar { display: none; }
   background: #0a0a0c;
   font-family:var(--font-body,system-ui);
 }
+/* Keep the ceiling in the wall texture above the visible exhibition. */
+.gallery-demo[data-room='photo'] .gallery-demo-stage-wall { top: -12%; height: 112%; }
 .gallery-demo[data-room='photo']::after {
   background: radial-gradient(ellipse at 50% 63%, #38343760, transparent 63%),
     linear-gradient(180deg, #060607a0, transparent 43%, #08090c 100%);
