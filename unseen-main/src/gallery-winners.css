@@ -140,22 +140,21 @@
 .winner-play { position:absolute; right:3.8%; bottom:13.5%; display:grid; place-items:center; width:54px; height:54px; border:1.5px solid #e7a18e; border-radius:50%; background:#08080880; color:#fff; }
 .winner-play svg { width:23px; height:23px; fill:currentColor; }
 .winner-play:disabled { opacity:.35; }
-.winner-timeline { position:relative; isolation:isolate; display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:clamp(12px,3vw,40px); height:52px; margin:20px 0 0; padding:0 2px; border-bottom:1px solid #ffffff12; background:linear-gradient(90deg,#ffffff02,#ffffff05 78%,#ffffff02); }
-.winner-timeline::after { content:''; position:absolute; z-index:-1; bottom:-1px; left:24px; right:24px; height:1px; background:linear-gradient(90deg,transparent,#ff4d302b 25%,#ff5b3540 58%,transparent); }
-.timeline-step { display:grid; place-items:center; width:42px; height:42px; border:1px solid #ffffff45; border-radius:50%; color:#dedbd8; background:#ffffff03; }
+.winner-timeline { position:relative; isolation:isolate; display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:clamp(12px,3vw,40px); height:52px; margin:20px 0 0; padding:0 2px; border-bottom:1px solid hsl(var(--foreground)/.1); background:transparent; }
+.timeline-step { display:grid; place-items:center; width:42px; height:42px; border:1px solid hsl(var(--foreground)/.18); border-radius:50%; color:#c9c7c4; background:transparent; transition:color .2s,border-color .2s,background-color .2s; }
 .timeline-step svg { width:21px; height:21px; stroke-width:1.6; }
 .timeline-step:disabled { opacity:.3; cursor:default; }
 .winner-months { position:relative; width:100%; min-width:0; height:52px; margin:0; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain; cursor:grab; user-select:none; -webkit-user-select:none; }
 .winner-months::-webkit-scrollbar { display:none; }
 .winner-months[data-dragging='true'],.winner-months[data-dragging='true'] button { cursor:grabbing; user-select:none; }
 .winner-month-track { position:relative; display:flex; width:100%; min-width:0; height:52px; }
-.winner-months button { position:relative; flex:0 0 calc(100% / var(--timeline-visible-months,6)); display:flex; align-items:center; justify-content:center; min-width:0; min-height:52px; font:400 15px/1 var(--font-body,sans-serif); color:#d0cdca; white-space:nowrap; cursor:inherit; }
-.winner-months button > .winner-month-label { position:relative; display:grid; place-items:center; width:100%; max-width:132px; height:44px; padding:0 9px; border:1px solid transparent; border-radius:50px; transition:color .2s,border-color .2s; }
-.winner-months button:disabled { color:#b7b3b0; }
-.winner-months button[aria-current='date'] > .winner-month-label { font-weight:500; color:#fff0eb; }
-.winner-month-highlight { position:absolute; top:4px; left:0; height:44px; border:1px solid #ff614b; border-radius:50px; background:linear-gradient(180deg,#86251f88,#5a171080); box-shadow:inset 0 1px 2px #ffb0a42b,0 0 22px #ff442744; pointer-events:none; }
-.winner-month-highlight::after { content:''; position:absolute; left:50%; bottom:-1px; width:65%; max-width:92px; height:2px; transform:translateX(-50%); background:linear-gradient(90deg,transparent,#fff4e8,transparent); box-shadow:0 0 12px 4px #ff402980; }
-.gallery-demo .winner-months button:focus-visible { outline-offset:-4px; border-radius:50px; }
+.winner-months button { position:relative; flex:0 0 calc(100% / var(--timeline-visible-months,6)); display:flex; align-items:center; justify-content:center; min-width:0; min-height:52px; font:400 15px/1 var(--font-body,sans-serif); color:#aaa7a3; white-space:nowrap; cursor:inherit; }
+.winner-months button > .winner-month-label { position:relative; display:grid; place-items:center; width:100%; max-width:132px; height:44px; padding:0 9px; transition:color .2s; }
+.winner-months button:disabled { color:#77736f; }
+.winner-months button[aria-current='date'] > .winner-month-label { font-weight:500; color:#f5f0ec; }
+.winner-month-highlight { position:absolute; bottom:4px; left:0; height:2px; pointer-events:none; }
+.winner-month-highlight::after { content:''; position:absolute; left:50%; top:0; width:40px; max-width:60%; height:2px; transform:translateX(-50%); background:hsl(var(--primary)); }
+.gallery-demo .winner-timeline .winner-months button:focus-visible { outline:2px solid hsl(var(--primary)); outline-offset:-4px; border-radius:4px; }
 .previous-winners-heading { display:flex; justify-content:space-between; align-items:center; gap:20px; margin:28px 0 25px; }
 .previous-winners-heading h3 { font:600 28px/1.2 var(--font-display,sans-serif); letter-spacing:-.025em; }
 .previous-winners-heading button { display:flex; align-items:center; gap:12px; font:400 18px/1.2 var(--font-body,sans-serif); }
@@ -174,8 +173,9 @@
 .gallery-demo[data-room='music'] button:focus-visible { outline:2px solid #ff8b73; outline-offset:5px; }
 @media(hover:hover) {
   .previous-winners-cards button:hover .record-art img { transform:scale(1.04); }
-  .winner-months button:enabled:hover > span { color:#fff0eb; border-color:#ffffff22; }
-  .timeline-step:enabled:hover,.winner-play:enabled:hover { background-color:#6a211633; }
+  .winner-months button:enabled:hover > span { color:#f5f0ec; }
+  .timeline-step:enabled:hover { border-color:hsl(var(--primary)/.45); color:hsl(var(--primary)); background-color:hsl(var(--foreground)/.04); }
+  .winner-play:enabled:hover { background-color:#6a211633; }
 }
 @media(min-width:1200px) {
   .listening-room { grid-template-columns:minmax(0,calc(50% + 180px)) minmax(0,1fr); }
@@ -257,7 +257,6 @@
   .winner-months { width:100%; margin-left:0; }
   .winner-months button { flex:0 0 clamp(88px,24vw,112px); font-size:13px; }
   .winner-months button > span { height:40px; padding-inline:7px; }
-  .winner-month-highlight { top:6px; height:40px; }
   .previous-winners-heading { align-items:start; gap:12px; margin:21px 0 18px; }
   .previous-winners-heading h3 { font-size:24px; }
   .previous-winners-heading button { max-width:145px; font-size:13px; gap:5px; }
