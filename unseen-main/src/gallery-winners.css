@@ -10,7 +10,7 @@
   background: #060606;
   color: #f5f4f2;
   font-family: 'Outfit', sans-serif;
-  transition:--gallery-cover-color .8s ease;
+  transition:--gallery-cover-color .3s ease;
 }
 .gallery-demo[data-room='music'][data-motion='reduced'] { transition:none; }
 .gallery-demo[data-room='music']::after {
@@ -56,6 +56,10 @@
 .listening-hero { width:100%; max-width:min(760px,76svh); height:clamp(300px,min(23vw,38svh),400px); aspect-ratio:auto; margin:0; justify-self:end; }
 .listening-room > .gallery-exhibition-heading { grid-column:1 / -1; padding-top:0; margin-bottom:20px; }
 .record-deck { overflow:visible; }
+.listening-room[data-changing-record='true'] .record-arm-bearing { transition-duration:.12s; transition-delay:0s; }
+.listening-room[data-changing-record='true'] .record-tonearm { transition-duration:.1s; transition-delay:0s; }
+.listening-room[data-changing-record='true'] .record-contact-shadow { transition-duration:.14s; }
+.listening-track-info > span[aria-live] > span { animation-duration:.18s; }
 .record-jacket { width:31%; left:66%; top:7%; transform:matrix(1,.085,-.095,1,0,0); }
 .record-jacket-face .record-art[data-work='demo-1'] img { object-position:75% 44%; }
 .record-hardware { width:92%; left:6%; bottom:5%; transform:scaleY(.86); transform-origin:center bottom; }

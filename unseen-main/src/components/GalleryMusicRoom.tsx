@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Award, CalendarDays, Camera, ChevronLeft, ChevronRight, Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { musicDemoCopy } from '@/i18n/music-demo-copy';
@@ -7,7 +7,7 @@ import type { MusicSocials } from '@/lib/music-links';
 import { loadCoverColor } from '@/lib/cover-color';
 import type { galleryDemoCopy } from '@/i18n/gallery-demo-copy';
 import type { musicCopy } from '@/i18n/music-copy';
-import { useGalleryTransport, type GalleryPhase } from '@/hooks/useGalleryTransport';
+import { galleryRecordChangeDuration, useGalleryTransport, type GalleryPhase } from '@/hooks/useGalleryTransport';
 import GalleryTrackProgress from './GalleryTrackProgress';
 import GalleryArtistLinks from './GalleryArtistLinks';
 import GalleryMonthTimeline from './GalleryMonthTimeline';
@@ -17,6 +17,8 @@ import tonearm from '@/assets/gallery-demo/turntable-tonearm-clean.webp';
 import vinyl from '@/assets/gallery-demo/record-grooves.webp';
 
 type Work = MusicSocials & { id: string; title: string; artist: string; image: string; audio?: string };
+const recordChangeStyle = Object.fromEntries(Object.entries(galleryRecordChangeDuration)
+  .map(([phase, duration]) => ['--record-' + phase + '-duration', duration + 'ms'])) as CSSProperties;
 type Props = {
   works: Work[];
   copy: (typeof galleryDemoCopy)['it'];
@@ -70,7 +72,7 @@ function FeaturedRecord({ work, phase, reduced, openLabel, winnerLabel, playLabe
       <AnimatePresence initial={false}>
         <motion.span key={work.id} className="record-jacket-face"
           initial={reduced ? false : { opacity: 0, y: '3%' }} animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .44, ease: [.25,.65,.3,1] }}>
+          exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .2, ease: [.25,.65,.3,1] }}>
           <CoverArt work={work} />
         </motion.span>
       </AnimatePresence>
@@ -113,8 +115,9 @@ function Laurel({ mirror = false }: { mirror?: boolean }) {
 
 export default function GalleryMusicRoom({ works, copy, sound, reduced, startIndex, detailOpen, onOpen, onEnableMotion, onShowPhoto, onArtworkColor, locale }: Props) {
   const transport = useGalleryTransport(works, startIndex, reduced, sound.audioError);
-  const { index, phase, audio, stop, wantsPlay } = transport;
+  const { index, selectedIndex, isChangingRecord, phase, audio, stop, wantsPlay } = transport;
   const work = works[index];
+  const selectedWork = works[selectedIndex];
   const [expanded, setExpanded] = useState(false);
   const [artistLinksOpen, setArtistLinksOpen] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
@@ -124,16 +127,13 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
   useEffect(() => { if (detailOpen) stop(); }, [detailOpen, stop]);
   useEffect(() => {
     let current = true;
-    void loadCoverColor(work.image).then(color => { if (current) onArtworkColor(color); });
+    void loadCoverColor(selectedWork.image).then(color => { if (current) onArtworkColor(color); });
     return () => { current = false; };
-  }, [work.image, onArtworkColor]);
+  }, [selectedWork.image, onArtworkColor]);
   useEffect(() => {
-    for (const offset of [-1, 1]) {
-      const img = new Image();
-      img.src = works[(index + offset + works.length) % works.length].image;
-      void img.decode?.().catch(() => {});
-    }
-  }, [index, works]);
+    // Warm the small collection's artwork and palette before users jump between months.
+    for (const item of works) void loadCoverColor(item.image);
+  }, [works]);
   useEffect(() => { setArtistLinksOpen(false); }, [work.id]);
 
   const open = (item: Work, button: HTMLButtonElement) => { stop(); onOpen(item, button); };
@@ -153,12 +153,13 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
     const value = new Intl.DateTimeFormat(locale, { month: short ? 'short' : 'long', year: 'numeric', timeZone: 'UTC' }).format(date).replace('.', '');
     return value.charAt(0).toUpperCase() + value.slice(1);
   };
-  const previous = works.map((item, i) => ({ item, i })).filter(({ i }) => i > index);
+  const previous = works.map((item, i) => ({ item, i })).filter(({ i }) => i > selectedIndex);
   const playWork = (next: number) => {
-    if (next === index) transport.toggle();
+    if (next === selectedIndex) transport.toggle();
     else { transport.select(next); if (!wantsPlay && works[next].audio) transport.toggle(); }
   };
-  return <section className="gallery-demo-music listening-room" data-phase={phase} data-wants-play={wantsPlay} aria-label={copy.musicLabel}>
+  return <section className="gallery-demo-music listening-room" data-phase={phase} data-changing-record={isChangingRecord} data-wants-play={wantsPlay}
+    style={isChangingRecord ? recordChangeStyle : undefined} aria-label={copy.musicLabel}>
     <GalleryExhibitionHeading title={copy.musicHeading} collection={copy.collection} intro={copy.musicIntro}>
       {reduced && <button type="button" className="record-enable-motion" onClick={onEnableMotion}>{copy.enableMotion}</button>}
     </GalleryExhibitionHeading>
@@ -178,7 +179,7 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
       }} onClickCapture={e => {
         if (swiped.current) { e.stopPropagation(); swiped.current = false; }
       }}>
-        <FeaturedRecord work={work} phase={phase} onMovementEnd={transport.finishMovement} reduced={reduced}
+        <FeaturedRecord work={work} phase={phase} onMovementEnd={completed => { if (!isChangingRecord) transport.finishMovement(completed); }} reduced={reduced}
           openLabel={copy.open} winnerLabel={copy.winner} playLabel={wantsPlay ? sound.pause : sound.play} wantsPlay={wantsPlay}
           onOpen={open} onToggle={transport.toggle} onCue={transport.cue} />
       </div>
@@ -210,26 +211,31 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
           <button type="button" aria-pressed="true"><Music2 />{copy.musicLabel}</button>
           <button type="button" aria-pressed="false" onClick={onShowPhoto}><Camera />{copy.photography}</button>
         </div>
-        <div className="listening-browse"><span>{String(index + 1).padStart(2, '0')} <i>/</i> {String(works.length).padStart(2, '0')}</span>
+        <div className="listening-browse"><span>{String(selectedIndex + 1).padStart(2, '0')} <i>/</i> {String(works.length).padStart(2, '0')}</span>
           <button aria-label={copy.previous} onClick={() => skip(-1)}><ChevronLeft size={17} /></button>
           <button aria-label={copy.next} onClick={() => skip(1)}><ChevronRight size={17} /></button>
         </div>
       </header>
       <article className="monthly-winner" aria-label={copy.monthlyWinner}>
-        <img className="monthly-winner-image" src={work.image} alt="" draggable={false} />
+        <AnimatePresence initial={false}>
+          <motion.img key={selectedWork.id} className="monthly-winner-image" src={selectedWork.image} alt="" draggable={false}
+            initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: reduced ? 0 : .18, ease: 'easeOut' }} />
+        </AnimatePresence>
         <div className="monthly-winner-shade" />
-        <div className="monthly-winner-copy" aria-live="polite">
+        <motion.div key={selectedWork.id} className="monthly-winner-copy" aria-live="polite"
+          initial={reduced ? false : { opacity: .35 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : .16 }}>
           <Laurel />
-          <div><p>{copy.monthlyWinner}</p><h3>{work.title}</h3><span>{work.artist}</span>
-            <span className="winner-month"><CalendarDays />{formatMonth(workMonth(index))}</span>
+          <div><p>{copy.monthlyWinner}</p><h3>{selectedWork.title}</h3><span>{selectedWork.artist}</span>
+            <span className="winner-month"><CalendarDays />{formatMonth(workMonth(selectedIndex))}</span>
           </div>
           <Laurel mirror />
-        </div>
-        <button type="button" className="winner-play" disabled={!work.audio} aria-label={(wantsPlay ? sound.pause : sound.play) + ' · ' + work.title} aria-pressed={wantsPlay} onClick={transport.toggle}>
+        </motion.div>
+        <button type="button" className="winner-play" disabled={!selectedWork.audio} aria-label={(wantsPlay ? sound.pause : sound.play) + ' · ' + selectedWork.title} aria-pressed={wantsPlay} onClick={transport.toggle}>
           {wantsPlay ? <Pause /> : <Play />}
         </button>
       </article>
-      <GalleryMonthTimeline count={works.length} selectedIndex={transport.selectedIndex} locale={locale} reduced={reduced} copy={copy} onSelect={transport.select} />
+      <GalleryMonthTimeline count={works.length} selectedIndex={selectedIndex} locale={locale} reduced={reduced} copy={copy} onSelect={transport.select} />
       <div className="previous-winners-heading"><h3>{copy.previousWinners}</h3>
         <button type="button" aria-expanded={expanded} aria-controls="music-winners" onClick={() => setExpanded(!expanded)}>{expanded ? copy.collapse : copy.viewAll}<ArrowRight /></button>
       </div>

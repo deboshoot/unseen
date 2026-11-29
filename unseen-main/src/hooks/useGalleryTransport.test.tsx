@@ -29,6 +29,19 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
 const click = (name: string) => act(() => screen.getByRole('button', { name }).click());
 const nextPhase = () => click('Finish movement');
 
+it('finishes a month change even when offscreen CSS animation events never arrive', () => {
+  render(<Player />);
+  click('Next');
+  act(() => vi.advanceTimersByTime(120));
+  click('Next');
+  act(() => vi.advanceTimersByTime(160));
+  expect(screen.getByRole('status')).toHaveTextContent('2 inserting');
+  act(() => vi.advanceTimersByTime(230));
+  act(() => vi.advanceTimersByTime(130));
+  expect(screen.getByRole('status')).toHaveTextContent('2 paused');
+  expect(screen.getByTestId('selection')).toHaveTextContent('2');
+});
+
 it('updates the selected month immediately while the outgoing record is still lifting', () => {
   render(<Player />);
   click('Next');

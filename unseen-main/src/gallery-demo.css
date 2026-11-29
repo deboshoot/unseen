@@ -618,10 +618,10 @@ body:has(.gallery-demo) .site-navbar { display: none; }
   position: absolute; inset: 50% 0 -50%; transform-origin: 50% 0;
 }
 .gallery-demo[data-motion='full'] .listening-room[data-phase='idle'] .record-deck[data-art-ready='false'] .record-carriage { visibility: hidden; }
-.listening-room[data-phase='lifting'] .record-carriage { animation: gallery-record-lifting .38s linear both; }
-.listening-room[data-phase='ejecting'] .record-carriage { animation: gallery-record-ejecting .66s linear both; }
-.listening-room[data-phase='inserting'] .record-carriage { animation: gallery-record-inserting .78s linear both; }
-.listening-room[data-phase='lowering'] .record-carriage { animation: gallery-record-lowering .44s linear both; }
+.listening-room[data-phase='lifting'] .record-carriage { animation: gallery-record-lifting var(--record-lifting-duration,.38s) linear both; }
+.listening-room[data-phase='ejecting'] .record-carriage { animation: gallery-record-ejecting var(--record-ejecting-duration,.66s) linear both; }
+.listening-room[data-phase='inserting'] .record-carriage { animation: gallery-record-inserting var(--record-inserting-duration,.78s) linear both; }
+.listening-room[data-phase='lowering'] .record-carriage { animation: gallery-record-lowering var(--record-lowering-duration,.44s) linear both; }
 @keyframes gallery-record-lifting {
   0%, 28% { transform: var(--seated); animation-timing-function: cubic-bezier(.45,0,.71,.52); }
   to { transform: var(--lifted); }

@@ -30,7 +30,7 @@ export default function GalleryMonthTimeline({ count, selectedIndex, locale, red
     scrollGoal.current = target;
     if (reduced || !smooth) { scrolling.current = null; viewport.scrollLeft = target; return; }
     scrolling.current = animate(viewport.scrollLeft, target, {
-      duration: .38, ease: [.22, 1, .36, 1],
+      duration: .26, ease: [.22, 1, .36, 1],
       onUpdate: value => { viewport.scrollLeft = value; },
       onComplete: () => { scrolling.current = null; },
     });
@@ -130,7 +130,7 @@ export default function GalleryMonthTimeline({ count, selectedIndex, locale, red
     }}>
       <div className="winner-month-track">
         <motion.span className="winner-month-highlight" aria-hidden="true" initial={false} animate={{ x: pill.x, width: pill.width }}
-          transition={{ duration: reduced ? 0 : .3, ease: [.22, 1, .36, 1] }} />
+          transition={{ duration: reduced ? 0 : .22, ease: [.22, 1, .36, 1] }} />
         {Array.from({ length: count + 2 }, (_, position) => {
           const index = count - 1 - position;
           // Dated example exhibits in the private gallery preview, oldest first.

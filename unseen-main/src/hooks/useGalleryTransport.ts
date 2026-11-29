@@ -5,6 +5,7 @@ import { useMusicAnalyser } from './useMusicAnalyser';
 type Movement = 'lifting' | 'ejecting' | 'inserting' | 'lowering';
 export type GalleryPhase = Movement | 'idle' | 'playing' | 'paused';
 const moving = (phase: GalleryPhase): phase is Movement => phase !== 'idle' && phase !== 'playing' && phase !== 'paused';
+export const galleryRecordChangeDuration = { lifting: 90, ejecting: 130, inserting: 200, lowering: 100 };
 
 export function useGalleryTransport(works: readonly { audio?: string }[], start: number, reduced: boolean, errorMessage: string) {
   const audio = useRef<HTMLAudioElement>(null);
@@ -16,6 +17,7 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
   const request = useRef(0);
   const [index, setIndex] = useState(start);
   const [selectedIndex, setSelectedIndex] = useState(start);
+  const [isChangingRecord, setIsChangingRecord] = useState(false);
   const [phase, setPhase] = useState<GalleryPhase>('idle');
   const [wantsPlay, setWantsPlay] = useState(false);
   const { signal, prepareAudio, fade } = useMusicAnalyser(true);
@@ -58,12 +60,13 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
   function select(next: number) {
     if (target.current === next) return;
     setSelectedIndex(next);
+    setIsChangingRecord(true);
     afterPlacement.current = 'paused';
     target.current = next;
     if (moving(phaseRef.current)) return;
     request.current++;
     move('lifting');
-    if (audio.current) fade(audio.current, 0, reduced ? 0 : .2);
+    if (audio.current) fade(audio.current, 0, reduced ? 0 : .06);
   }
 
   const cue = useCallback((alreadySeated = false) => {
@@ -92,6 +95,7 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
     } else if (stage === 'inserting') move('lowering');
     else if (target.current !== current.current) move('lifting');
     else {
+      setIsChangingRecord(false);
       move(afterPlacement.current);
       if (intent.current && works[current.current].audio) play();
       else want(false);
@@ -101,6 +105,14 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
   useEffect(() => {
     if (reduced && moving(phase)) finishMovement(phase);
   }, [phase, reduced, finishMovement]);
+
+  useEffect(() => {
+    if (!isChangingRecord || reduced || !moving(phase)) return;
+    // Browsers throttle offscreen CSS animation events when users are browsing the months below the deck.
+    // Drive selection timing independently so an unseen animation cannot delay navigation or playback.
+    const timer = window.setTimeout(() => finishMovement(phase), galleryRecordChangeDuration[phase] + 16);
+    return () => window.clearTimeout(timer);
+  }, [isChangingRecord, phase, reduced, finishMovement]);
 
   useEffect(() => {
     const media = audio.current;
@@ -128,5 +140,5 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
       toast.error(errorMessage);
     },
   };
-  return { audio, index, selectedIndex, phase, wantsPlay, signal, cue, select, skip, stop, toggle, mediaEvents, finishMovement };
+  return { audio, index, selectedIndex, isChangingRecord, phase, wantsPlay, signal, cue, select, skip, stop, toggle, mediaEvents, finishMovement };
 }
