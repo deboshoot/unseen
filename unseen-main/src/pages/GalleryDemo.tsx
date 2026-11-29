@@ -65,7 +65,6 @@ const exhibits: { music: Exhibit[]; photo: PhotoExhibit[] } = {
   ],
 };
 
-const formatIndex = (value: number) => String(value).padStart(2, '0');
 const exhibitLinkKeys = { photo: 'foto', music: 'vinile' };
 const motionPreference = '(prefers-reduced-motion: reduce)';
 const recordMotionKey = 'unseen-gallery-record-motion';
@@ -299,9 +298,6 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale }: RoomP
       </button>
   </>;
 
-  const position = <p className="gallery-demo-position" aria-live="polite">
-    <span className="sr-only">{copy.position} </span>{formatIndex(index + 1)} <span>/</span> {formatIndex(works.length)}
-  </p>;
   const dock = {
     work: selected,
     room: 'photo' as const,
@@ -316,7 +312,6 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale }: RoomP
     </div>
     <GalleryExhibitionHeading title={copy.photoHeading} collection={copy.collection} intro={copy.photoIntro} />
     <div className="gallery-demo-photo-wall">{galleryCarousel}</div>
-    {position}
     <WorkDock {...dock} secondaryAction={<button type="button" className="gallery-demo-dock-icon" aria-label={copy.sharePhoto}
       title={copy.sharePhoto} onClick={() => onShare(selected.id)}><Share size={20} aria-hidden="true" /></button>}>
       <p className="gallery-demo-photo-note">{copy.photoNotes[selected.id]}</p>
@@ -339,7 +334,7 @@ function WorkDock({ work, room, copy, onOpen, secondaryAction, children }: {
   return <div className={`gallery-demo-dock gallery-demo-${room}-dock`}>
     <div className="gallery-demo-dock-work">
       <img src={work.image} alt="" width={84} height={68} decoding="async" draggable={false} />
-      <div className="gallery-demo-selection">
+      <div className="gallery-demo-selection" aria-live="polite" aria-atomic="true">
         <h2>{work.title}</h2>
         <p className="gallery-demo-artist">{work.artist}</p>
       </div>
