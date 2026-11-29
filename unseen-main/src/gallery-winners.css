@@ -134,9 +134,6 @@
 .winner-laurel.is-mirrored { transform:scaleX(-1); }
 .monthly-winner-copy .winner-month { display:flex; align-items:center; gap:12px; margin-top:12px; padding:9px 20px; border:1px solid #ff826a; border-radius:50px; font:400 19px/1.2 var(--font-body,sans-serif); color:#faf0e9; background:#5c1a0f45; }
 .winner-month svg { width:22px; height:22px; color:#ff8b73; }
-.winner-play { position:absolute; right:3.8%; bottom:13.5%; display:grid; place-items:center; width:54px; height:54px; border:1.5px solid #e7a18e; border-radius:50%; background:#08080880; color:#fff; }
-.winner-play svg { width:23px; height:23px; fill:currentColor; }
-.winner-play:disabled { opacity:.35; }
 .winner-timeline { position:relative; isolation:isolate; display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:clamp(12px,3vw,40px); height:52px; margin:20px 0 0; padding:0 2px; border-bottom:1px solid hsl(var(--foreground)/.1); background:transparent; }
 .timeline-step { display:grid; place-items:center; width:42px; height:42px; border:1px solid hsl(var(--foreground)/.18); border-radius:50%; color:#c9c7c4; background:transparent; opacity:0; pointer-events:none; transition:opacity .18s,color .2s,border-color .2s,background-color .2s; }
 .timeline-step svg { width:21px; height:21px; stroke-width:1.6; }
@@ -187,7 +184,6 @@
   .previous-album:hover .previous-winner-play { border-color:hsl(var(--primary)/.6); color:hsl(var(--primary)); }
   .winner-months button:enabled:hover > span { color:#f5f0ec; }
   .timeline-step:enabled:hover { border-color:hsl(var(--primary)/.45); color:hsl(var(--primary)); background-color:hsl(var(--foreground)/.04); }
-  .winner-play:enabled:hover { background-color:#6a211633; }
 }
 @media(min-width:1200px) {
   .listening-room { grid-template-columns:minmax(0,calc(50% + 180px)) minmax(0,1fr); }
@@ -257,8 +253,6 @@
   .winner-laurel.is-mirrored { display:none; }
   .monthly-winner-copy .winner-month { font-size:13px; gap:7px; padding:7px 11px; }
   .winner-month svg { width:17px; height:17px; }
-  .winner-play { width:39px; height:39px; right:13px; bottom:15px; }
-  .winner-play svg { width:18px; height:18px; }
   .winner-timeline { grid-template-columns:40px minmax(0,1fr) 40px; gap:8px; margin:18px 0 0; }
   .timeline-step { width:40px; height:40px; }
   .winner-months { width:100%; margin-left:0; }

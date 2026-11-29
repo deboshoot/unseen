@@ -222,9 +222,6 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
           </div>
           <Laurel mirror />
         </motion.div>
-        <button type="button" className="winner-play" disabled={!selectedWork.audio} aria-label={(wantsPlay ? sound.pause : sound.play) + ' · ' + selectedWork.title} aria-pressed={wantsPlay} onClick={transport.toggle}>
-          {wantsPlay ? <Pause /> : <Play />}
-        </button>
       </article>
       <GalleryMonthTimeline count={works.length} selectedIndex={selectedIndex} locale={locale} reduced={reduced} copy={copy} onSelect={transport.select} />
       <div className="previous-winners-heading"><h3>{copy.previousWinners}</h3>
