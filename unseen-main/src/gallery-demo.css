@@ -45,7 +45,7 @@ body:has(.gallery-demo) .site-navbar { display: none; }
   min-height:44px;
   padding:0 2px;
   color:#a6a19d;
-  font:400 15px/1.2 'Outfit',sans-serif;
+  font:400 15px/1.2 var(--font-body,sans-serif);
   letter-spacing:.02em;
   transition:color .2s ease;
 }
@@ -117,7 +117,7 @@ body:has(.gallery-demo) .site-navbar { display: none; }
   --gallery-cream: #f4ebe2;
   color: var(--gallery-cream);
   background: #090a0c;
-  font-family: 'DM Sans', var(--font-body, system-ui);
+  font-family:var(--font-body,system-ui);
 }
 
 .gallery-demo[data-room='music'] .gallery-demo-shell { height: auto; min-height: 100dvh; }
@@ -204,7 +204,7 @@ body:has(.gallery-demo) .site-navbar { display: none; }
 .gallery-demo[data-room='photo'] {
   color: #f5f0ec;
   background: #0a0a0c;
-  font-family: 'DM Sans', var(--font-body, system-ui);
+  font-family:var(--font-body,system-ui);
 }
 .gallery-demo[data-room='photo']::after {
   background: radial-gradient(ellipse at 50% 63%, #38343760, transparent 63%),
@@ -405,7 +405,7 @@ body:has(.gallery-demo) .site-navbar { display: none; }
   border-radius: 11px;
   object-fit: cover;
 }
-.gallery-demo-dock-work h2 { font-size: clamp(1.17rem, 1.55cqw, 2rem); font-weight: 350; line-height: 1.13; letter-spacing: -.024em; overflow-wrap: anywhere; }
+.gallery-demo-dock-work h2 { font-size: clamp(1.17rem, 1.55cqw, 2rem); font-weight:500; line-height:1.13; letter-spacing:-.04em; overflow-wrap:anywhere; }
 .gallery-demo-dock-work .gallery-demo-artist { margin-top: 5px; color: #b1acaa; font-size: clamp(.66rem, .74cqw, .89rem); letter-spacing: .24em; text-transform: uppercase; }
 .gallery-demo-dock-content { min-width: 0; }
 .gallery-demo-photo-note {

@@ -9,7 +9,7 @@
   --gallery-gutter:clamp(20px,4vw,112px);
   background: #060606;
   color: #f5f4f2;
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--font-body,sans-serif);
   transition:--gallery-cover-color .3s ease;
 }
 .gallery-demo[data-room='music'][data-motion='reduced'] { transition:none; }
@@ -33,7 +33,7 @@
 }
 .gallery-demo[data-room='music'] .gallery-demo-logo { display:flex; width:fit-content; align-items:center; gap:13px; margin:0; }
 .gallery-demo[data-room='music'] .gallery-demo-logo img { width:41px; height:41px; }
-.gallery-demo[data-room='music'] .gallery-demo-logo span { display:block; font:600 23px/1 'Outfit',sans-serif; letter-spacing:.22em; }
+.gallery-demo[data-room='music'] .gallery-demo-logo span { display:block; font:600 23px/1 var(--font-display,sans-serif); letter-spacing:.22em; }
 .gallery-demo[data-room='music'] .gallery-demo-header-actions { gap:35px; }
 .gallery-demo[data-room='music'] .gallery-demo-header-actions > div > button { height:44px; padding-inline:14px; gap:11px; border-color:#ffffff25; }
 .gallery-demo[data-room='music'] .gallery-demo-header-actions > div > button > span { width:23px; height:23px; }
@@ -84,8 +84,8 @@
   box-shadow:inset 0 1px 1px #ffffff12,0 20px 50px #0005;
 }
 .listening-track-info { gap:0; min-height:64px; }
-.listening-track-info strong { font:600 clamp(23px,1.8vw,30px)/1.1 'Outfit',sans-serif; overflow-wrap:anywhere; }
-.listening-track-info small { font:300 clamp(16px,1.2vw,19px)/1.3 'Outfit',sans-serif; margin-top:6px; color:#dedbd8; }
+.listening-track-info strong { font:600 clamp(23px,1.8vw,30px)/1.1 var(--font-display,sans-serif); overflow-wrap:anywhere; }
+.listening-track-info small { font:400 clamp(16px,1.2vw,19px)/1.3 var(--font-body,sans-serif); margin-top:6px; color:#dedbd8; }
 .listening-share { width:48px; height:48px; background:#ffffff04; align-self:start; margin-top:5px; }
 .listening-share:disabled { opacity:.35; cursor:default; }
 .listening-player[data-links-open='true'] { width:calc(100% - 56px); }
@@ -105,7 +105,7 @@
 .listening-progress-line { inset-inline:5px; height:5px; background:#ffffff35; }
 .listening-progress-fill { background:#eee7de; }
 .listening-progress-head::before { width:12px; height:12px; }
-.listening-seek > span { font:300 17px/1.3 'Outfit',sans-serif; color:#dcd9d5; }
+.listening-seek > span { font:400 17px/1.3 var(--font-body,sans-serif); color:#dcd9d5; }
 .listening-duration::before { content:none; }
 .listening-seek .music-waveform { width:70px; max-width:70px; height:10px; opacity:.3; gap:1px; }
 .listening-seek .music-waveform span { background:#9c6353; }
@@ -120,10 +120,10 @@
 .listening-collection { grid-column:1 / -1; width:100%; margin:clamp(24px,2vw,32px) 0 0; }
 .listening-collection .winner-section-header { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:clamp(18px,2.5vw,48px); margin:0 0 28px; align-items:center; }
 .winner-section-title { border-left:3px solid #ff503a; padding-left:25px; margin-left:14px; }
-.listening-collection .winner-section-title h2 { font:700 clamp(32px,2.8vw,44px)/1.1 'DM Sans',sans-serif; letter-spacing:-.025em; }
-.winner-section-title p { margin-top:3px; color:#c7c4c1; font:300 clamp(16px,1.3vw,20px)/1.3 'Outfit',sans-serif; white-space:nowrap; }
+.listening-collection .winner-section-title h2 { font:700 clamp(32px,2.8vw,44px)/1.1 var(--font-display,sans-serif); letter-spacing:-.025em; }
+.winner-section-title p { margin-top:3px; color:#c7c4c1; font:400 clamp(16px,1.3vw,20px)/1.3 var(--font-body,sans-serif); white-space:nowrap; }
 .listening-browse { gap:13px; }
-.listening-browse span { font:300 18px/1 'Outfit',sans-serif; margin-right:6px; }
+.listening-browse span { font:400 18px/1 var(--font-body,sans-serif); margin-right:6px; }
 .listening-browse button { width:57px; height:57px; border-color:#ffffff35; }
 .listening-browse button svg { width:26px; height:26px; }
 .monthly-winner { position:relative; isolation:isolate; overflow:hidden; height:clamp(240px,min(18vw,29svh),300px); border:1px solid #ffffff33; border-radius:29px; background:#110b09; }
@@ -131,12 +131,12 @@
 .monthly-winner-shade { position:absolute; inset:0; background:linear-gradient(90deg,#050505c9,#11080673 42%,transparent 68%,#0303035c); }
 .monthly-winner-copy { position:absolute; left:5.5%; top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:20px; }
 .monthly-winner-copy > div { display:flex; flex-direction:column; align-items:flex-start; }
-.monthly-winner-copy p { margin:0 0 10px; color:#f6bca9; font:600 15px/1.2 'Outfit',sans-serif; text-transform:uppercase; letter-spacing:.24em; }
-.monthly-winner-copy h3 { font:700 clamp(36px,3vw,52px)/1.03 'DM Sans',sans-serif; letter-spacing:-.035em; }
-.monthly-winner-copy > div > span:not(.winner-month) { margin-top:4px; font:300 27px/1.2 'Outfit',sans-serif; color:#ff957d; }
+.monthly-winner-copy p { margin:0 0 10px; color:#f6bca9; font:600 15px/1.2 var(--font-body,sans-serif); text-transform:uppercase; letter-spacing:.24em; }
+.monthly-winner-copy h3 { font:700 clamp(36px,3vw,52px)/1.03 var(--font-display,sans-serif); letter-spacing:-.035em; }
+.monthly-winner-copy > div > span:not(.winner-month) { margin-top:4px; font:400 27px/1.2 var(--font-body,sans-serif); color:#ff957d; }
 .winner-laurel { width:64px; height:122px; color:#ff755c; filter:drop-shadow(0 0 10px #ff482438); }
 .winner-laurel.is-mirrored { transform:scaleX(-1); }
-.monthly-winner-copy .winner-month { display:flex; align-items:center; gap:12px; margin-top:12px; padding:9px 20px; border:1px solid #ff826a; border-radius:50px; font:300 19px/1.2 'Outfit',sans-serif; color:#faf0e9; background:#5c1a0f45; }
+.monthly-winner-copy .winner-month { display:flex; align-items:center; gap:12px; margin-top:12px; padding:9px 20px; border:1px solid #ff826a; border-radius:50px; font:400 19px/1.2 var(--font-body,sans-serif); color:#faf0e9; background:#5c1a0f45; }
 .winner-month svg { width:22px; height:22px; color:#ff8b73; }
 .winner-play { position:absolute; right:3.8%; bottom:13.5%; display:grid; place-items:center; width:54px; height:54px; border:1.5px solid #e7a18e; border-radius:50%; background:#08080880; color:#fff; }
 .winner-play svg { width:23px; height:23px; fill:currentColor; }
@@ -150,7 +150,7 @@
 .winner-months::-webkit-scrollbar { display:none; }
 .winner-months[data-dragging='true'],.winner-months[data-dragging='true'] button { cursor:grabbing; user-select:none; }
 .winner-month-track { position:relative; display:flex; width:100%; min-width:0; height:52px; }
-.winner-months button { position:relative; flex:0 0 calc(100% / var(--timeline-visible-months,6)); display:flex; align-items:center; justify-content:center; min-width:0; min-height:52px; font:400 15px/1 'Outfit',sans-serif; color:#d0cdca; white-space:nowrap; cursor:inherit; }
+.winner-months button { position:relative; flex:0 0 calc(100% / var(--timeline-visible-months,6)); display:flex; align-items:center; justify-content:center; min-width:0; min-height:52px; font:400 15px/1 var(--font-body,sans-serif); color:#d0cdca; white-space:nowrap; cursor:inherit; }
 .winner-months button > .winner-month-label { position:relative; display:grid; place-items:center; width:100%; max-width:132px; height:44px; padding:0 9px; border:1px solid transparent; border-radius:50px; transition:color .2s,border-color .2s; }
 .winner-months button:disabled { color:#b7b3b0; }
 .winner-months button[aria-current='date'] > .winner-month-label { font-weight:500; color:#fff0eb; }
@@ -158,8 +158,8 @@
 .winner-month-highlight::after { content:''; position:absolute; left:50%; bottom:-1px; width:65%; max-width:92px; height:2px; transform:translateX(-50%); background:linear-gradient(90deg,transparent,#fff4e8,transparent); box-shadow:0 0 12px 4px #ff402980; }
 .gallery-demo .winner-months button:focus-visible { outline-offset:-4px; border-radius:50px; }
 .previous-winners-heading { display:flex; justify-content:space-between; align-items:center; gap:20px; margin:28px 0 25px; }
-.previous-winners-heading h3 { font:600 28px/1.2 'Outfit',sans-serif; letter-spacing:-.025em; }
-.previous-winners-heading button { display:flex; align-items:center; gap:12px; font:400 18px/1.2 'Outfit',sans-serif; }
+.previous-winners-heading h3 { font:600 28px/1.2 var(--font-display,sans-serif); letter-spacing:-.025em; }
+.previous-winners-heading button { display:flex; align-items:center; gap:12px; font:400 18px/1.2 var(--font-body,sans-serif); }
 .previous-winners-heading svg { width:24px; height:24px; }
 .previous-winners-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(17px,1.8vw,40px); }
 .previous-winners-cards li { min-width:0; list-style:none; }
@@ -167,9 +167,9 @@
 .previous-winners-cards .record-art { height:clamp(136px,10vw,190px); border-bottom:1px solid #ffffff15; }
 .previous-winners-cards .record-art img { object-position:center 43%; transition:transform .4s ease; }
 .previous-winner-caption { display:grid; padding:12px 25px 13px; }
-.previous-winner-caption time { color:#d3cfcb; font:300 15px/1.2 'Outfit',sans-serif; }
-.previous-winner-caption strong { font:600 24px/1.2 'DM Sans',sans-serif; letter-spacing:-.025em; margin-top:4px; }
-.previous-winner-caption small { color:#ccc7c3; font:300 15px/1.2 'Outfit',sans-serif; margin-top:3px; }
+.previous-winner-caption time { color:#d3cfcb; font:400 15px/1.2 var(--font-body,sans-serif); }
+.previous-winner-caption strong { font:600 24px/1.2 var(--font-display,sans-serif); letter-spacing:-.025em; margin-top:4px; }
+.previous-winner-caption small { color:#ccc7c3; font:400 15px/1.2 var(--font-body,sans-serif); margin-top:3px; }
 .previous-winner-play { position:absolute; right:17px; bottom:35px; display:grid; place-items:center; width:33px; height:33px; border:1px solid #eee8de; border-radius:50%; }
 .previous-winner-play svg { width:16px; height:16px; fill:currentColor; margin-left:2px; }
 .gallery-demo[data-room='music'] button:focus-visible { outline:2px solid #ff8b73; outline-offset:5px; }
