@@ -153,12 +153,18 @@
 .winner-timeline::after { content:''; position:absolute; z-index:-1; bottom:-1px; left:24px; right:24px; height:1px; background:linear-gradient(90deg,transparent,#ff4d302b 25%,#ff5b3540 58%,transparent); }
 .timeline-step { display:grid; place-items:center; width:42px; height:42px; border:1px solid #ffffff45; border-radius:50%; color:#dedbd8; background:#ffffff03; }
 .timeline-step svg { width:21px; height:21px; stroke-width:1.6; }
-.winner-months { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); position:relative; width:100%; min-width:0; height:52px; margin:0; align-items:center; }
-.winner-months button { position:relative; display:flex; align-items:center; justify-content:center; min-width:0; min-height:52px; font:400 15px/1 'Outfit',sans-serif; color:#d0cdca; white-space:nowrap; }
-.winner-months button > span { display:grid; place-items:center; width:100%; max-width:132px; height:44px; padding:0 9px; border:1px solid transparent; border-radius:50px; transition:background .2s,border-color .2s,box-shadow .2s; }
+.timeline-step:disabled { opacity:.3; cursor:default; }
+.winner-months { position:relative; width:100%; min-width:0; height:52px; margin:0; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain; cursor:grab; }
+.winner-months::-webkit-scrollbar { display:none; }
+.winner-months[data-dragging='true'],.winner-months[data-dragging='true'] button { cursor:grabbing; user-select:none; }
+.winner-month-track { position:relative; display:flex; width:100%; min-width:0; height:52px; }
+.winner-months button { position:relative; flex:0 0 calc(100% / 6); display:flex; align-items:center; justify-content:center; min-width:0; min-height:52px; font:400 15px/1 'Outfit',sans-serif; color:#d0cdca; white-space:nowrap; }
+.winner-months button > .winner-month-label { position:relative; display:grid; place-items:center; width:100%; max-width:132px; height:44px; padding:0 9px; border:1px solid transparent; border-radius:50px; transition:color .2s,border-color .2s; }
 .winner-months button:disabled { color:#b7b3b0; }
-.winner-months button[aria-current='date'] > span { font-weight:500; color:#fff0eb; background:linear-gradient(180deg,#86251f88,#5a171080); border-color:#ff614b; box-shadow:inset 0 1px 2px #ffb0a42b,0 0 22px #ff442744; }
-.winner-months button[aria-current='date']::after { content:''; position:absolute; left:50%; bottom:1px; width:65%; max-width:92px; height:2px; transform:translateX(-50%); background:linear-gradient(90deg,transparent,#fff4e8,transparent); box-shadow:0 0 12px 4px #ff402980; pointer-events:none; }
+.winner-months button[aria-current='date'] > .winner-month-label { font-weight:500; color:#fff0eb; }
+.winner-month-highlight { position:absolute; top:4px; left:0; height:44px; border:1px solid #ff614b; border-radius:50px; background:linear-gradient(180deg,#86251f88,#5a171080); box-shadow:inset 0 1px 2px #ffb0a42b,0 0 22px #ff442744; pointer-events:none; }
+.winner-month-highlight::after { content:''; position:absolute; left:50%; bottom:-1px; width:65%; max-width:92px; height:2px; transform:translateX(-50%); background:linear-gradient(90deg,transparent,#fff4e8,transparent); box-shadow:0 0 12px 4px #ff402980; }
+.gallery-demo[data-room='music'] .winner-months button:focus-visible { outline-offset:-4px; border-radius:50px; }
 .previous-winners-heading { display:flex; justify-content:space-between; align-items:center; gap:20px; margin:28px 0 25px; }
 .previous-winners-heading h3 { font:600 28px/1.2 'Outfit',sans-serif; letter-spacing:-.025em; }
 .previous-winners-heading button { display:flex; align-items:center; gap:12px; font:400 18px/1.2 'Outfit',sans-serif; }
@@ -177,8 +183,8 @@
 .gallery-demo[data-room='music'] button:focus-visible { outline:2px solid #ff8b73; outline-offset:5px; }
 @media(hover:hover) {
   .previous-winners-cards button:hover .record-art img { transform:scale(1.04); }
-  .winner-months button:enabled:hover > span { border-color:#ff826a; }
-  .winner-categories button:hover,.timeline-step:hover,.winner-play:enabled:hover { background-color:#6a211633; }
+  .winner-months button:enabled:hover > span { color:#fff0eb; border-color:#ffffff22; }
+  .winner-categories button:hover,.timeline-step:enabled:hover,.winner-play:enabled:hover { background-color:#6a211633; }
 }
 @media(min-width:1200px) {
   .listening-room { grid-template-columns:minmax(0,calc(50% + 180px)) minmax(0,1fr); }
@@ -273,10 +279,10 @@
   .winner-play svg { width:18px; height:18px; }
   .winner-timeline { grid-template-columns:40px minmax(0,1fr) 40px; gap:8px; margin:18px 0 0; }
   .timeline-step { width:40px; height:40px; }
-  .winner-months { display:flex; width:100%; margin-left:0; overflow-x:auto; scrollbar-width:none; scroll-snap-type:x proximity; }
-  .winner-months button { flex:0 0 clamp(88px,24vw,112px); font-size:13px; scroll-snap-align:center; }
+  .winner-months { width:100%; margin-left:0; }
+  .winner-months button { flex:0 0 clamp(88px,24vw,112px); font-size:13px; }
   .winner-months button > span { height:40px; padding-inline:7px; }
-  .winner-months button[aria-current='date']::after { bottom:3px; }
+  .winner-month-highlight { top:6px; height:40px; }
   .previous-winners-heading { align-items:start; gap:12px; margin:21px 0 18px; }
   .previous-winners-heading h3 { font-size:24px; }
   .previous-winners-heading button { max-width:145px; font-size:13px; gap:5px; }

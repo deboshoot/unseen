@@ -15,6 +15,7 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
   const intent = useRef(false);
   const request = useRef(0);
   const [index, setIndex] = useState(start);
+  const [selectedIndex, setSelectedIndex] = useState(start);
   const [phase, setPhase] = useState<GalleryPhase>('idle');
   const [wantsPlay, setWantsPlay] = useState(false);
   const { signal, prepareAudio, fade } = useMusicAnalyser(true);
@@ -56,6 +57,7 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
 
   function select(next: number) {
     if (target.current === next) return;
+    setSelectedIndex(next);
     afterPlacement.current = 'paused';
     target.current = next;
     if (moving(phaseRef.current)) return;
@@ -126,5 +128,5 @@ export function useGalleryTransport(works: readonly { audio?: string }[], start:
       toast.error(errorMessage);
     },
   };
-  return { audio, index, phase, wantsPlay, signal, cue, select, skip, stop, toggle, mediaEvents, finishMovement };
+  return { audio, index, selectedIndex, phase, wantsPlay, signal, cue, select, skip, stop, toggle, mediaEvents, finishMovement };
 }

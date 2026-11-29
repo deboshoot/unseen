@@ -10,6 +10,7 @@ function Player() {
     <audio ref={player.audio} src={works[player.index].audio} {...player.mediaEvents} />
     <button onClick={() => player.finishMovement(player.phase)}>Finish movement</button>
     <output>{player.index} {player.phase}</output>
+    <span data-testid="selection">{player.selectedIndex}</span>
     <button onClick={player.toggle}>{player.wantsPlay ? 'Pause' : 'Play'}</button>
     <button onClick={() => player.cue()}>Place record</button>
     <button onClick={() => player.skip(1)}>Next</button>
@@ -27,6 +28,18 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
 const click = (name: string) => act(() => screen.getByRole('button', { name }).click());
 const nextPhase = () => click('Finish movement');
+
+it('updates the selected month immediately while the outgoing record is still lifting', () => {
+  render(<Player />);
+  click('Next');
+  expect(screen.getByTestId('selection')).toHaveTextContent('1');
+  expect(screen.getByRole('status')).toHaveTextContent('0 lifting');
+  click('Next');
+  expect(screen.getByTestId('selection')).toHaveTextContent('2');
+  expect(screen.getByRole('status')).toHaveTextContent('0 lifting');
+  for (let i = 0; i < 4; i++) nextPhase();
+  expect(screen.getByRole('status')).toHaveTextContent('2 paused');
+});
 
 it('places the opening record silently and returns to idle with the same selection', () => {
   render(<Player />);
