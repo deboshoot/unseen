@@ -193,7 +193,7 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
       <button type="button" className="deck-step deck-next" aria-label={copy.next} disabled={works.length < 2} onClick={() => transport.skip(1)}><ChevronRight /></button>
     </div>
     <div className="listening-player" data-links-open={artistLinksOpen}>
-      <audio ref={audio} src={work.audio || undefined} preload={published ? 'metadata' : 'auto'} {...transport.mediaEvents} />
+      <audio ref={audio} crossOrigin="anonymous" src={work.audio || undefined} preload={published ? 'metadata' : 'auto'} {...transport.mediaEvents} />
       <button type="button" className="listening-track-info" onClick={e => open(work, e.currentTarget)} aria-label={copy.open + ' ' + work.title}>
         <span aria-live="polite" aria-atomic="true"><span key={work.id}><strong>{work.title}</strong><small>{work.artist}</small></span></span>
       </button>

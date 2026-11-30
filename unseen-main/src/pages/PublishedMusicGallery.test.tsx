@@ -41,6 +41,7 @@ describe('published winners in the demo turntable', () => {
     expect(mounted.container.querySelector('.gallery-music-waiting')).toBeNull();
     expect(mounted.container.querySelector('main')).not.toHaveAttribute('data-empty');
     expect(mounted.container.querySelector('audio')).toHaveAttribute('src', '/real-july.wav');
+    expect(mounted.container.querySelector('audio')).toHaveAttribute('crossorigin', 'anonymous');
     expect(mounted.container.querySelector('audio')).toHaveAttribute('preload', 'metadata');
     expect(screen.getByRole('heading', { name: 'Luce di luglio' })).toBeInTheDocument();
     expect(screen.queryByText(/NOVA|LYRA|Afterhours|Neon Bloom/)).not.toBeInTheDocument();
