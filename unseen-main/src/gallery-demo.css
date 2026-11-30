@@ -214,7 +214,7 @@ body:has(.gallery-demo:not([data-published='true'])) .site-navbar { display: non
   position: relative;
   width: min(86%, var(--photo-size));
 }
-.gallery-demo-print[data-active='true'] { z-index: 1; }
+.gallery-demo-print[data-active='true'] { z-index: 1; will-change: transform; }
 .gallery-demo-print .gallery-demo-object {
   aspect-ratio: 1.09;
   -webkit-box-reflect: below 3px linear-gradient(transparent calc(100% - var(--photo-reflection) + 4px), #0005);
@@ -787,14 +787,10 @@ body:has(.gallery-demo:not([data-published='true'])) .site-navbar { display: non
 .gallery-demo[data-motion='reduced'] .record-carriage { animation: none; }
 .gallery-demo[data-motion='reduced'] .listening-cards button:hover .record-art img { transform: none; }
 
-/* Avoid offscreen reflection/filter surfaces during native touch scrolling. */
+/* Flatten touch rendering while preserving the same frame, light and reflection. */
 @media (max-width: 940px), (pointer: coarse) {
   .gallery-demo-photo-wall .gallery-demo-viewport { mask-image: none; }
-  .gallery-demo-print .gallery-demo-object { -webkit-box-reflect: none; transform-style: flat; }
+  .gallery-demo-print .gallery-demo-object { transform-style: flat; }
   .gallery-demo-print .gallery-demo-work { perspective: none; }
   .gallery-demo-print .gallery-demo-frame { transform: none; }
-  .gallery-demo-print[data-active='true'] .gallery-demo-frame {
-    box-shadow: inset 0 0 0 2px #4b4545, inset 0 0 0 3px #f9eee7, 0 5px 14px #0008;
-  }
-  .gallery-demo-print[data-active='true']::after { content: none; }
 }

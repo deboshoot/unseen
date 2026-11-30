@@ -270,7 +270,7 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale, photoWo
   }, []);
   useEffect(() => () => window.clearTimeout(controlsTimer.current), []);
   const [viewport, carousel] = useEmblaCarousel({
-    active: canBrowse, align: 'center', loop: canBrowse, containScroll: false, startIndex, watchFocus: false, duration: reduced ? 0 : 24,
+    active: true, align: 'center', loop: canBrowse, containScroll: false, startIndex, watchFocus: false, duration: reduced ? 0 : 24,
   });
   const [index, setIndex] = useState(startIndex);
   const [distances] = useState(() => works.map((_, i) => {

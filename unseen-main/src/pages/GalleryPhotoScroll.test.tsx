@@ -44,7 +44,15 @@ describe('native photo gallery scrolling', () => {
     }
     fireEvent.wheel(wall, { deltaY: 120, deltaX: 0 });
     expect(wall).toHaveAttribute('data-controls-active', 'false');
-    if (count === 1) expect(mocks.options.active).toBe(false);
+    expect(mocks.options.active).toBe(true);
+  });
+  it('keeps a single photograph draggable and opens it without showing archive arrows', async () => {
+    const { container } = mount(works.slice(0, 1));
+    expect(mocks.options.active).toBe(true);
+    expect(container.querySelector('.gallery-demo-prev')).toBeNull();
+    expect(container.querySelector('.gallery-demo-next')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Apri opera Foto 1' }));
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Foto 1');
   });
   it('uses unfiltered prints on phones, defers other photos, and still opens the selected work', async () => {
     const { container } = mount();
