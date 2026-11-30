@@ -20,7 +20,7 @@ body:has(.gallery-demo:not([data-published='true'])) .site-navbar { display: non
 
 /* Published exhibitions use the site's shared navigation, with category tabs below. */
 .gallery-demo[data-published='true'] { padding-top: 64px; }
-.gallery-demo[data-published='true'][data-room='photo'] .gallery-demo-shell { min-height: calc(100dvh - 64px); }
+.gallery-demo[data-published='true'][data-room='photo'] .gallery-demo-shell { min-height: calc(100svh - 64px); }
 .gallery-collection-toolbar {
   display: flex;
   align-items: center;
@@ -203,21 +203,21 @@ body:has(.gallery-demo:not([data-published='true'])) .site-navbar { display: non
   font-family:var(--font-body,system-ui);
 }
 .gallery-demo[data-room='photo']::after { content: none; }
-.gallery-demo[data-room='photo'] .gallery-demo-shell { height: auto; min-height: 100dvh; }
+.gallery-demo[data-room='photo'] .gallery-demo-shell { height: auto; min-height: 100svh; }
 .gallery-demo[data-room='photo']:fullscreen { overflow: hidden auto; }
 .gallery-demo-photo > .gallery-exhibition-heading { padding-top: var(--gallery-heading-space); }
 
 .gallery-demo-photo {
   --photo-gutter: clamp(14px, 6.3vw, 120px);
-  --photo-size: clamp(200px, 43dvh, 405px);
-  --photo-stage-top: clamp(48px, 7.4dvh, 74px);
-  --photo-reflection: clamp(28px, 3.8dvh, 49px);
+  --photo-size: clamp(200px, 43svh, 405px);
+  --photo-stage-top: clamp(48px, 7.4svh, 74px);
+  --photo-reflection: clamp(28px, 3.8svh, 49px);
   isolation: isolate;
   container-type: inline-size;
-  padding-bottom: max(clamp(20px, 3dvh, 34px), env(safe-area-inset-bottom, 0px));
+  padding-bottom: max(clamp(20px, 3svh, 34px), env(safe-area-inset-bottom, 0px));
 }
 
-.gallery-demo[data-published='true'] .gallery-demo-photo[data-single='true'] { --photo-size: clamp(280px, 52dvh, 620px); }
+.gallery-demo[data-published='true'] .gallery-demo-photo[data-single='true'] { --photo-size: clamp(280px, 52svh, 620px); }
 .gallery-demo[data-published='true'] .gallery-demo-photo[data-single='true'] .gallery-demo-slide { flex-basis: 100%; }
 .gallery-demo[data-published='true'] .gallery-demo-photo[data-single='true'] .winner-months button { flex-basis: 100%; }
 .gallery-demo[data-published='true'] .gallery-demo-photo[data-single='true'] .gallery-demo-viewport { cursor: default; }
@@ -319,7 +319,7 @@ body:has(.gallery-demo:not([data-published='true'])) .site-navbar { display: non
   grid-template-columns: minmax(0, .85fr) minmax(0, 1.35fr) max-content;
   align-items: start;
   gap: clamp(24px, 3.2cqw, 64px);
-  margin: clamp(18px, 2.4dvh, 30px) auto 0;
+  margin: clamp(18px, 2.4svh, 30px) auto 0;
   padding: 24px 0 18px;
   border-top: 1px solid #eee7df24;
   color: #f1eeec;
@@ -374,10 +374,10 @@ body:has(.gallery-demo:not([data-published='true'])) .site-navbar { display: non
   .gallery-demo-photo-timeline { width:calc(100% - clamp(28px,9cqw,88px)); }
 }
 @media (min-width: 681px) and (max-width: 940px) and (min-height: 950px) {
-  .gallery-demo-photo { --photo-stage-top: clamp(70px, 8.5dvh, 108px); }
+  .gallery-demo-photo { --photo-stage-top: clamp(70px, 8.5svh, 108px); }
 }
 @media (max-width: 680px) {
-  .gallery-demo-photo { --photo-stage-top: clamp(43px, 6.8dvh, 63px); }
+  .gallery-demo-photo { --photo-stage-top: clamp(43px, 6.8svh, 63px); }
   .gallery-demo-photo-wall .gallery-demo-viewport { width: 100%; }
   .gallery-demo-photo-wall .gallery-demo-slide { flex-basis: 62%; }
   .gallery-demo-print { width: min(90%, var(--photo-size)); }
@@ -818,3 +818,15 @@ body:has(.gallery-demo:not([data-published='true'])) .site-navbar { display: non
 .gallery-demo[data-motion='reduced'] .record-plane .gallery-demo-disc,
 .gallery-demo[data-motion='reduced'] .record-carriage { animation: none; }
 .gallery-demo[data-motion='reduced'] .listening-cards button:hover .record-art img { transform: none; }
+
+/* Avoid offscreen reflection/filter surfaces during native touch scrolling. */
+@media (max-width: 940px), (pointer: coarse) {
+  .gallery-demo-photo-wall .gallery-demo-viewport { mask-image: none; }
+  .gallery-demo-print .gallery-demo-object { -webkit-box-reflect: none; transform-style: flat; }
+  .gallery-demo-print .gallery-demo-work { perspective: none; }
+  .gallery-demo-print .gallery-demo-frame { transform: none; }
+  .gallery-demo-print[data-active='true'] .gallery-demo-frame {
+    box-shadow: inset 0 0 0 2px #4b4545, inset 0 0 0 3px #f9eee7, 0 5px 14px #0008;
+  }
+  .gallery-demo-print[data-active='true']::after { content: none; }
+}

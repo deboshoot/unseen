@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Menu from '@radix-ui/react-dropdown-menu';
@@ -73,6 +73,13 @@ const exhibits: { music: Exhibit[]; photo: PhotoExhibit[] } = {
 
 const exhibitLinkKeys = { photo: 'foto', music: 'vinile' };
 const motionPreference = '(prefers-reduced-motion: reduce)';
+const lightweightPhotosQuery = '(max-width: 940px), (pointer: coarse)';
+const lightweightPhotos = () => window.matchMedia(lightweightPhotosQuery).matches;
+function watchPhotoRendering(change: () => void) {
+  const preference = window.matchMedia(lightweightPhotosQuery);
+  preference.addEventListener('change', change);
+  return () => preference.removeEventListener('change', change);
+}
 const recordMotionKey = 'unseen-gallery-record-motion';
 function readRecordMotion(): 'full' | 'reduced' | null {
   try {
@@ -253,6 +260,9 @@ function GalleryRoom(props: RoomProps) {
 }
 
 function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale, photoWorks: works, published }: RoomProps) {
+  const lightweight = useSyncExternalStore(watchPhotoRendering, lightweightPhotos);
+  const canBrowse = works.length > 1;
+  const months = useMemo(() => published ? works.map(work => work.monthKey!) : undefined, [published, works]);
   const controlsTimer = useRef<number>();
   const [controlsActive, setControlsActive] = useState(false);
   const showControls = useCallback(() => {
@@ -262,7 +272,7 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale, photoWo
   }, []);
   useEffect(() => () => window.clearTimeout(controlsTimer.current), []);
   const [viewport, carousel] = useEmblaCarousel({
-    align: 'center', loop: works.length > 1, containScroll: false, startIndex, watchFocus: false, duration: reduced ? 0 : 24,
+    active: canBrowse, align: 'center', loop: canBrowse, containScroll: false, startIndex, watchFocus: false, duration: reduced ? 0 : 24,
   });
   const [index, setIndex] = useState(startIndex);
   const [distances] = useState(() => works.map((_, i) => {
@@ -281,7 +291,13 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale, photoWo
   }, [carousel]);
 
   useEffect(() => {
-    if (!carousel) return;
+    if (!carousel || !canBrowse) return;
+    carousel.on('select', showControls);
+    return () => { carousel.off('select', showControls); };
+  }, [carousel, canBrowse, showControls]);
+
+  useEffect(() => {
+    if (!carousel || !canBrowse || reduced) return;
     let snaps = carousel.scrollSnapList();
     const follow = () => {
       const position = carousel.scrollProgress();
@@ -297,7 +313,7 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale, photoWo
     follow();
     carousel.on('scroll', follow).on('select', follow).on('settle', follow).on('reInit', resize);
     return () => { carousel.off('scroll', follow).off('select', follow).off('settle', follow).off('reInit', resize); };
-  }, [carousel, distances]);
+  }, [carousel, distances, canBrowse, reduced]);
 
   const navigate = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -309,7 +325,7 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale, photoWo
       <div className="gallery-demo-viewport" ref={viewport} tabIndex={0} role="region" aria-label={copy.wall} onKeyDown={navigate}>
         <ul className="gallery-demo-track" id="gallery-demo-works">
           {works.map((work, i) => <li className="gallery-demo-slide" key={work.id}>
-            <PhotoPrint work={work} distance={distances[i]} active={i === index} reduced={reduced}
+            <PhotoPrint work={work} distance={distances[i]} active={i === index} reduced={reduced} lightweight={lightweight}
               label={i === index ? copy.open : copy.select} onClick={event => {
                 if (i === index) onOpen(work, event.currentTarget);
                 else carousel?.scrollTo(i, reduced);
@@ -328,9 +344,9 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale, photoWo
   return <section className="gallery-demo-exhibition gallery-demo-photo" data-single={works.length === 1} aria-label={copy.photo}>
     <GalleryExhibitionHeading title={copy.photoHeading} collection={copy.collection} intro={copy.photoIntro} />
     <div className="gallery-demo-photo-wall" data-controls-active={controlsActive}
-      onWheelCapture={showControls} onPointerDownCapture={event => { if (event.button === 0) showControls(); }}
-      onPointerMoveCapture={event => { if (event.buttons & 1) showControls(); }} onPointerUpCapture={showControls}
-      onKeyDownCapture={event => { if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') showControls(); }}>
+      onWheelCapture={event => { if (canBrowse && Math.abs(event.deltaX) > Math.abs(event.deltaY)) showControls(); }}
+      onPointerDownCapture={event => { if (canBrowse && event.pointerType === 'mouse' && event.button === 0) showControls(); }}
+      onKeyDownCapture={event => { if (canBrowse && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) showControls(); }}>
       {galleryCarousel}
     </div>
     <div className="gallery-photo-caption">
@@ -351,14 +367,14 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale, photoWo
     </div>
     <div className="gallery-demo-photo-timeline">
       <GalleryMonthTimeline count={works.length} selectedIndex={index} locale={locale} reduced={reduced} copy={copy}
-        months={published ? works.map(work => work.monthKey!) : undefined}
+        months={months}
         onSelect={next => carousel?.scrollTo(next, reduced)} />
     </div>
   </section>;
 }
 
-function PhotoPrint({ work, distance, active, reduced, label, onClick }: {
-  work: Exhibit & { recovery?: boolean }; distance: MotionValue<number>; active: boolean; reduced: boolean;
+function PhotoPrint({ work, distance, active, reduced, lightweight, label, onClick }: {
+  work: Exhibit & { recovery?: boolean }; distance: MotionValue<number>; active: boolean; reduced: boolean; lightweight: boolean;
   label: string; onClick: (event: MouseEvent<HTMLButtonElement>) => void;
 }) {
   const scale = useTransform(distance, [-1.5, -1, 0, 1, 1.5], [0.56, 0.67, 1, 0.67, 0.56]);
@@ -367,14 +383,14 @@ function PhotoPrint({ work, distance, active, reduced, label, onClick }: {
   const filter = useTransform(distance, [-1, 0, 1], ['blur(2.5px)', 'blur(0px)', 'blur(2.5px)']);
 
   return <motion.div className="gallery-demo-print" data-active={active}
-    style={reduced ? { opacity: active ? 1 : 0.55, scale: active ? 1 : 0.67, y: active ? 0 : -15 } : { scale, opacity, y, filter }}>
+    style={reduced ? { opacity: active ? 1 : 0.55, scale: active ? 1 : 0.67, y: active ? 0 : -15 } : { scale, opacity, y, filter: lightweight ? 'none' : filter }}>
     <span className="gallery-demo-print-hook" aria-hidden="true" />
     <span className="gallery-demo-print-wire" aria-hidden="true" />
     <button type="button" className="gallery-demo-work" tabIndex={active ? 0 : -1}
       aria-label={`${label} ${work.title}`} onClick={onClick}>
       <span className="gallery-demo-object">
         <span className="gallery-demo-frame">
-          <RecoveryImage recovery={work.recovery} src={work.image} alt="" width={510} height={510} decoding="async" draggable={false} />
+          <RecoveryImage recovery={work.recovery} src={work.image} alt="" width={510} height={510} loading={active ? 'eager' : 'lazy'} decoding="async" draggable={false} />
         </span>
       </span>
     </button>

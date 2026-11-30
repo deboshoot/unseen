@@ -114,11 +114,6 @@ export default function GalleryMonthTimeline({ count, months, selectedIndex, loc
   return <nav className="winner-timeline" aria-label={copy.winnerMonths} data-controls-active={controlsActive}
     onPointerDownCapture={event => {
       touchInput.current = event.pointerType !== 'mouse';
-      if (touchInput.current) showTouchControls();
-    }} onPointerMoveCapture={event => {
-      if (touchInput.current && event.buttons) showTouchControls();
-    }} onPointerUpCapture={() => {
-      if (touchInput.current) showTouchControls();
     }} onScrollCapture={() => {
       if (touchInput.current) showTouchControls();
     }}
