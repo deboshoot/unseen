@@ -21,6 +21,7 @@ import Terms from "./pages/Terms";
 import Submit from "./pages/Submit";
 import Auth from "./pages/Auth";
 import AuthCallback from "./pages/AuthCallback";
+import Profile from "./pages/Profile";
 import AdminDashboard from "./pages/AdminDashboard";
 import NotFound from "./pages/NotFound";
 
@@ -51,6 +52,7 @@ const App = () => (
           <Route path="/submit" element={<Submit />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/profilo" element={<Profile />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path={adminGalleryDemoPath} element={<AdminPreviewGate path={adminGalleryDemoPath} fallbackPath="/gallery"><GalleryDemo /></AdminPreviewGate>} />
           <Route path="*" element={<NotFound />} />

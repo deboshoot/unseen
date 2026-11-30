@@ -8,6 +8,10 @@ describe('OAuth return destinations', () => {
   it('preserves the public vote destination and its query', () => {
     expect(loginDestination('/arena/fotografica?duelId=match-1')).toBe('/arena/fotografica?duelId=match-1');
   });
+  it('returns a signed-in user to their profile without requiring administrator access', () => {
+    expect(loginDestination('/profilo')).toBe('/profilo');
+    expect(isAdminDestination('/profilo')).toBe(false);
+  });
   it.each(['/ADMIN/', '/%61dmin', '/arena/../admin'])('normalizes private routes before authorization: %s', value => {
     const target = loginDestination(value);
     expect(target).toBe('/admin');

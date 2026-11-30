@@ -7,12 +7,14 @@ import { supabase } from "@/supabaseClient";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useI18n } from "@/i18n/I18nProvider";
 import { championshipCopy } from "@/i18n/championship-copy";
+import { profileCopy } from "@/i18n/profile-copy";
 
 const Navbar = () => {
   const location = useLocation();
   const { t, locale } = useI18n();
   const [user, setUser] = useState<SupabaseUser | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
+  useEffect(() => { setProfileOpen(false); }, [location.pathname]);
 
   const navItems = [
     { label: t("nav.home"), path: "/" },
@@ -89,6 +91,13 @@ const Navbar = () => {
               {profileOpen && (
                 <div className="absolute right-0 top-12 min-w-48 rounded-xl border border-border/60 bg-background/95 p-2 shadow-xl backdrop-blur-sm">
                   <p className="truncate px-3 py-2 text-xs text-muted-foreground">{user.email}</p>
+                  <Link
+                    to="/profilo"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-foreground/10"
+                  >
+                    <User size={16} />{profileCopy[locale].title}
+                  </Link>
                   <button
                     type="button"
                     onClick={() => {
@@ -124,7 +133,7 @@ const Navbar = () => {
 
 const MobileMenu = ({ user, onSignOut, navItems }: { user: SupabaseUser | null; onSignOut: () => Promise<void>; navItems: { label: string; path: string }[] }) => {
   const location = useLocation();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [open, setOpen] = React.useState(false);
 
   return (
@@ -172,7 +181,16 @@ const MobileMenu = ({ user, onSignOut, navItems }: { user: SupabaseUser | null; 
             );
           })}
           {user ? (
-            <button
+            <>
+              <Link
+                to="/profilo"
+                onClick={() => setOpen(false)}
+                className="site-mobile-action flex items-center gap-2 border-t border-border/40 pt-4 text-left font-body text-sm tracking-wider uppercase text-muted-foreground hover:text-foreground"
+                aria-current={location.pathname === '/profilo' ? 'page' : undefined}
+              >
+                <User size={16} />{profileCopy[locale].title}
+              </Link>
+              <button
               type="button"
               onClick={() => {
                 setOpen(false);
@@ -183,7 +201,8 @@ const MobileMenu = ({ user, onSignOut, navItems }: { user: SupabaseUser | null; 
             >
               <LogOut size={16} />
               <span>Logout</span>
-            </button>
+              </button>
+            </>
           ) : (
             <Link
               to="/auth"

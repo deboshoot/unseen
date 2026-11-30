@@ -69,7 +69,7 @@ export default function ChampionshipAdminManager({ accountId }: { accountId?: st
       if (term) query = query.or(`title.ilike.%${term}%,artist.ilike.%${term}%`);
       const { data, error } = await query.order('created_at', { ascending: false }).order('id').range(page * 40, page * 40 + 39).abortSignal(signal);
       if (error) throw error;
-      return (data ?? []).map(work => ({ id: work.id, title: work.title, artist: work.artist, image: work.cover_url, identity: work.user_id })) as ChampionshipChoice[];
+      return (data ?? []).map(work => ({ id: work.id, title: work.title, artist: work.artist, image: work.cover_url, identity: work.user_id || work.artist?.trim().toLowerCase() })) as ChampionshipChoice[];
     }, staleTime: 30000,
   });
   const changeKind = (value: ChampionshipKind) => { if (busy || value === kind) return; const saved = readDraft(accountId, value); setKind(value); setSlots(saved.slots); setActiveSeed(null); setPage(0); setSearch(''); setTerm(''); setSelectedId(null); setDraft(false); setView('bracket'); setName(saved.name); setStart(saved.start); };

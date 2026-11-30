@@ -4,7 +4,7 @@ const adminRoutes = new Set(['/admin', '/arena/musicale/demo', adminGalleryDemoP
 const routes = new Set([
   '/', '/arena', '/arena/fotografica', '/arena/musicale', '/campionato',
   '/archivio/arena/fotografica', '/archivio/arena/musicale', '/gallery',
-  '/regolamento', '/submit', ...adminRoutes,
+  '/regolamento', '/submit', '/profilo', ...adminRoutes,
 ]);
 
 /** Keep OAuth return destinations on a known application route. */
