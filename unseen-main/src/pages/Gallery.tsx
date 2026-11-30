@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Instagram, Plus } from 'lucide-react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, ArrowUpRight, Instagram, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ArtworkDetailModal } from '@/components/ArtworkDetailModal';
 import { supabase } from '@/supabaseClient';
@@ -11,6 +10,8 @@ import { galleryCopy } from '@/i18n/gallery-copy';
 import type { ChampionshipKind } from '@/lib/championship';
 import { galleryChampionSelect, galleryMonthLabel, type GalleryChampion } from '@/lib/championship-gallery';
 import MusicRecord from '@/components/MusicRecord';
+import GalleryCollectionHeader from '@/components/GalleryCollectionHeader';
+import GalleryInvitation from '@/components/GalleryInvitation';
 import '@/gallery-champions.css';
 import { isServiceRestricted, ServiceRequestError } from '@/lib/service-availability';
 import { loadPublicRecovery } from '@/lib/public-recovery';
@@ -28,7 +29,6 @@ const championshipPath = (kind: ChampionshipKind, id?: string) => `/campionato?t
 export default function Gallery() {
   const { locale } = useI18n();
   const text = galleryCopy[locale];
-  const reduceMotion = useReducedMotion();
   const [kind, setKind] = useState<ChampionshipKind>('photo');
   const [page, setPage] = useState(0);
   const [activeAudio, setActiveAudio] = useState<string | null>(null);
@@ -103,7 +103,7 @@ export default function Gallery() {
   const hasError = Boolean(champions.error) || (kind === 'photo' && archiveError);
   const remainingMonths = legacy.filter(month => month.id !== featuredMonth?.id);
   const profile = featuredWork ? getInstagramProfile(featuredWork.social_link) : null;
-  const submitPath = kind === 'music' ? '/submit?tipo=musica' : '/submit';
+  const changeKind = (value: ChampionshipKind) => { setKind(value); setPage(0); setActiveAudio(null); };
 
   const publishedPhotos: PublishedPhoto[] = [
     ...rows.filter(row => row.kind === 'photo').map(row => ({ id: row.entry_id, title: row.entry.title.trim(), artist: row.entry.artist.trim(), image: row.entry.image_url,
@@ -116,20 +116,11 @@ export default function Gallery() {
   const publicPhotography = kind === 'photo' ? <Suspense fallback={<div className="collection-loading" role="status">{text.loading}</div>}><GalleryExhibition photoCollection={{ works: publishedPhotos, loading,
     error: champions.error ? text.loadError : archiveError ? text.archiveError : undefined, recoveryAt,
     onRetry: () => { void champions.refetch(); setArchiveRevision(value => value + 1); } }}
-    onMusic={() => { setKind('music'); setPage(0); setActiveAudio(null); }} /></Suspense> : null;
+    onMusic={() => changeKind('music')} /></Suspense> : null;
 
   return publicPhotography ?? <main className="unseen-collection">
+    <GalleryCollectionHeader active={kind} onChange={changeKind} />
     <div className="collection-shell">
-      <motion.header className="collection-hero" initial={reduceMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }}>
-        <div><p className="collection-eyebrow">{text.collection}</p><h1>{text.title}<span>.</span></h1></div>
-        <div className="collection-intro"><p className="collection-statement">{text.statement}</p><p>{text.intro}</p></div>
-      </motion.header>
-
-      <div className="collection-navigation">
-        <nav aria-label={text.categories}>{(['photo', 'music'] as const).map((value, index) => <button type="button" key={value} aria-pressed={kind === value} onClick={() => { setKind(value); setPage(0); setActiveAudio(null); }}><span aria-hidden="true">0{index + 1}</span>{value === 'photo' ? text.photo : text.music}</button>)}</nav>
-        <p className="collection-archive-label"><span />{text.permanent}</p>
-      </div>
-
       {loading && <div className="collection-loading" role="status"><span />{text.loading}</div>}
       {recoveryAt && <RecoveryNotice at={recoveryAt} onRetry={() => { void champions.refetch(); setArchiveRevision(value => value + 1); }} />}
       {champions.error && <div className="collection-notice" role="alert">{text.loadError}<button onClick={() => void champions.refetch()}>{text.retry}<ArrowRight size={14} /></button></div>}
@@ -172,8 +163,8 @@ export default function Gallery() {
 
       {(champions.data?.count ?? 0) > 24 && <nav className="collection-pagination" aria-label={text.previous}><button disabled={!page} onClick={() => { setPage(value => value - 1); setActiveAudio(null); }}>{text.previousPage}</button><span>{text.page} {page + 1}</span><button disabled={(page + 1) * 24 >= (champions.data?.count ?? 0)} onClick={() => { setPage(value => value + 1); setActiveAudio(null); }}>{text.nextPage}</button></nav>}
 
-      <footer className="collection-invitation"><div><p className="collection-eyebrow">{text.footerLabel}</p><h2>{text.footerTitle}<br /><em>{text.footerEmphasis}</em></h2></div><div><p>{text.footerNote}</p><Link className="collection-submit-link" to={submitPath}>{kind === 'music' ? text.submitMusic : text.submitPhoto}<ArrowDownRight size={20} /></Link></div><span className="collection-signature" aria-hidden="true">UNSEEN</span></footer>
     </div>
+    <GalleryInvitation kind={kind} />
 
     <ArtworkDetailModal recovery={Boolean(recoveryAt)} open={!!selectedWork} onClose={() => setSelectedWork(null)} imageSrc={selectedWork?.immagine_url ?? ''} imageAlt={selectedWork?.titolo ?? ''} titleId="gallery-detail-title">
       {selectedWork && <><p className="font-body text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{text.collection}</p><h2 id="gallery-detail-title" className="mt-2 font-display text-2xl font-medium text-foreground md:text-3xl">{selectedWork.titolo}</h2><div className="flex flex-wrap items-center gap-2 font-body text-sm text-foreground"><span>{selectedWork.autore}</span>{getInstagramProfile(selectedWork.social_link) && <a href={getInstagramProfile(selectedWork.social_link)!.href} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">@{getInstagramProfile(selectedWork.social_link)!.username}</a>}</div><p className="font-body text-base leading-relaxed text-muted-foreground md:text-lg">{selectedWork.storia || text.noDescription}</p></>}

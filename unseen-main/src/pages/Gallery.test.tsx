@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Gallery from './Gallery';
@@ -18,15 +18,35 @@ beforeEach(async () => {
 describe('monthly championship gallery', () => {
   it('shows champions under the starting month, with a tournament link and the music clip and social links', async () => {
     const { container } = render(<MemoryRouter><Gallery /></MemoryRouter>);
+    const expectSharedHeader = (active: 'photo' | 'music') => {
+      const header = container.querySelector('.gallery-collection-header') as HTMLElement;
+      expect(header).not.toBeNull();
+      expect(within(header).getAllByRole('button').map(button => button.textContent)).toEqual(['Fotografia', 'Musica']);
+      expect(within(header).getByRole('button', { name: 'Fotografia' })).toHaveAttribute('aria-pressed', String(active === 'photo'));
+      expect(within(header).getByRole('button', { name: 'Musica' })).toHaveAttribute('aria-pressed', String(active === 'music'));
+      expect(within(header).getByRole('heading', { level: 1 })).toHaveTextContent(active === 'photo' ? 'Galleria Fotografica' : 'Galleria Musicale');
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+      expect(header.querySelector('.gallery-collection-toolbar')).not.toBeNull();
+      expect(container.querySelector('.collection-navigation')).toBeNull();
+      expect(container.querySelector('.collection-hero')).toBeNull();
+    };
     expect(await screen.findByText('photo champion')).toBeInTheDocument();
+    expectSharedHeader('photo');
     expect(screen.getByRole('button', { name: 'Aprile 2026' })).toHaveAttribute('aria-current', 'date');
     expect(screen.getByRole('link', { name: 'April championship' })).toHaveAttribute('href', '/campionato?tipo=foto&id=champ-photo');
     fireEvent.click(screen.getByRole('button', { name: 'Musica' }));
+    expectSharedHeader('music');
     expect(screen.getByRole('heading', { name: 'music champion' })).toBeInTheDocument();
     expect(container.querySelector('audio')).toHaveAttribute('src', '/winner-clip.wav');
     expect(screen.getByRole('link', { name: 'April championship' })).toHaveAttribute('href', '/campionato?tipo=musica&id=champ-music');
     expect(screen.getByRole('link', { name: 'Instagram del vincitore' })).toHaveAttribute('href', 'https://www.instagram.com/winner/');
     expect(screen.getByRole('link', { name: 'Video del vincitore' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=abcdefghijk');
+    expect(container.querySelectorAll('.gallery-invitation')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Fotografia' }));
+    await screen.findByText('photo champion');
+    expectSharedHeader('photo');
+    expect(container.querySelector('audio')).toBeNull();
+    expect(container.querySelectorAll('.gallery-invitation')).toHaveLength(1);
   });
 
   it('publishes only the archive winner, with the real edition, full story and public navigation', async () => {
@@ -56,6 +76,10 @@ describe('monthly championship gallery', () => {
     expect(await screen.findByRole('heading', { name: 'Il primo segno deve ancora arrivare.' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Scopri il campionato' })).toHaveAttribute('href', '/campionato?tipo=musica');
     expect(screen.getByRole('link', { name: 'Invia il tuo brano' })).toHaveAttribute('href', '/submit?tipo=musica');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Galleria Musicale');
+    fireEvent.click(screen.getByRole('button', { name: 'Fotografia' }));
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Galleria Fotografica');
+    expect(screen.getAllByRole('button', { name: /^(Fotografia|Musica)$/ }).map(button => button.textContent)).toEqual(['Fotografia', 'Musica']);
   });
 
   it('reports an unavailable archive without pretending that the collection is empty', async () => {

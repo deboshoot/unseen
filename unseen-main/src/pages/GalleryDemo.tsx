@@ -9,6 +9,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Instagram, Link2, Maximize,
 import { toast } from 'sonner';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GalleryExhibitionHeading from '@/components/GalleryExhibitionHeading';
+import GalleryCollectionHeader from '@/components/GalleryCollectionHeader';
 import GalleryMonthTimeline from '@/components/GalleryMonthTimeline';
 import GallerySectionNav from '@/components/GallerySectionNav';
 import GalleryInvitation from '@/components/GalleryInvitation';
@@ -161,9 +162,7 @@ export default function GalleryDemo({ photoCollection, onMusic }: { photoCollect
   return <main className="gallery-demo" data-room={room} data-published={photoCollection ? 'true' : undefined} data-motion={reduced ? 'reduced' : 'full'} ref={screen}
     style={{ '--gallery-cover-color': artworkColor } as CSSProperties}>
     <div className="gallery-demo-shell">
-      {photoCollection ? <div className="gallery-collection-toolbar">
-        <GallerySectionNav active={room} copy={copy} onChange={chooseRoom} />
-      </div> : <header className="gallery-demo-header">
+      {photoCollection ? <GalleryCollectionHeader active={room} onChange={chooseRoom} /> : <header className="gallery-demo-header">
         <Link to="/admin" className="gallery-demo-logo" aria-label={copy.back} title={copy.back}>
           <img src="/unseen-logo-transparent.png" alt="" width={29} height={29} />
           <span aria-hidden="true">UNSEEN</span>
@@ -194,7 +193,6 @@ export default function GalleryDemo({ photoCollection, onMusic }: { photoCollect
 
       {photoCollection?.recoveryAt && <RecoveryNotice at={photoCollection.recoveryAt} onRetry={photoCollection.onRetry} />}
       {photoCollection && (photoCollection.loading || !photoWorks.length) ? <section className="gallery-public-state">
-        <GalleryExhibitionHeading title={copy.photoHeading} collection={copy.collection} intro={copy.photoIntro} />
         {photoCollection.loading ? <p role="status">{collectionCopy.loading}</p> : photoCollection.error ? <div role="alert"><p>{photoCollection.error}</p><button onClick={photoCollection.onRetry}>{collectionCopy.retry}</button></div> : <div><h2>{collectionCopy.emptyTitle}</h2><p>{collectionCopy.emptyPhoto}</p><Link to="/campionato?tipo=foto">{collectionCopy.discover}</Link></div>}
       </section> : <GalleryRoom key={`${room}-${photoWorks.map(work => work.id).join(',')}`} room={room} copy={copy} sound={musicCopy[locale]} reduced={reduced} detailOpen={detail !== null}
         photoWorks={photoWorks} published={Boolean(photoCollection)}
@@ -342,7 +340,7 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale, photoWo
   </>;
 
   return <section className="gallery-demo-exhibition gallery-demo-photo" data-single={works.length === 1} aria-label={copy.photo}>
-    <GalleryExhibitionHeading title={copy.photoHeading} collection={copy.collection} intro={copy.photoIntro} />
+    {!published && <GalleryExhibitionHeading title={copy.photoHeading} collection={copy.collection} intro={copy.photoIntro} />}
     <div className="gallery-demo-photo-wall" data-controls-active={controlsActive}
       onWheelCapture={event => { if (canBrowse && Math.abs(event.deltaX) > Math.abs(event.deltaY)) showControls(); }}
       onPointerDownCapture={event => { if (canBrowse && event.pointerType === 'mouse' && event.button === 0) showControls(); }}

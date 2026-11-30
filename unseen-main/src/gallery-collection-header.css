@@ -1,0 +1,19 @@
+.gallery-collection-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(calc(100% - 48px), 1232px);
+  min-height: 56px;
+  margin: 0 auto;
+  border-bottom: 1px solid #ffffff0d;
+}
+.gallery-collection-toolbar .gallery-section-nav button { font-size: 12px; }
+.gallery-collection-header { flex: none; color: #f5f0ec; font-family: var(--font-body, sans-serif); }
+.gallery-collection-header > .gallery-exhibition-heading {
+  min-height: 154px;
+  padding-top: clamp(24px, 2vw, 36px);
+  padding-bottom: 12px;
+}
+@media (max-width: 680px) {
+  .gallery-collection-header > .gallery-exhibition-heading { min-height: 142px; }
+}

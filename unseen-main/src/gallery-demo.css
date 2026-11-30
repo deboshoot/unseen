@@ -21,18 +21,6 @@ body:has(.gallery-demo:not([data-published='true'])) .site-navbar { display: non
 /* Published exhibitions use the site's shared navigation, with category tabs below. */
 .gallery-demo[data-published='true'] { padding-top: 64px; }
 .gallery-demo[data-published='true'][data-room='photo'] .gallery-demo-shell { min-height: calc(100svh - 64px); }
-.gallery-collection-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: min(calc(100% - 48px), 1232px);
-  min-height: 56px;
-  margin: 0 auto;
-  border-bottom: 1px solid #ffffff0d;
-}
-.gallery-collection-toolbar .gallery-section-nav button { font-size: 12px; }
-
 .gallery-demo-header {
   position: relative;
   z-index: 5;
@@ -51,26 +39,6 @@ body:has(.gallery-demo:not([data-published='true'])) .site-navbar { display: non
 .gallery-demo-logo { display: flex; width: fit-content; height: 44px; align-items: center; gap: 13px; }
 .gallery-demo-logo img { width: 41px; height: 41px; }
 .gallery-demo-logo span { display: block; font: 600 23px/1 var(--font-display, sans-serif); letter-spacing: .22em; }
-.gallery-section-nav {
-  display: flex;
-  align-items:center;
-  justify-self:center;
-  gap:clamp(22px,3vw,40px);
-}
-.gallery-section-nav button {
-  position:relative;
-  display:grid;
-  place-items:center;
-  min-height:44px;
-  padding:0 2px;
-  color:#a6a19d;
-  font:400 15px/1.2 var(--font-body,sans-serif);
-  letter-spacing:.02em;
-  transition:color .2s ease;
-}
-.gallery-section-nav button::after { content:''; position:absolute; left:0; right:0; bottom:2px; height:2px; background:hsl(var(--primary)); transform:scaleX(0); transform-origin:center; transition:transform .22s ease; }
-.gallery-section-nav button:hover,.gallery-section-nav button[aria-pressed='true'] { color:#f5f0ec; }
-.gallery-section-nav button[aria-pressed='true']::after { transform:scaleX(1); }
 .gallery-demo-header-actions { display: flex; align-items: center; justify-self: end; gap: 35px; }
 .gallery-demo-header-actions > div > button { height: 44px; gap: 11px; padding-inline: 14px; border-color: #ffffff25; }
 .gallery-demo-header-actions > div > button > span { width: 23px; height: 23px; }
