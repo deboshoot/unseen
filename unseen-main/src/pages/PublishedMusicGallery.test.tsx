@@ -32,10 +32,14 @@ describe('published winners in the demo turntable', () => {
   it('replaces the waiting state with the real winner, without ever showing sample tracks', async () => {
     const mounted = render(view([]));
     expect(screen.getByRole('heading', { name: 'Il primo segno deve ancora arrivare.' })).toBeInTheDocument();
+    expect(mounted.container.querySelector('.gallery-music-waiting-vinyl')).not.toBeNull();
+    expect(mounted.container.querySelector('main')).toHaveAttribute('data-empty', 'true');
     expect(mounted.container.querySelector('.record-deck')).toBeNull();
     expect(mounted.container.querySelector('audio')).toBeNull();
     mounted.rerender(view(winners.slice(0, 1)));
     await waitFor(() => expect(mounted.container.querySelector('.record-deck')).not.toBeNull());
+    expect(mounted.container.querySelector('.gallery-music-waiting')).toBeNull();
+    expect(mounted.container.querySelector('main')).not.toHaveAttribute('data-empty');
     expect(mounted.container.querySelector('audio')).toHaveAttribute('src', '/real-july.wav');
     expect(mounted.container.querySelector('audio')).toHaveAttribute('preload', 'metadata');
     expect(screen.getByRole('heading', { name: 'Luce di luglio' })).toBeInTheDocument();

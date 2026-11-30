@@ -37,6 +37,7 @@ import spiral from '@/assets/gallery-demo/spirale.webp';
 import winterSea from '@/assets/gallery-demo/mare-inverno.webp';
 import loneTree from '@/assets/gallery-demo/albero.webp';
 import GalleryMusicRoom from '@/components/GalleryMusicRoom';
+import GalleryMusicWaiting from '@/components/GalleryMusicWaiting';
 import glassAudio from '@/assets/gallery-demo/vetro-fume-estratto.wav';
 import reflectionAudio from '@/assets/gallery-demo/riflessi-estratto.wav';
 import '@/gallery-demo.css';
@@ -168,7 +169,8 @@ export default function GalleryDemo({ photoCollection, musicCollection, onSectio
   ];
 
   const workCount = room === 'photo' ? photoWorks.length : musicWorks.length;
-  return <main className="gallery-demo" data-room={room} data-published={published ? 'true' : undefined} data-motion={reduced ? 'reduced' : 'full'} ref={screen}
+  const waitingForMusic = room === 'music' && collection && !collection.loading && !collection.error && !workCount;
+  return <main className="gallery-demo" data-room={room} data-published={published ? 'true' : undefined} data-empty={published && !workCount ? 'true' : undefined} data-motion={reduced ? 'reduced' : 'full'} ref={screen}
     style={{ '--gallery-cover-color': artworkColor } as CSSProperties}>
     <div className="gallery-demo-shell">
       {published ? <GalleryCollectionHeader active={room} onChange={chooseRoom} /> : <header className="gallery-demo-header">
@@ -201,7 +203,7 @@ export default function GalleryDemo({ photoCollection, musicCollection, onSectio
       </header>}
 
       {collection?.recoveryAt && <RecoveryNotice at={collection.recoveryAt} onRetry={collection.onRetry} />}
-      {collection && (collection.loading || !workCount) ? <section className="gallery-public-state">
+      {waitingForMusic ? <GalleryMusicWaiting /> : collection && (collection.loading || !workCount) ? <section className="gallery-public-state">
         {collection.loading ? <p role="status">{collectionCopy.loading}</p> : collection.error ? <div role="alert"><p>{collection.error}</p><button onClick={collection.onRetry}>{collectionCopy.retry}</button></div> : <div><h2>{collectionCopy.emptyTitle}</h2><p>{room === 'photo' ? collectionCopy.emptyPhoto : collectionCopy.emptyMusic}</p><Link to={`/campionato?tipo=${room === 'music' ? 'musica' : 'foto'}`}>{collectionCopy.discover}</Link></div>}
       </section> : <GalleryRoom key={`${room}-${(room === 'photo' ? photoWorks : musicWorks).map(work => work.id).join(',')}`} room={room} copy={copy} sound={musicCopy[locale]} reduced={reduced} detailOpen={detail !== null}
         photoWorks={photoWorks} musicWorks={musicWorks} published={published}

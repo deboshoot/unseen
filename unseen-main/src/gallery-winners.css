@@ -19,6 +19,8 @@
     radial-gradient(ellipse 75% 65% at 78% 85%, color-mix(in srgb, var(--gallery-cover-color) 27%, transparent), transparent 80%),
     linear-gradient(120deg, color-mix(in srgb, var(--gallery-cover-color) 8%, #060606), color-mix(in srgb, var(--gallery-cover-color) 14%, #060606) 50%, color-mix(in srgb, var(--gallery-cover-color) 8%, #060606));
 }
+.gallery-demo[data-published='true'][data-room='music'][data-empty='true'] { background: #000; }
+.gallery-demo[data-published='true'][data-room='music'][data-empty='true']::after { content: none; }
 .record-menu-links { border-bottom:1px solid #fff2; padding-bottom:5px; margin-bottom:5px; }
 .listening-room {
   --gallery-width: 100%;
