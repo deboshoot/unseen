@@ -9,7 +9,8 @@ vi.mock('@/supabaseClient', () => ({ supabase: { from: (table: string) => ({ sel
 vi.mock('@/i18n/I18nProvider', () => ({ useI18n: () => ({ locale: 'it', t: (key: string) => key }) }));
 vi.mock('@/components/MusicRecord', () => ({ default: ({ track }: { track: { title: string; audio_url: string; instagram_username: string; youtube_url: string } }) => <div>{track.title}<audio src={track.audio_url} /><a href={`https://www.instagram.com/${track.instagram_username}/`}>Instagram del vincitore</a><a href={track.youtube_url}>Video del vincitore</a></div> }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
-beforeEach(() => {
+beforeEach(async () => {
+  await import('./GalleryDemo');
   state.empty = false; state.archiveError = false; state.months = []; state.works = []; state.readIds = [];
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
   vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} });
@@ -40,7 +41,7 @@ describe('monthly championship gallery', () => {
     expect(screen.queryByRole('button', { name: /Scopri gli altri riconoscimenti/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ottobre 2026' })).toHaveAttribute('aria-current', 'date');
     expect(screen.queryByRole('button', { name: 'Novembre 2026' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'nav.home' })).toHaveAttribute('href', '/');
+    expect(screen.queryByRole('button', { name: 'Menu galleria' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /@artist/ })).toHaveAttribute('href', 'https://www.instagram.com/artist/');
     fireEvent.click(screen.getByRole('button', { name: /^Apri opera$/ }));
     const dialog = await screen.findByRole('dialog');

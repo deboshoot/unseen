@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import useEmblaCarousel from 'embla-carousel-react';
-import { motion, motionValue, useSpring, useTransform, type MotionValue } from 'framer-motion';
+import { motion, motionValue, useTransform, type MotionValue } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Instagram, Link2, Maximize, Menu as MenuIcon, Minimize, Share, X } from 'lucide-react';
 import { toast } from 'sonner';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -36,7 +36,6 @@ import spiral from '@/assets/gallery-demo/spirale.webp';
 import winterSea from '@/assets/gallery-demo/mare-inverno.webp';
 import loneTree from '@/assets/gallery-demo/albero.webp';
 import GalleryMusicRoom from '@/components/GalleryMusicRoom';
-import wall from '@/assets/gallery-demo/parete-grafite.webp';
 import glassAudio from '@/assets/gallery-demo/vetro-fume-estratto.wav';
 import reflectionAudio from '@/assets/gallery-demo/riflessi-estratto.wav';
 import '@/gallery-demo.css';
@@ -112,7 +111,6 @@ export default function GalleryDemo({ photoCollection, onMusic }: { photoCollect
   const [fullscreen, setFullscreen] = useState(false);
   const screen = useRef<HTMLElement | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
-  const cameraX = useSpring(0, { stiffness: 95, damping: 22 });
   const nativeFullscreen = document.fullscreenEnabled === true;
 
   function setAnimations(enabled: boolean) {
@@ -154,15 +152,12 @@ export default function GalleryDemo({ photoCollection, onMusic }: { photoCollect
   ];
 
   return <main className="gallery-demo" data-room={room} data-published={photoCollection ? 'true' : undefined} data-motion={reduced ? 'reduced' : 'full'} ref={screen}
-    style={{ '--gallery-cover-color': artworkColor } as CSSProperties} onPointerMove={event => {
-    if (room === 'photo' && !reduced && event.pointerType === 'mouse') cameraX.set((event.clientX / window.innerWidth - 0.5) * -16);
-  }} onPointerLeave={() => cameraX.set(0)}>
-    <motion.img className="gallery-demo-stage-wall" src={wall} alt="" width={1440} height={810} draggable={false}
-      initial={reduced ? false : { scale: 1.18, opacity: 0 }} animate={{ scale: reduced ? 1 : 1.045, opacity: room === 'photo' ? 0.32 : 0.22 }}
-      transition={{ duration: reduced ? 0 : 1.1, ease }} style={reduced ? undefined : { x: cameraX }} />
+    style={{ '--gallery-cover-color': artworkColor } as CSSProperties}>
     <div className="gallery-demo-shell">
-      <header className="gallery-demo-header">
-        <Link to={photoCollection ? '/' : '/admin'} className="gallery-demo-logo" aria-label={photoCollection ? t('nav.home') : copy.back} title={photoCollection ? t('nav.home') : copy.back}>
+      {photoCollection ? <div className="gallery-collection-toolbar">
+        <GallerySectionNav active={room} copy={copy} onChange={chooseRoom} />
+      </div> : <header className="gallery-demo-header">
+        <Link to="/admin" className="gallery-demo-logo" aria-label={copy.back} title={copy.back}>
           <img src="/unseen-logo-transparent.png" alt="" width={29} height={29} />
           <span aria-hidden="true">UNSEEN</span>
         </Link>
@@ -173,7 +168,7 @@ export default function GalleryDemo({ photoCollection, onMusic }: { photoCollect
             <Menu.Trigger className="gallery-demo-menu-trigger" aria-label={copy.menu}><MenuIcon size={24} strokeWidth={1.45} aria-hidden="true" /></Menu.Trigger>
             <Menu.Portal container={screen.current}>
               <Menu.Content className="gallery-demo-menu" align="end" sideOffset={7} collisionPadding={12}>
-                {(room === 'music' || photoCollection) && <div className="record-menu-links">
+                {room === 'music' && <div className="record-menu-links">
                   {navigation.map(link => <Menu.Item key={link.to} asChild><Link to={link.to}>{link.label}</Link></Menu.Item>)}
                 </div>}
                 {room === 'music' && <Menu.Item onSelect={() => setRoom('photo')}>{copy.photo}</Menu.Item>}
@@ -188,7 +183,7 @@ export default function GalleryDemo({ photoCollection, onMusic }: { photoCollect
             </Menu.Portal>
           </Menu.Root>
         </div>
-      </header>
+      </header>}
 
       {photoCollection?.recoveryAt && <RecoveryNotice at={photoCollection.recoveryAt} onRetry={photoCollection.onRetry} />}
       {photoCollection && (photoCollection.loading || !photoWorks.length) ? <section className="gallery-public-state">
@@ -331,9 +326,6 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale, photoWo
   </>;
 
   return <section className="gallery-demo-exhibition gallery-demo-photo" data-single={works.length === 1} aria-label={copy.photo}>
-    <div className="gallery-demo-photo-ambient" aria-hidden="true">
-      <span className="gallery-demo-photo-arc gallery-demo-photo-arc-left" />
-    </div>
     <GalleryExhibitionHeading title={copy.photoHeading} collection={copy.collection} intro={copy.photoIntro} />
     <div className="gallery-demo-photo-wall" data-controls-active={controlsActive}
       onWheelCapture={showControls} onPointerDownCapture={event => { if (event.button === 0) showControls(); }}
