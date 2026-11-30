@@ -16,19 +16,24 @@ La modalità principale è un campionato indipendente per fotografia e musica. G
 
 `championships` conserva categoria, calendario e stato. `championship_entries` conserva posizione, collegamento all'opera originale e una copia dei dati pubblici per il tabellone. `championship_matches` conserva le 15 sfide e i punteggi; `championship_votes` conserva il voto unico del singolo account. I file restano su R2 e sono richiamati dai rispettivi URL; nessuna copia nello Storage Supabase.
 
-`create_championship` è riservata all'admin: verifica 16 opere approvate distinte, identità dei partecipanti e una sola competizione aperta per categoria. `cast_championship_vote` blocca prima il campionato e poi il duello e ricontrolla l'orologio del server dopo i blocchi. Inserimento voto e incremento contatore avvengono nella stessa transazione. Le identità dei votanti sono accessibili solo al proprietario e all'admin; il tabellone pubblico restituisce i conteggi soltanto dei duelli risolti e i propri voti.
+`create_championship` è riservata all'admin: verifica 16 opere approvate distinte e identità dei partecipanti. Si possono programmare più campionati futuri per categoria, anche durante la gara corrente. Due vincoli di esclusione sugli intervalli impediscono sovrapposizioni nella stessa categoria, anche per richieste concorrenti o aggiornamenti diretti. Un campionato può iniziare esattamente alla fine del precedente; fotografia e musica restano indipendenti. La durata resta di 720 ore: nei mesi più corti occorre scegliere l'inizio successivo in base alla fine effettiva, indicata in admin.
+
+`get_championship` senza ID mostra la gara nella finestra corrente, poi la più vicina tra le future e infine la più recente dello storico. Un ID esplicito apre il tabellone selezionato. La stessa priorità è usata dalla copia pubblica di emergenza. Il riepilogo admin conta come attivi solo i campionati nella finestra corrente, separandoli da quelli programmati.
+
+`cast_championship_vote` blocca prima il campionato e poi il duello e ricontrolla l'orologio del server dopo i blocchi. Inserimento voto e incremento contatore avvengono nella stessa transazione. Le identità dei votanti sono accessibili solo al proprietario e all'admin; il tabellone pubblico restituisce i conteggi soltanto dei duelli risolti e i propri voti.
 
 Il job Supabase `advance-championships` controlla le scadenze ogni minuto; `get_championship` recupera inoltre eventuali passaggi scaduti quando viene caricata una pagina. Non dipende da Vercel, da un browser aperto o da un cron a pagamento. La chiusura dei voti è al timestamp esatto; l'elaborazione periodica del risultato può arrivare nel minuto successivo. I passaggi saltati vengono recuperati in ordine, senza spostare la fine del campionato.
 
 Le pagine aggiornano i dati ogni 60 secondi in primo piano, al ritorno alla scheda e alla scadenza del duello. L'orologio visualizzato è sincronizzato con il server. Il tabellone è scorrevole sui telefoni, mostra le frecce tra turni e oscura con una X le opere eliminate.
 
-`cancel_championship` ferma la gara mantenendo storico e voti; sblocca la creazione della successiva. Per rifiutare o eliminare un'opera in un campionato aperto occorre prima annullare quel campionato. Le modifiche ai metadati originali non cambiano le posizioni o il risultato già pubblicati.
+`cancel_championship` ferma la gara mantenendo storico e voti e libera il suo intervallo per un'eventuale sostituzione. Le altre gare programmate mantengono le proprie date. Per rifiutare o eliminare un'opera in un campionato aperto occorre prima annullare quel campionato. Le modifiche ai metadati originali non cambiano le posizioni o il risultato già pubblicati.
 
 `championship_gallery` pubblica automaticamente un solo vincitore per campionato, fotografico o musicale, alla risoluzione della finale. Un trigger verifica la finale e usa il mese di **inizio** in Europa/Roma, anche quando la finale termina nel mese successivo. Ripetere lo scheduler non duplica la pubblicazione. I vincitori esposti non possono essere eliminati o rifiutati, così la galleria mantiene disponibili i file su R2. Le raccolte precedenti in `gallery_months` sono conservate nella galleria pubblica.
 
 ## Dashboard
 
 - **Campionati**: 16 blocchi cliccabili negli ottavi, selezione tra opere approvate con ricerca e pagine da 40, sostituzione/rimozione/spostamento delle posizioni. Le bozze di entrambe le categorie restano nella scheda del browser, separate per account admin. Dopo la programmazione: tabellone, registro voti (pagine da 100) e calendario completo. La fine e il mese della galleria sono mostrati prima dell'avvio.
+- **Programma prossimo mese**: disponibile anche con un campionato in corso. Propone il primo mese futuro libero; il campo mese imposta il primo giorno alle 00:00 di Roma, modificabile. Le sovrapposizioni vengono segnalate prima del salvataggio e ricontrollate dal database. Il selettore **Campionati e programmazione** apre gare correnti, future e storiche. Dopo il salvataggio si apre il nuovo tabellone; per cambiare una programmazione già confermata, annullarla e ricrearla. Le bozze incomplete restano locali alla scheda, mentre i campionati confermati sono conservati sul server.
 - **Contenuti**: fotografie/brani, da revisionare/approvati/rifiutati, ricerca e pagine da 20. Anteprime dei file R2 privati, approvazione/rifiuto e azioni di eliminazione secondarie.
 - **Galleria**: vincitori pubblicati automaticamente, senza assegnazioni manuali dei premi.
 - **Community**: utenti e votanti, con ricerca per email anche parziale, senza distinzione tra maiuscole e minuscole, e pagine da 100. La ricerca comprende tutto l'elenco e aggiorna il totale dei risultati; resta attiva passando da Utenti a Votanti e si azzera con Cancella ricerca. Il riepilogo usa conteggi dal server senza scaricare tutti gli utenti o tutte le opere.
@@ -38,6 +43,16 @@ I controlli e i dati admin sono caricati solo dopo la verifica del ruolo sul ser
 `get_admin_community` include i voti nuovi e quelli delle precedenti modalità, con pagine da 100 account/votanti. Il registro del singolo duello è disponibile nella scheda Campionati.
 
 ## Migrazione, verifica e pubblicazione
+
+```powershell
+node scripts/setup-championship-planning.mjs --rehearse
+node scripts/setup-championship-planning.mjs --apply
+node scripts/setup-championship-planning.mjs --verify
+```
+
+La migrazione di programmazione richiede lo schema campionati, la control room e la versione corrente dei risultati di voto. I test sono eseguiti esclusivamente in una transazione annullata, includendo più gare in coda, adiacenza e sovrapposizioni, selezione pubblica, avvio, recupero dei turni, pubblicazione del vincitore e permessi. Non creano campionati reali.
+
+Per l'installazione iniziale della control room:
 
 ```powershell
 node scripts/setup-control-room.mjs --rehearse

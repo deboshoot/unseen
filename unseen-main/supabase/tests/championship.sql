@@ -83,7 +83,7 @@ set local role authenticated;
 insert into championship_test_state values('music',public.create_championship('music','Music test',(select array_agg(id order by id) from public.music_tracks where title like 'Music fixture %'),clock_timestamp()+interval '1 hour'));
 insert into championship_test_state values('second',public.create_championship('photo','Second test',(select array_agg(id order by id) from public.opere where titolo like 'Championship test %'),clock_timestamp()+interval '1 hour'));
 do $$ begin
-  begin perform public.create_championship('photo','Overlapping',(select array_agg(id order by id) from public.opere where titolo like 'Championship test %'),null); raise exception 'Overlapping championship allowed'; exception when unique_violation then null; end;
+  begin perform public.create_championship('photo','Overlapping',(select array_agg(id order by id) from public.opere where titolo like 'Championship test %'),null); raise exception 'Overlapping championship allowed'; exception when unique_violation or exclusion_violation then null; end;
   perform public.cancel_championship((select val from championship_test_state where key='second'));
 end; $$;
 reset role;

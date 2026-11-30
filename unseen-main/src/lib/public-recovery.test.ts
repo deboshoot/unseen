@@ -15,8 +15,19 @@ const raw = () => ({ captured_at: '2026-11-07T00:00:00Z',
   months: [{ id: 'month', winner_id: 'accepted', people_choice_id: 'pending' }], gallery: [],
   votes: [{ user_id: 'PRIVATE_VOTER' }], profiles: [{ email: 'PRIVATE_EMAIL' }],
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 describe('independent public recovery copy', () => {
+  it('keeps the current championship ahead of queued months, then picks the nearest future one', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-15T12:00:00Z'));
+    const snapshot = publicRecoveryData(raw()) as PublicRecovery;
+    const november = { ...snapshot.championships[0], end_at: '2026-12-01T00:00:00Z' };
+    const december = { ...november, id: 'december', status: 'scheduled' as const, start_at: november.end_at, end_at: '2026-12-31T00:00:00Z' };
+    snapshot.championships = [november, december, { ...december, id: 'january', start_at: '2027-01-01T00:00:00Z', end_at: '2027-01-31T00:00:00Z' }];
+    expect(recoveryChampionship(snapshot, 'photo').championship?.id).toBe(november.id);
+    november.status = 'completed';
+    expect(recoveryChampionship(snapshot, 'photo').championship?.id).toBe('december');
+    expect(recoveryChampionship(snapshot, 'photo', 'january').championship?.id).toBe('january');
+  });
   it('excludes identities, pending works, scheduled participants, administration and unreleased tallies', () => {
     const result = publicRecoveryData(raw());
     const serialized = JSON.stringify(result);

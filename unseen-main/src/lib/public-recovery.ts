@@ -14,8 +14,11 @@ export async function loadPublicRecovery(signal?: AbortSignal): Promise<PublicRe
 }
 
 export function recoveryChampionship(snapshot: PublicRecovery, kind: ChampionshipKind, id?: string | null): ChampionshipData {
+  const now = Date.now();
+  const priority = (row: Championship) => ['scheduled', 'running'].includes(row.status)
+    ? Date.parse(row.start_at) > now ? 1 : Date.parse(row.end_at) > now ? 0 : 2 : 2;
   const championship = snapshot.championships.filter(row => row.kind === kind && (!id || row.id === id)).sort((a, b) =>
-    Number(['scheduled', 'running'].includes(b.status)) - Number(['scheduled', 'running'].includes(a.status)) || Date.parse(b.start_at) - Date.parse(a.start_at))[0] ?? null;
+    priority(a) - priority(b) || (priority(a) === 1 ? Date.parse(a.start_at) - Date.parse(b.start_at) : Date.parse(b.start_at) - Date.parse(a.start_at)))[0] ?? null;
   return { championship, entries: snapshot.entries.filter(row => row.championship_id === championship?.id),
     matches: snapshot.matches.filter(row => row.championship_id === championship?.id), my_votes: [],
     server_now: new Date().toISOString(), recoveryAt: snapshot.captured_at };

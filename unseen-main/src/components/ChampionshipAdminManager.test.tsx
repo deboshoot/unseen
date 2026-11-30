@@ -2,15 +2,17 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ChampionshipAdminManager from './ChampionshipAdminManager';
+import { championshipFixture } from '@/test/championship-fixture';
+import type { Championship, ChampionshipData } from '@/lib/championship';
 
-const mocks = vi.hoisted(() => ({ rpc: vi.fn(), refetch: vi.fn(), invalidate: vi.fn(), toastError: vi.fn() }));
+const mocks = vi.hoisted(() => ({ rpc: vi.fn(), refetch: vi.fn(), invalidate: vi.fn(), toastError: vi.fn(), history: [] as Championship[], data: { championship: null } as ChampionshipData, selectedId: null as string | null }));
 const works = Array.from({ length: 17 }, (_, i) => ({ id: `photo-${i + 1}`, title: `Work ${i + 1}`, artist: `Artist ${i + 1}`, image: '/example.webp', identity: `owner-${i < 16 ? i + 1 : 1}` }));
 vi.mock('@/supabaseClient', () => ({ supabase: { rpc: mocks.rpc } }));
-vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: mocks.invalidate }), useQuery: ({ queryKey }: { queryKey: string[] }) => ({ data: queryKey[1] === 'choices' ? works : [], isLoading: false, isFetching: false, refetch: mocks.refetch }) }));
-vi.mock('@/hooks/useChampionship', () => ({ useChampionship: () => ({ data: { championship: null }, now: Date.now(), refetch: mocks.refetch, isLoading: false, error: null }) }));
+vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: mocks.invalidate }), useQuery: ({ queryKey }: { queryKey: string[] }) => ({ data: queryKey[1] === 'choices' ? works : mocks.history, isLoading: false, isFetching: false, refetch: mocks.refetch }) }));
+vi.mock('@/hooks/useChampionship', () => ({ useChampionship: (_kind: string, selectedId: string | null) => { mocks.selectedId = selectedId; return { data: mocks.data, now: Date.now(), refetch: mocks.refetch, isLoading: false, error: null }; } }));
 vi.mock('@/i18n/I18nProvider', () => ({ useI18n: () => ({ locale: 'it' }) }));
 vi.mock('sonner', () => ({ toast: { error: mocks.toastError, success: vi.fn() } }));
-beforeEach(() => { vi.clearAllMocks(); mocks.rpc.mockResolvedValue({ error: null }); mocks.refetch.mockResolvedValue({}); mocks.invalidate.mockResolvedValue({}); });
+beforeEach(() => { vi.clearAllMocks(); mocks.history = []; mocks.data = { championship: null } as ChampionshipData; mocks.selectedId = null; mocks.rpc.mockResolvedValue({ error: null }); mocks.refetch.mockResolvedValue({}); mocks.invalidate.mockResolvedValue({}); });
 afterEach(cleanup);
 const mount = () => render(<MemoryRouter><ChampionshipAdminManager /></MemoryRouter>);
 function fill(seed: number, work = seed) {
@@ -18,6 +20,43 @@ function fill(seed: number, work = seed) {
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: `Work ${work} — Artist ${work}` }));
 }
 describe('championship dashboard setup', () => {
+  it('prepares another month during a running championship, blocks overlaps and opens the saved future bracket', async () => {
+    mocks.data = championshipFixture();
+    mocks.data.championship = { ...mocks.data.championship!, name: 'November', start_at: '2099-11-01T00:00:00Z', end_at: '2099-12-01T00:00:00Z', status: 'running' };
+    mocks.history = [mocks.data.championship];
+    mocks.rpc.mockResolvedValue({ data: 'december-id', error: null });
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Programma prossimo mese' }));
+    fireEvent.change(screen.getByLabelText('Mese campionato'), { target: { value: '2099-12' } });
+    expect(screen.getByLabelText('Inizio campionato')).toHaveValue('2099-12-01T00:00');
+    for (let i = 1; i <= 16; i++) fill(i);
+    expect(screen.getByRole('alert')).toHaveTextContent('Le date si sovrappongono a November');
+    expect(screen.getByRole('button', { name: 'Programma campionato' })).toBeDisabled();
+    // The current tournament ends at 01:00 in Rome: the exact boundary is valid.
+    fireEvent.change(screen.getByLabelText('Inizio campionato'), { target: { value: '2099-12-01T01:00' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Programma campionato' }));
+    await waitFor(() => expect(mocks.selectedId).toBe('december-id'));
+    expect(mocks.rpc).toHaveBeenCalledWith('create_championship', expect.objectContaining({ p_start_at: '2099-12-01T00:00:00.000Z', p_name: 'UNSEEN · Fotografia · dicembre 2099' }));
+    expect(mocks.invalidate).toHaveBeenCalledWith({ queryKey: ['championship'] });
+  });
+  it('lets administrators switch between the running and scheduled championships', () => {
+    mocks.data = championshipFixture();
+    mocks.history = [mocks.data.championship!, { ...mocks.data.championship!, id: 'future', name: 'December', status: 'scheduled' }];
+    mount();
+    fireEvent.change(screen.getByLabelText('Seleziona campionato'), { target: { value: 'future' } });
+    expect(mocks.selectedId).toBe('future');
+    expect(screen.getByRole('button', { name: 'Programma prossimo mese' })).toBeEnabled();
+  });
+  it('keeps the draft when the server rejects a concurrent overlapping schedule', async () => {
+    mocks.rpc.mockResolvedValue({ error: { code: '23P01' } });
+    mount();
+    for (let i = 1; i <= 16; i++) fill(i);
+    fireEvent.change(screen.getByLabelText('Inizio campionato'), { target: { value: '2099-12-01T00:00' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Programma campionato' }));
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith(expect.stringContaining('si sovrappongono')));
+    expect(screen.getByRole('button', { name: 'Scegli partecipante posizione 16: Work 16' })).toBeInTheDocument();
+  });
   it('requires 16 distinct slots and a future Rome date, preserves swaps and creates one schedule', async () => {
     mount();
     const create = screen.getByRole('button', { name: 'Programma campionato' });

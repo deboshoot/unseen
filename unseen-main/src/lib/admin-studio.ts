@@ -1,9 +1,27 @@
-import type { ChampionshipData, ChampionshipKind } from './championship';
+import type { Championship, ChampionshipData, ChampionshipKind } from './championship';
 
 export type ChampionshipChoice = { id: string; title: string; artist: string; image: string; identity: string };
 export const adminDate = (value: string) => new Date(value).toLocaleString('it-IT', { timeZone: 'Europe/Rome', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 export const championshipEnd = (start: string) => new Date(Date.parse(start) + 720 * 3600000).toISOString();
 export const championshipMonth = (start: string) => new Date(start).toLocaleDateString('it-IT', { timeZone: 'Europe/Rome', month: 'long', year: 'numeric' });
+
+export function championshipOverlap(start: string, championships: Championship[]) {
+  const from = Date.parse(start), to = Date.parse(championshipEnd(start));
+  return championships.find(item => ['scheduled', 'running'].includes(item.status) && from < Date.parse(item.end_at) && to > Date.parse(item.start_at));
+}
+
+/** Suggest the first free month after this one, keeping Rome midnight. */
+export function nextChampionshipStart(championships: Championship[], now: number): string {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit' }).formatToParts(now).map(part => [part.type, part.value]));
+  let year = Number(parts.year), month = Number(parts.month) + 1;
+  for (;;) {
+    if (month > 12) { year++; month = 1; }
+    const value = `${year}-${String(month).padStart(2, '0')}-01T00:00`;
+    const iso = romeStart(value)!;
+    if (!championshipOverlap(iso, championships)) return value;
+    month++;
+  }
+}
 
 /** Interpret the date field in Rome, independently of an administrator's device. */
 export function romeStart(value: string): string | null {

@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/supabaseClient';
 import { useChampionship } from '@/hooks/useChampionship';
 import type { Championship, ChampionshipKind } from '@/lib/championship';
-import { adminDate, championshipEnd, championshipMonth, draftBracket, romeStart, type ChampionshipChoice } from '@/lib/admin-studio';
+import { adminDate, championshipEnd, championshipMonth, championshipOverlap, nextChampionshipStart, draftBracket, romeStart, type ChampionshipChoice } from '@/lib/admin-studio';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog';
 import ChampionshipBracket from './ChampionshipBracket';
 import ChampionshipVoteAudit from './admin/ChampionshipVoteAudit';
@@ -41,10 +41,13 @@ export default function ChampionshipAdminManager({ accountId }: { accountId?: st
     if (error) throw error; return (data ?? []) as Championship[];
   } });
   const championship = data?.championship;
-  const open = history.data?.some(item => ['running', 'scheduled'].includes(item.status)) || Boolean(championship && ['running', 'scheduled'].includes(championship.status));
-  const showDraft = !isLoading && !error && !history.isLoading && !history.error && !open && (draft || !championship);
+  const ready = !isLoading && !error && !history.isLoading && !history.error;
+  const showDraft = ready && (draft || !championship);
   const filled = slots.filter(Boolean).length;
   const startIso = romeStart(start);
+  const knownChampionships = useMemo(() => championship ? [...(history.data ?? []).filter(item => item.id !== championship.id), championship] : history.data ?? [], [history.data, championship]);
+  const overlap = startIso ? championshipOverlap(startIso, knownChampionships) : undefined;
+  const upcoming = knownChampionships.filter(item => item.status === 'scheduled' && Date.parse(item.start_at) > now).length;
   const proposedName = startIso ? `UNSEEN · ${kind === 'photo' ? 'Fotografia' : 'Musica'} · ${championshipMonth(startIso)}` : '';
   const setup = useMemo(() => draftBracket(slots, kind), [slots, kind]);
   useEffect(() => {
@@ -78,14 +81,19 @@ export default function ChampionshipAdminManager({ accountId }: { accountId?: st
   const create = async () => {
     if (busyRef.current || filled !== 16 || !startIso || !(name.trim() || proposedName)) return;
     if (Date.parse(startIso) < Date.now()) { toast.error('Scegli una data di inizio futura.'); return; }
+    if (overlap) { toast.error(`Le date si sovrappongono a ${overlap.name}. Scegli un inizio dopo il ${adminDate(overlap.end_at)}.`); return; }
     busyRef.current = true; setBusy(true);
     try {
-      const { error } = await supabase.rpc('create_championship', { p_kind: kind, p_name: name.trim() || proposedName, p_entry_ids: slots.map(work => work!.id), p_start_at: startIso });
+      const { data: createdId, error } = await supabase.rpc('create_championship', { p_kind: kind, p_name: name.trim() || proposedName, p_entry_ids: slots.map(work => work!.id), p_start_at: startIso });
       if (error) throw error;
-      setSlots(emptySlots()); setName(''); setStart(''); setDraft(false); setSelectedId(null);
-      await Promise.all([refetch(), queryClient.invalidateQueries({ queryKey: ['admin'] })]);
+      setSlots(emptySlots()); setName(''); setStart(''); setDraft(false); setSelectedId(typeof createdId === 'string' ? createdId : null);
+      await Promise.all([queryClient.invalidateQueries({ queryKey: ['championship'] }), queryClient.invalidateQueries({ queryKey: ['admin'] })]);
       toast.success('Campionato programmato. Duelli e galleria saranno gestiti automaticamente.');
-    } catch (error) { toast.error(error instanceof Error ? error.message : 'Campionato non creato'); }
+    } catch (error) {
+      const failure = error as { code?: string; message?: string };
+      toast.error(failure.code === '23P01' ? 'Queste date si sovrappongono a un altro campionato della stessa categoria. Aggiorna il calendario e scegli un altro inizio.' : failure.message || 'Campionato non creato');
+      void history.refetch();
+    }
     finally { busyRef.current = false; setBusy(false); }
   };
   const cancel = async () => {
@@ -99,8 +107,9 @@ export default function ChampionshipAdminManager({ accountId }: { accountId?: st
     <div className="admin-section-heading"><div><h2>Campionati</h2><p>Prepara il tabellone. Scegli l’inizio. Al resto pensa il campionato.</p></div><div className="admin-kind-switch">{(['photo', 'music'] as const).map(value => <button key={value} aria-pressed={kind === value} className={kind === value ? 'is-selected' : ''} disabled={busy} onClick={() => changeKind(value)}>{value === 'photo' ? <Camera size={15} /> : <Music2 size={15} />}{value === 'photo' ? 'Fotografia' : 'Musica'}</button>)}</div></div>
     {(isLoading || history.isLoading) && <p className="admin-empty" role="status">Caricamento campionati…</p>}
     {(error || history.error) && <div className="admin-empty" role="alert">Campionati non disponibili. <button className="admin-button" onClick={() => { void refetch(); void history.refetch(); }}>Riprova</button></div>}
+    {ready && <div className="admin-panel admin-planning"><div><h3>Programma i prossimi mesi</h3><p>Puoi preparare i prossimi tabelloni anche mentre un campionato è in corso. Avvio, duelli e galleria sono automatici.</p>{upcoming > 0 && <p>{upcoming} {upcoming === 1 ? 'campionato già programmato' : 'campionati già programmati'} per {kind === 'photo' ? 'la fotografia' : 'la musica'}.</p>}</div><div className="admin-actions">{!showDraft ? <button className="admin-primary" disabled={busy} onClick={() => { if (!start) setStart(nextChampionshipStart(knownChampionships, now)); setDraft(true); }}><Plus size={14} />Programma prossimo mese</button> : championship && <button className="admin-button" disabled={busy} onClick={() => setDraft(false)}>Torna al campionato</button>}</div>{(history.data?.length ?? 0) > 0 && <label className="admin-field">Campionati e programmazione<select aria-label="Seleziona campionato" disabled={busy} value={showDraft ? 'draft' : selectedId || championship?.id || ''} onChange={event => { if (event.target.value === 'draft') { setDraft(true); return; } setSelectedId(event.target.value); setDraft(false); setView('bracket'); }}>{showDraft && <option value="draft">Nuovo campionato in preparazione</option>}{history.data?.map(item => <option key={item.id} value={item.id}>{item.name} · {statusLabels[item.status]}</option>)}</select></label>}</div>}
     {!showDraft && championship && data && <>
-      <div className="admin-panel admin-champ-summary"><div><span className={`admin-status ${championship.status}`}>{statusLabels[championship.status]}</span><h3>{championship.name}</h3><p>{adminDate(championship.start_at)} <ChevronRight size={13} /> {adminDate(championship.end_at)}</p><p>{data.matches.filter(match => match.resolved_at).length}/15 duelli conclusi · {(data.matches.reduce((sum, match) => sum + (match.votes_1 ?? 0) + (match.votes_2 ?? 0), 0)).toLocaleString('it-IT')} voti</p></div><div className="admin-actions"><Link className="admin-button" to={`/campionato?tipo=${kind === 'music' ? 'musica' : 'foto'}&id=${championship.id}`}>Vedi pubblico<ArrowUpRight size={14} /></Link>{!open && <button className="admin-primary" onClick={() => setDraft(true)}><Plus size={14} />Nuovo campionato</button>}</div></div>
+      <div className="admin-panel admin-champ-summary"><div><span className={`admin-status ${championship.status}`}>{statusLabels[championship.status]}</span><h3>{championship.name}</h3><p>{adminDate(championship.start_at)} <ChevronRight size={13} /> {adminDate(championship.end_at)}</p><p>{data.matches.filter(match => match.resolved_at).length}/15 duelli conclusi · {(data.matches.reduce((sum, match) => sum + (match.votes_1 ?? 0) + (match.votes_2 ?? 0), 0)).toLocaleString('it-IT')} voti</p></div><div className="admin-actions"><Link className="admin-button" to={`/campionato?tipo=${kind === 'music' ? 'musica' : 'foto'}&id=${championship.id}`}>Vedi pubblico<ArrowUpRight size={14} /></Link></div></div>
       <div className="admin-subtabs" role="group" aria-label="Vista campionato">{[{ id: 'bracket', text: 'Tabellone' }, { id: 'votes', text: 'Voti' }, { id: 'calendar', text: 'Calendario' }].map(tab => <button key={tab.id} aria-pressed={view === tab.id} className={view === tab.id ? 'is-selected' : ''} onClick={() => setView(tab.id as typeof view)}>{tab.text}</button>)}</div>
       {view === 'bracket' && <><p className="admin-inline-note"><LockKeyhole size={14} />Qui vedi i conteggi in tempo reale. Il pubblico li vedrà a duello concluso.</p><ChampionshipBracket data={data} kind={kind} now={now} admin /></>}
       {view === 'votes' && <ChampionshipVoteAudit key={championship.id} data={data} onRefresh={refetch} />}
@@ -113,14 +122,14 @@ export default function ChampionshipAdminManager({ accountId }: { accountId?: st
       <ChampionshipBracket data={setup} kind={kind} now={now} onSeedClick={busy ? undefined : setActiveSeed} activeSeed={activeSeed} />
       <p className="admin-inline-note">#1 sfida #2, #3 sfida #4 e così via. In parità passa la posizione iniziale migliore. I turni successivi si riempiono automaticamente.</p>
       <p className="admin-inline-note">Scorri il tabellone in orizzontale per vedere tutti i turni. La preparazione resta salvata in questa scheda del browser: puoi passare ai contenuti senza perdere le posizioni.</p>
-      <section className="admin-panel admin-schedule-setup"><div className="admin-panel-heading"><div><h3>Quando si comincia?</h3><p>Una sfida ogni 48 ore. La finale termina dopo 30 giorni esatti.</p></div><CalendarDays size={21} /></div><div className="admin-form-grid"><label className="admin-field">Giorno e ora di inizio<input type="datetime-local" aria-label="Inizio campionato" value={start} onChange={event => setStart(event.target.value)} disabled={busy} /><small>Fuso orario: Europa/Roma.</small></label><label className="admin-field">Nome del campionato <small>Facoltativo</small><input aria-label="Nome campionato" maxLength={120} value={name} placeholder={proposedName || 'Nome generato dalla data di inizio'} onChange={event => setName(event.target.value)} disabled={busy} /></label></div>
+      <section className="admin-panel admin-schedule-setup"><div className="admin-panel-heading"><div><h3>Quando si comincia?</h3><p>Una sfida ogni 48 ore. La finale termina dopo 30 giorni esatti.</p></div><CalendarDays size={21} /></div><div className="admin-form-grid"><label className="admin-field">Mese del campionato<input type="month" aria-label="Mese campionato" value={start.slice(0, 7)} onChange={event => setStart(event.target.value ? `${event.target.value}-01T00:00` : '')} disabled={busy} /><small>Imposta l’inizio al primo del mese, poi puoi modificare giorno e ora.</small></label><label className="admin-field">Giorno e ora di inizio<input type="datetime-local" aria-label="Inizio campionato" value={start} onChange={event => setStart(event.target.value)} disabled={busy} /><small>Fuso orario: Europa/Roma.</small></label><label className="admin-field">Nome del campionato <small>Facoltativo</small><input aria-label="Nome campionato" maxLength={120} value={name} placeholder={proposedName || 'Nome generato dalla data di inizio'} onChange={event => setName(event.target.value)} disabled={busy} /></label></div>
         {start && !startIso && <p className="admin-error" role="alert">Scegli una data e un orario validi. Questo orario potrebbe non esistere al cambio dell’ora.</p>}
+        {overlap && <p className="admin-error" role="alert">Le date si sovrappongono a {overlap.name}, che termina il {adminDate(overlap.end_at)}. Scegli un inizio successivo o un altro mese.</p>}
         {startIso && <div className="admin-schedule-summary"><div><span>Fine automatica della finale</span><strong>{adminDate(championshipEnd(startIso))}</strong></div><div><span>Il vincitore sarà in galleria per</span><strong>{championshipMonth(startIso)}</strong></div></div>}
-        <div className="admin-launch"><p><Check size={15} />{filled === 16 ? 'Tabellone completo' : `Mancano ${16 - filled} partecipanti`}<span>16 partecipanti · 15 duelli · 30 giorni</span></p><button className="admin-primary" disabled={busy || filled !== 16 || !startIso || Date.parse(startIso) <= now} onClick={() => void create()}>{busy ? 'Programmazione…' : 'Programma campionato'}<ChevronRight size={16} /></button></div>
+        <div className="admin-launch"><p><Check size={15} />{filled === 16 ? 'Tabellone completo' : `Mancano ${16 - filled} partecipanti`}<span>16 partecipanti · 15 duelli · 30 giorni</span></p><button className="admin-primary" disabled={busy || filled !== 16 || !startIso || Boolean(overlap) || Date.parse(startIso) <= now} onClick={() => void create()}>{busy ? 'Programmazione…' : 'Programma campionato'}<ChevronRight size={16} /></button></div>
         <p className="admin-inline-note"><Trophy size={14} />Alla fine della finale, il vincitore sarà pubblicato automaticamente nella galleria del mese di inizio.</p>
       </section>
     </>}
-    {!showDraft && (history.data?.length ?? 0) > 1 && <label className="admin-field admin-history">Storico dei campionati<select value={selectedId || championship?.id || ''} onChange={event => { setSelectedId(event.target.value); setDraft(false); setView('bracket'); }}>{history.data?.map(item => <option key={item.id} value={item.id}>{item.name} · {statusLabels[item.status]}</option>)}</select></label>}
     <Dialog open={activeSeed !== null} onOpenChange={open => { if (!open) setActiveSeed(null); }}><DialogContent className="admin-picker"><DialogHeader><DialogTitle>Partecipante #{activeSeed}</DialogTitle><DialogDescription>Seleziona {kind === 'photo' ? 'una fotografia approvata' : 'un brano approvato'} per questo blocco.</DialogDescription></DialogHeader>
       {activeSeed !== null && slots[activeSeed - 1] && <div className="admin-picker-current"><span>{slots[activeSeed - 1]?.title}</span><label>Sposta in<select aria-label="Sposta partecipante" value={activeSeed} onChange={event => { const to = Number(event.target.value) - 1; setSlots(previous => { const next = [...previous]; [next[activeSeed - 1], next[to]] = [next[to], next[activeSeed - 1]]; return next; }); setActiveSeed(null); }}>{Array.from({ length: 16 }, (_, n) => <option key={n} value={n + 1}>Posizione {n + 1}</option>)}</select></label><button className="admin-button" onClick={() => { setSlots(previous => previous.map((work, index) => index === activeSeed - 1 ? null : work)); setActiveSeed(null); }}>Rimuovi</button></div>}
       <label className="admin-search"><Search size={16} /><input aria-label="Cerca opera approvata" value={search} onChange={event => setSearch(event.target.value)} placeholder="Cerca titolo o autore…" /></label>

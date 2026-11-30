@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { championshipEnd, championshipMonth, draftBracket, romeStart } from './admin-studio';
+import { championshipEnd, championshipMonth, championshipOverlap, nextChampionshipStart, draftBracket, romeStart } from './admin-studio';
+import { championshipFixture } from '@/test/championship-fixture';
 describe('championship calendar', () => {
+  it('suggests a free future month across the year boundary and accepts adjacent championships', () => {
+    const november = { ...championshipFixture().championship!, start_at: romeStart('2026-11-01T00:00')!, end_at: romeStart('2026-12-01T00:00')!, status: 'running' as const };
+    expect(nextChampionshipStart([november], Date.parse('2026-11-30T22:00:00Z'))).toBe('2026-12-01T00:00');
+    const december = { ...november, start_at: november.end_at, end_at: championshipEnd(november.end_at), status: 'scheduled' as const };
+    expect(championshipOverlap(december.start_at, [november])).toBeUndefined();
+    expect(championshipOverlap(romeStart('2026-11-30T23:59')!, [november])).toBe(november);
+    expect(nextChampionshipStart([november, december], Date.parse('2026-11-30T22:00:00Z'))).toBe('2027-01-01T00:00');
+    expect(nextChampionshipStart([{ ...december, status: 'cancelled' }], Date.parse('2026-11-30T22:00:00Z'))).toBe('2026-12-01T00:00');
+  });
   it('uses Rome time in winter and summer, independently of the device timezone', () => {
     expect(romeStart('2026-01-01T12:00')).toBe('2026-01-01T11:00:00.000Z');
     expect(romeStart('2026-07-01T12:00')).toBe('2026-07-01T10:00:00.000Z');
