@@ -45,12 +45,15 @@ import '@/gallery-winners.css';
 const ease = [0.22, 1, 0.36, 1] as const;
 
 type Room = 'music' | 'photo';
-type Exhibit = MusicSocials & { id: string; title: string; artist: string; image: string; cover_url?: string; audio?: string };
+type Exhibit = MusicSocials & { id: string; title: string; artist: string; image: string; cover_url?: string; audio?: string; monthKey?: string; recovery?: boolean; championship?: { id: string; name: string } };
 type Copy = (typeof galleryDemoCopy)['it'];
 type PhotoId = keyof Copy['photoNotes'];
 type PhotoExhibit = Exhibit & { id: PhotoId };
 export type PublishedPhoto = Exhibit & { description: string; monthKey: string; socialLink?: string; recovery?: boolean; championship?: { id: string; name: string } };
-type PhotoCollection = { works: PublishedPhoto[]; loading: boolean; error?: string; recoveryAt?: string | null; onRetry: () => void };
+export type PublishedMusic = Exhibit & { monthKey: string; championship: { id: string; name: string } };
+type CollectionState = { loading: boolean; error?: string; recoveryAt?: string | null; onRetry: () => void; pagination?: { page: number; count: number; onChange: (page: number) => void } };
+type PhotoCollection = CollectionState & { works: PublishedPhoto[] };
+type MusicCollection = CollectionState & { works: PublishedMusic[] };
 type SoundCopy = (typeof musicCopy)['it'];
 
 const exhibits: { music: Exhibit[]; photo: PhotoExhibit[] } = {
@@ -95,21 +98,25 @@ function watchMotionPreference(change: () => void) {
   return () => preference.removeEventListener('change', change);
 }
 
-export default function GalleryDemo({ photoCollection, onMusic }: { photoCollection?: PhotoCollection; onMusic?: () => void } = {}) {
+export default function GalleryDemo({ photoCollection, musicCollection, onSectionChange }: { photoCollection?: PhotoCollection; musicCollection?: MusicCollection; onSectionChange?: (room: Room) => void } = {}) {
   const { locale, t } = useI18n();
   const { search } = useLocation();
   const copy = galleryDemoCopy[locale];
   const collectionCopy = galleryCopy[locale];
   const photoWorks = photoCollection?.works ?? exhibits.photo.map(work => ({ ...work, description: copy.photoNotes[work.id] }));
+  const musicWorks = musicCollection?.works ?? exhibits.music;
+  const collection = photoCollection ?? musicCollection;
+  const published = Boolean(collection);
   const systemReduced = useSyncExternalStore(watchMotionPreference, prefersReducedMotion);
   const [recordMotion, setRecordMotion] = useState(readRecordMotion);
   const [artworkColor, setArtworkColor] = useState(neutralCoverColor);
   const params = new URLSearchParams(search);
   const linkedPhotoIndex = photoWorks.findIndex(work => work.id === params.get(exhibitLinkKeys.photo));
-  const linkedMusicIndex = exhibits.music.findIndex(work => work.id === params.get(exhibitLinkKeys.music));
-  const [room, setRoom] = useState<Room>(photoCollection || linkedPhotoIndex !== -1 ? 'photo' : 'music');
+  const linkedMusicIndex = musicWorks.findIndex(work => work.id === params.get(exhibitLinkKeys.music));
+  const [privateRoom, setRoom] = useState<Room>(linkedPhotoIndex !== -1 ? 'photo' : 'music');
+  const room: Room = photoCollection ? 'photo' : musicCollection ? 'music' : privateRoom;
   const chooseRoom = (value: Room) => {
-    if (photoCollection && value === 'music') { onMusic?.(); return; }
+    if (published) { onSectionChange?.(value); return; }
     setRoom(value);
   };
   // Record movement is part of the listening experience on desktop and mobile.
@@ -145,7 +152,8 @@ export default function GalleryDemo({ photoCollection, onMusic }: { photoCollect
   const copyLink = async (workId?: string) => {
     const feedback = workId ? { position: 'top-center' as const } : undefined;
     try {
-      const url = new URL(photoCollection ? '/gallery' : adminGalleryDemoPath, window.location.origin);
+      const url = new URL(published ? '/gallery' : adminGalleryDemoPath, window.location.origin);
+      if (published) url.searchParams.set('tipo', room === 'music' ? 'musica' : 'foto');
       if (workId) url.searchParams.set(exhibitLinkKeys[room], workId);
       await navigator.clipboard.writeText(url.href);
       toast.success(copy.copied, feedback);
@@ -159,10 +167,11 @@ export default function GalleryDemo({ photoCollection, onMusic }: { photoCollect
     { to: '/campionato', label: copy.tournaments }, { to: '/gallery', label: t('nav.gallery') },
   ];
 
-  return <main className="gallery-demo" data-room={room} data-published={photoCollection ? 'true' : undefined} data-motion={reduced ? 'reduced' : 'full'} ref={screen}
+  const workCount = room === 'photo' ? photoWorks.length : musicWorks.length;
+  return <main className="gallery-demo" data-room={room} data-published={published ? 'true' : undefined} data-motion={reduced ? 'reduced' : 'full'} ref={screen}
     style={{ '--gallery-cover-color': artworkColor } as CSSProperties}>
     <div className="gallery-demo-shell">
-      {photoCollection ? <GalleryCollectionHeader active={room} onChange={chooseRoom} /> : <header className="gallery-demo-header">
+      {published ? <GalleryCollectionHeader active={room} onChange={chooseRoom} /> : <header className="gallery-demo-header">
         <Link to="/admin" className="gallery-demo-logo" aria-label={copy.back} title={copy.back}>
           <img src="/unseen-logo-transparent.png" alt="" width={29} height={29} />
           <span aria-hidden="true">UNSEEN</span>
@@ -191,11 +200,11 @@ export default function GalleryDemo({ photoCollection, onMusic }: { photoCollect
         </div>
       </header>}
 
-      {photoCollection?.recoveryAt && <RecoveryNotice at={photoCollection.recoveryAt} onRetry={photoCollection.onRetry} />}
-      {photoCollection && (photoCollection.loading || !photoWorks.length) ? <section className="gallery-public-state">
-        {photoCollection.loading ? <p role="status">{collectionCopy.loading}</p> : photoCollection.error ? <div role="alert"><p>{photoCollection.error}</p><button onClick={photoCollection.onRetry}>{collectionCopy.retry}</button></div> : <div><h2>{collectionCopy.emptyTitle}</h2><p>{collectionCopy.emptyPhoto}</p><Link to="/campionato?tipo=foto">{collectionCopy.discover}</Link></div>}
-      </section> : <GalleryRoom key={`${room}-${photoWorks.map(work => work.id).join(',')}`} room={room} copy={copy} sound={musicCopy[locale]} reduced={reduced} detailOpen={detail !== null}
-        photoWorks={photoWorks} published={Boolean(photoCollection)}
+      {collection?.recoveryAt && <RecoveryNotice at={collection.recoveryAt} onRetry={collection.onRetry} />}
+      {collection && (collection.loading || !workCount) ? <section className="gallery-public-state">
+        {collection.loading ? <p role="status">{collectionCopy.loading}</p> : collection.error ? <div role="alert"><p>{collection.error}</p><button onClick={collection.onRetry}>{collectionCopy.retry}</button></div> : <div><h2>{collectionCopy.emptyTitle}</h2><p>{room === 'photo' ? collectionCopy.emptyPhoto : collectionCopy.emptyMusic}</p><Link to={`/campionato?tipo=${room === 'music' ? 'musica' : 'foto'}`}>{collectionCopy.discover}</Link></div>}
+      </section> : <GalleryRoom key={`${room}-${(room === 'photo' ? photoWorks : musicWorks).map(work => work.id).join(',')}`} room={room} copy={copy} sound={musicCopy[locale]} reduced={reduced} detailOpen={detail !== null}
+        photoWorks={photoWorks} musicWorks={musicWorks} published={published}
         locale={locale}
         onArtworkColor={setArtworkColor}
         onEnableMotion={() => setAnimations(true)}
@@ -204,7 +213,12 @@ export default function GalleryDemo({ photoCollection, onMusic }: { photoCollect
           opener.current = button;
           setDetail(work);
         }} />}
-      {photoCollection?.error && photoWorks.length > 0 && <div className="gallery-public-notice" role="alert"><p>{photoCollection.error}</p><button onClick={photoCollection.onRetry}>{collectionCopy.retry}</button></div>}
+      {collection?.error && workCount > 0 && <div className="gallery-public-notice" role="alert"><p>{collection.error}</p><button onClick={collection.onRetry}>{collectionCopy.retry}</button></div>}
+      {collection?.pagination && collection.pagination.count > 24 && <nav className="gallery-public-pagination" aria-label={collectionCopy.previous}>
+        <button disabled={!collection.pagination.page} onClick={() => collection.pagination!.onChange(collection.pagination!.page - 1)}>{collectionCopy.previousPage}</button>
+        <span>{collectionCopy.page} {collection.pagination.page + 1}</span>
+        <button disabled={(collection.pagination.page + 1) * 24 >= collection.pagination.count} onClick={() => collection.pagination!.onChange(collection.pagination!.page + 1)}>{collectionCopy.nextPage}</button>
+      </nav>}
     </div>
 
     <GalleryInvitation kind={room} />
@@ -224,8 +238,9 @@ export default function GalleryDemo({ photoCollection, onMusic }: { photoCollect
             <RecoveryImage recovery={Boolean((detail as PublishedPhoto).recovery)} src={detail.image} alt={detail.title} width={600} height={600} />
             <div>
               <Dialog.Title>{detail.title}</Dialog.Title>
-              <Dialog.Description>{detail.artist}{!photoCollection && <> · {copy.sample}</>}</Dialog.Description>
+              <Dialog.Description>{detail.artist}{!published && <> · {copy.sample}</>}</Dialog.Description>
               {photoCollection && <p className="gallery-photo-detail-story">{(detail as PublishedPhoto).description}</p>}
+              {musicCollection && detail.championship && <Link className="gallery-photo-profile" to={`/campionato?tipo=musica&id=${detail.championship.id}`}>{detail.championship.name}<ArrowUpRight size={12} /></Link>}
             </div>
           </>}
           <Dialog.Close className="gallery-demo-round gallery-demo-close" aria-label={copy.close}><X size={18} aria-hidden="true" /></Dialog.Close>
@@ -236,6 +251,7 @@ export default function GalleryDemo({ photoCollection, onMusic }: { photoCollect
 }
 
 type RoomProps = {
+  musicWorks: Exhibit[];
   photoWorks: (Exhibit & { description: string; monthKey?: string; socialLink?: string; recovery?: boolean; championship?: { id: string; name: string } })[];
   published: boolean;
   room: Room;
@@ -253,7 +269,7 @@ type RoomProps = {
 
 function GalleryRoom(props: RoomProps) {
   return props.room === 'music'
-    ? <GalleryMusicRoom {...props} works={exhibits.music} />
+    ? <GalleryMusicRoom {...props} works={props.musicWorks} />
     : <PhotoRoom {...props} />;
 }
 

@@ -7,13 +7,15 @@ const state = vi.hoisted(() => ({ empty: false, archiveError: false, months: [] 
 vi.mock('@tanstack/react-query', () => ({ useQuery: ({ queryKey }: { queryKey: string[] }) => ({ data: { rows: state.empty ? [] : champions.filter(champion => champion.kind === queryKey[1]), count: state.empty ? 0 : 1 }, isLoading: false }) }));
 vi.mock('@/supabaseClient', () => ({ supabase: { from: (table: string) => ({ select: () => table === 'gallery_months' ? { order: async () => ({ data: state.months, error: state.archiveError ? { message: 'Unavailable' } : null }) } : { in: async (_column: string, ids: string[]) => { state.readIds = ids; return { data: state.works, error: null }; } } }) } }));
 vi.mock('@/i18n/I18nProvider', () => ({ useI18n: () => ({ locale: 'it', t: (key: string) => key }) }));
-vi.mock('@/components/MusicRecord', () => ({ default: ({ track }: { track: { title: string; audio_url: string; instagram_username: string; youtube_url: string } }) => <div>{track.title}<audio src={track.audio_url} /><a href={`https://www.instagram.com/${track.instagram_username}/`}>Instagram del vincitore</a><a href={track.youtube_url}>Video del vincitore</a></div> }));
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+vi.mock('@/lib/cover-color', () => ({ neutralCoverColor: '#737373', loadCoverColor: async () => '#737373' }));
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 beforeEach(async () => {
   await import('./GalleryDemo');
   state.empty = false; state.archiveError = false; state.months = []; state.works = []; state.readIds = [];
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
   vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} });
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
 });
 describe('monthly championship gallery', () => {
   it('shows champions under the starting month, with a tournament link and the music clip and social links', async () => {
@@ -38,9 +40,17 @@ describe('monthly championship gallery', () => {
     expectSharedHeader('music');
     expect(screen.getByRole('heading', { name: 'music champion' })).toBeInTheDocument();
     expect(container.querySelector('audio')).toHaveAttribute('src', '/winner-clip.wav');
+    expect(container.querySelector('.record-deck')).not.toBeNull();
+    expect(container.querySelector('.record-carriage')).not.toBeNull();
+    expect(container.querySelector('.listening-player')).not.toBeNull();
+    expect(screen.queryByText(/NOVA|LYRA|Afterhours|Neon Bloom/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Aprile 2026' })).toHaveAttribute('aria-current', 'date');
+    expect(screen.queryByRole('button', { name: 'Novembre 2026' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'April championship' })).toHaveAttribute('href', '/campionato?tipo=musica&id=champ-music');
-    expect(screen.getByRole('link', { name: 'Instagram del vincitore' })).toHaveAttribute('href', 'https://www.instagram.com/winner/');
-    expect(screen.getByRole('link', { name: 'Video del vincitore' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=abcdefghijk');
+    fireEvent.click(screen.getByRole('button', { name: 'Apri i link del brano' }));
+    expect(await screen.findByRole('link', { name: '@winner' })).toHaveAttribute('href', 'https://www.instagram.com/winner/');
+    expect(screen.getByRole('link', { name: 'YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=abcdefghijk');
+    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Link social: Winner' }), { key: 'Escape' });
     expect(container.querySelectorAll('.gallery-invitation')).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Fotografia' }));
     await screen.findByText('photo champion');

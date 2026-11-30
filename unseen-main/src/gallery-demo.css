@@ -200,6 +200,9 @@ body:has(.gallery-demo:not([data-published='true'])) .site-navbar { display: non
 .gallery-public-state h2 { margin-bottom: 20px; font: 400 34px/1.2 'Instrument Serif', Georgia, serif; color: #f5f0ec; }
 .gallery-public-state :is(button, a), .gallery-public-notice button { display: inline-block; margin-top: 18px; padding: 10px 0; border-bottom: 1px solid hsl(var(--primary) / .5); color: #f5f0ec; }
 .gallery-public-notice { margin: 20px var(--gallery-gutter); color: #aaa39e; font-size: 12px; }
+.gallery-public-pagination { display:flex; align-items:center; justify-content:space-between; gap:20px; margin:24px var(--gallery-gutter); padding-top:20px; border-top:1px solid #ffffff24; color:#aaa39e; font-size:11px; }
+.gallery-public-pagination button { min-height:44px; }
+.gallery-public-pagination button:disabled { opacity:.35; }
 .gallery-demo-detail .gallery-photo-detail-story { margin-top: 14px; color: #bbb4ad; font-size: 14px; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
 
 .gallery-demo-photo-wall { position: relative; }

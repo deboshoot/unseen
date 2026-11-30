@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Award, CalendarDays, ChevronLeft, ChevronRight, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { musicDemoCopy } from '@/i18n/music-demo-copy';
 import type { Locale } from '@/i18n';
 import type { MusicSocials } from '@/lib/music-links';
-import { loadCoverColor } from '@/lib/cover-color';
+import { loadCoverColor, neutralCoverColor } from '@/lib/cover-color';
 import type { galleryDemoCopy } from '@/i18n/gallery-demo-copy';
 import type { musicCopy } from '@/i18n/music-copy';
 import { galleryRecordChangeDuration, useGalleryTransport, type GalleryPhase } from '@/hooks/useGalleryTransport';
@@ -12,14 +13,16 @@ import GalleryTrackProgress from './GalleryTrackProgress';
 import GalleryArtistLinks from './GalleryArtistLinks';
 import GalleryMonthTimeline from './GalleryMonthTimeline';
 import GalleryExhibitionHeading from './GalleryExhibitionHeading';
+import RecoveryImage from './RecoveryImage';
 import chassis from '@/assets/gallery-demo/turntable-chassis-clean.webp';
 import tonearm from '@/assets/gallery-demo/turntable-tonearm-clean.webp';
 import vinyl from '@/assets/gallery-demo/record-grooves.webp';
 
-type Work = MusicSocials & { id: string; title: string; artist: string; image: string; cover_url?: string; audio?: string };
+type Work = MusicSocials & { id: string; title: string; artist: string; image: string; cover_url?: string; audio?: string; monthKey?: string; recovery?: boolean; championship?: { id: string; name: string } };
 const recordChangeStyle = Object.fromEntries(Object.entries(galleryRecordChangeDuration)
   .map(([phase, duration]) => ['--record-' + phase + '-duration', duration + 'ms'])) as CSSProperties;
 type Props = {
+  published?: boolean;
   works: Work[];
   copy: (typeof galleryDemoCopy)['it'];
   sound: (typeof musicCopy)['it'];
@@ -34,7 +37,7 @@ type Props = {
 
 function CoverArt({ work, lazy = false }: { work: Work; lazy?: boolean }) {
   return <span className="record-art" data-work={work.id}>
-    <img src={work.image} alt="" draggable={false} loading={lazy ? 'lazy' : 'eager'} />
+    <RecoveryImage recovery={work.recovery} src={work.image} alt="" draggable={false} loading={lazy ? 'lazy' : 'eager'} />
   </span>;
 }
 
@@ -89,7 +92,7 @@ function FeaturedRecord({ work, phase, reduced, openLabel, winnerLabel, playLabe
             <span className="record-inertia">
               <span className="gallery-demo-disc">
                 <img src={vinyl} alt="" draggable={false} width={1254} height={1254} />
-                <span className="record-label"><img src={work.image} alt="" draggable={false} /></span>
+                <span className="record-label"><RecoveryImage recovery={work.recovery} src={work.image} alt="" draggable={false} /></span>
               </span>
             </span>
             <span className="record-reflection" />
@@ -112,11 +115,12 @@ function Laurel({ mirror = false }: { mirror?: boolean }) {
   </svg>;
 }
 
-export default function GalleryMusicRoom({ works, copy, sound, reduced, startIndex, detailOpen, onOpen, onEnableMotion, onArtworkColor, locale }: Props) {
+export default function GalleryMusicRoom({ works, copy, sound, reduced, startIndex, detailOpen, onOpen, onEnableMotion, onArtworkColor, locale, published = false }: Props) {
   const transport = useGalleryTransport(works, startIndex, reduced, sound.audioError);
   const { index, selectedIndex, isChangingRecord, phase, audio, stop, wantsPlay } = transport;
   const work = works[index];
   const selectedWork = works[selectedIndex];
+  const months = useMemo(() => published ? works.map(item => item.monthKey!) : undefined, [published, works]);
   const [expanded, setExpanded] = useState(false);
   const [artistLinksOpen, setArtistLinksOpen] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
@@ -125,13 +129,14 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
 
   useEffect(() => { if (detailOpen) stop(); }, [detailOpen, stop]);
   useEffect(() => {
+    if (selectedWork.recovery) { onArtworkColor(neutralCoverColor); return; }
     let current = true;
     void loadCoverColor(selectedWork.image).then(color => { if (current) onArtworkColor(color); });
     return () => { current = false; };
-  }, [selectedWork.image, onArtworkColor]);
+  }, [selectedWork.image, selectedWork.recovery, onArtworkColor]);
   useEffect(() => {
     // Warm the small collection's artwork and palette before users jump between months.
-    for (const item of works) void loadCoverColor(item.image);
+    for (const item of works.slice(0, 4)) if (!item.recovery) void loadCoverColor(item.image);
   }, [works]);
   useEffect(() => { setArtistLinksOpen(false); }, [work.id]);
 
@@ -146,22 +151,24 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
     }
   };
   const skip = (direction: number, audioOnly = false) => { showTurntable(); transport.skip(direction, audioOnly); };
-  // These are dated example exhibits in the private gallery preview.
-  const workMonth = (i: number) => new Date(Date.UTC(2026, 10 - i, 1));
+  // Published winners use the championship's real edition; example dates stay private.
+  const workMonth = (i: number) => published ? new Date(`${works[i].monthKey!.slice(0, 7)}-01T12:00:00Z`) : new Date(Date.UTC(2026, 10 - i, 1));
   const formatMonth = (date: Date, short = false) => {
     const value = new Intl.DateTimeFormat(locale, { month: short ? 'short' : 'long', year: 'numeric', timeZone: 'UTC' }).format(date).replace('.', '');
     return value.charAt(0).toUpperCase() + value.slice(1);
   };
   const previous = works.map((item, i) => ({ item, i })).filter(({ i }) => i > selectedIndex);
+  const canSkipAudio = works.filter(item => item.audio).length > 1;
   const playWork = (next: number) => {
     if (next === selectedIndex) transport.toggle();
     else { transport.select(next); if (!wantsPlay && works[next].audio) transport.toggle(); }
   };
   return <section className="gallery-demo-music listening-room" data-phase={phase} data-changing-record={isChangingRecord} data-wants-play={wantsPlay}
     style={isChangingRecord ? recordChangeStyle : undefined} aria-label={copy.musicLabel}>
-    <GalleryExhibitionHeading title={copy.musicHeading} collection={copy.collection} intro={copy.musicIntro}>
+    {!published && <GalleryExhibitionHeading title={copy.musicHeading} collection={copy.collection} intro={copy.musicIntro}>
       {reduced && <button type="button" className="record-enable-motion" onClick={onEnableMotion}>{copy.enableMotion}</button>}
-    </GalleryExhibitionHeading>
+    </GalleryExhibitionHeading>}
+    {published && reduced && <button type="button" className="record-enable-motion" onClick={onEnableMotion}>{copy.enableMotion}</button>}
     <div className="listening-hero">
       <div className="listening-stage" ref={stage} onTouchStart={e => {
         swiped.current = false;
@@ -182,11 +189,11 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
           openLabel={copy.open} winnerLabel={copy.winner} playLabel={wantsPlay ? sound.pause : sound.play} wantsPlay={wantsPlay}
           onOpen={open} onToggle={transport.toggle} onCue={transport.cue} />
       </div>
-      <button type="button" className="deck-step deck-back" aria-label={copy.previous} onClick={() => transport.skip(-1)}><ChevronLeft /></button>
-      <button type="button" className="deck-step deck-next" aria-label={copy.next} onClick={() => transport.skip(1)}><ChevronRight /></button>
+      <button type="button" className="deck-step deck-back" aria-label={copy.previous} disabled={works.length < 2} onClick={() => transport.skip(-1)}><ChevronLeft /></button>
+      <button type="button" className="deck-step deck-next" aria-label={copy.next} disabled={works.length < 2} onClick={() => transport.skip(1)}><ChevronRight /></button>
     </div>
     <div className="listening-player" data-links-open={artistLinksOpen}>
-      <audio ref={audio} src={work.audio || undefined} preload="auto" {...transport.mediaEvents} />
+      <audio ref={audio} src={work.audio || undefined} preload={published ? 'metadata' : 'auto'} {...transport.mediaEvents} />
       <button type="button" className="listening-track-info" onClick={e => open(work, e.currentTarget)} aria-label={copy.open + ' ' + work.title}>
         <span aria-live="polite" aria-atomic="true"><span key={work.id}><strong>{work.title}</strong><small>{work.artist}</small></span></span>
       </button>
@@ -197,10 +204,10 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
         ? <GalleryTrackProgress key={work.audio} audio={audio} reduced={reduced} signal={reduced ? null : transport.signal} seekLabel={sound.seek} />
         : <p className="listening-unavailable">{copy.noExcerpt}</p>}
       <div className="listening-controls">
-        <button type="button" aria-label={copy.previous} onClick={() => skip(-1, true)}><SkipBack /></button>
+        <button type="button" aria-label={copy.previous} disabled={!canSkipAudio} onClick={() => skip(-1, true)}><SkipBack /></button>
         <button type="button" className="listening-play" aria-label={wantsPlay ? sound.pause : sound.play} disabled={!work.audio}
           aria-pressed={wantsPlay} onClick={transport.toggle}>{wantsPlay ? <Pause /> : <Play />}</button>
-        <button type="button" aria-label={copy.next} onClick={() => skip(1, true)}><SkipForward /></button>
+        <button type="button" aria-label={copy.next} disabled={!canSkipAudio} onClick={() => skip(1, true)}><SkipForward /></button>
       </div>
     </div>
     <section className="listening-collection" aria-labelledby="gallery-winners">
@@ -209,9 +216,9 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
       </header>
       <article className="monthly-winner" aria-label={copy.monthlyWinner}>
         <AnimatePresence initial={false}>
-          <motion.img key={selectedWork.id} className="monthly-winner-image" src={selectedWork.image} alt="" draggable={false}
+          <motion.div key={selectedWork.id} className="monthly-winner-image"
             initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            transition={{ duration: reduced ? 0 : .18, ease: 'easeOut' }} />
+            transition={{ duration: reduced ? 0 : .18, ease: 'easeOut' }}><RecoveryImage recovery={selectedWork.recovery} src={selectedWork.image} alt="" draggable={false} /></motion.div>
         </AnimatePresence>
         <div className="monthly-winner-shade" />
         <motion.div key={selectedWork.id} className="monthly-winner-copy" aria-live="polite"
@@ -223,8 +230,9 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
           <Laurel mirror />
         </motion.div>
       </article>
-      <GalleryMonthTimeline count={works.length} selectedIndex={selectedIndex} locale={locale} reduced={reduced} copy={copy} onSelect={transport.select} />
-      <div className="previous-winners-heading"><h3>{copy.previousWinners}</h3>
+      {published && selectedWork.championship && <Link className="gallery-music-championship" to={`/campionato?tipo=musica&id=${selectedWork.championship.id}`}>{selectedWork.championship.name}<ArrowUpRight size={14} /></Link>}
+      <GalleryMonthTimeline count={works.length} months={months} selectedIndex={selectedIndex} locale={locale} reduced={reduced} copy={copy} onSelect={transport.select} />
+      {previous.length > 0 && <><div className="previous-winners-heading"><h3>{copy.previousWinners}</h3>
         <button type="button" aria-expanded={expanded} aria-controls="music-winners" onClick={() => setExpanded(!expanded)}>{expanded ? copy.collapse : copy.viewAll}<ArrowRight /></button>
       </div>
       <ul id="music-winners" className="previous-winners-cards" data-expanded={expanded}>
@@ -235,7 +243,7 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
               <span className="previous-album-object">
                 <span className="previous-album-disc"><img src={vinyl} alt="" draggable={false} loading="lazy" /></span>
                 <span className="previous-album-spine" />
-                <span className="previous-album-front"><img src={item.cover_url || item.image} alt="" draggable={false} loading="lazy" /></span>
+                <span className="previous-album-front"><RecoveryImage recovery={item.recovery} src={item.cover_url || item.image} alt="" draggable={false} loading="lazy" /></span>
               </span>
             </span>
             <span className="previous-winner-caption">
@@ -244,7 +252,7 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
             </span>
           </button>
         </li>)}
-      </ul>
+      </ul></>}
     </section>
   </section>;
 }

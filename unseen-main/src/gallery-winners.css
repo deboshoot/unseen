@@ -91,6 +91,7 @@
 .listening-seek .music-waveform span { background:hsl(var(--primary)); }
 .listening-controls { gap:clamp(24px,2.4vw,40px); padding:0; }
 .listening-controls button { width:42px; height:42px; }
+.listening-controls button:disabled { opacity:.35; cursor:default; }
 .listening-controls svg { width:23px; height:23px; }
 .listening-controls .listening-play { width:clamp(64px,4.5vw,76px); height:clamp(64px,4.5vw,76px); background:#f1ebe1; border:0; color:#080808; }
 .listening-controls .listening-play svg { width:29px; height:29px; }
@@ -104,6 +105,10 @@
 .winner-section-title p { margin-top:3px; color:#c7c4c1; font:400 clamp(16px,1.3vw,20px)/1.3 var(--font-body,sans-serif); white-space:nowrap; }
 .monthly-winner { position:relative; isolation:isolate; overflow:hidden; height:clamp(240px,min(18vw,29svh),300px); border:1px solid #ffffff33; border-radius:29px; background:#110b09; }
 .monthly-winner-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 43%; }
+.monthly-winner-image > img { display:block; width:100%; height:100%; object-fit:cover; object-position:inherit; }
+.gallery-music-championship { display:flex; align-items:center; gap:8px; width:fit-content; max-width:100%; margin:14px 0; color:hsl(var(--primary)); font-size:12px; line-height:1.7; }
+.gallery-music-championship svg { flex:none; }
+.listening-room > .record-enable-motion { grid-column:1 / -1; justify-self:center; }
 .monthly-winner-shade { position:absolute; inset:0; background:linear-gradient(90deg,#050505c9,#11080673 42%,transparent 68%,#0303035c); }
 .monthly-winner-copy { position:absolute; left:5.5%; top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:20px; }
 .monthly-winner-copy > div { display:flex; flex-direction:column; align-items:flex-start; }

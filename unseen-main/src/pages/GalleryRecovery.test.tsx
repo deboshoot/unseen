@@ -7,7 +7,8 @@ const mocks = vi.hoisted(() => ({ from: vi.fn(), recovery: vi.fn() }));
 vi.mock('@/supabaseClient', () => ({ supabase: { from: mocks.from } }));
 vi.mock('@/lib/public-recovery', () => ({ loadPublicRecovery: mocks.recovery }));
 vi.mock('@/i18n/I18nProvider', () => ({ useI18n: () => ({ locale: 'it', t: (key: string) => key }) }));
-beforeEach(() => {
+beforeEach(async () => {
+  await import('./GalleryDemo');
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
   vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} });
 });
