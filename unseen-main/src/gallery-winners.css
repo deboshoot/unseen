@@ -15,7 +15,7 @@
   position:fixed;
   inset:0;
   background:
-    linear-gradient(180deg, #000 0 64px, #000eb 24%, #000b8 40%, #00070 58%, #0002b 78%, transparent 100%) top / 100% clamp(320px, 52svh, 520px) no-repeat,
+    linear-gradient(180deg, #000 64px, rgba(0, 0, 0, .85) 88px, rgba(0, 0, 0, .4) 125px, transparent 190px),
     radial-gradient(ellipse 85% 65% at 23% 32%, color-mix(in srgb, var(--gallery-cover-color) 40%, transparent), transparent 80%),
     radial-gradient(ellipse 75% 65% at 78% 85%, color-mix(in srgb, var(--gallery-cover-color) 27%, transparent), transparent 80%),
     linear-gradient(120deg, color-mix(in srgb, var(--gallery-cover-color) 8%, #060606), color-mix(in srgb, var(--gallery-cover-color) 14%, #060606) 50%, color-mix(in srgb, var(--gallery-cover-color) 8%, #060606));
