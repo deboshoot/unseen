@@ -77,8 +77,8 @@
 .photo-arena-dialog-copy .photo-arena-description,
 .photo-arena-dialog-copy [role="status"],
 .photo-arena-dialog-copy [role="alert"] { color: hsl(0 0% 72.4%); font-size: 14px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
-.photo-arena-dialog-close { position: absolute; top: 20px; right: 24px; display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid #ffffff24; border-radius: 50%; color: hsl(0 0% 93.7%); background: #ffffff05; }
-.photo-arena-dialog-close:hover { background: #ffffff10; }
+.photo-arena-dialog-close { position: absolute; top: 20px; right: 24px; display: grid; width: 44px; height: 44px; place-items: center; border: 0; border-radius: 0; color: hsl(0 0% 93.7%); background: transparent; transition: color .2s; }
+.photo-arena-dialog-close:hover { color: hsl(var(--primary)); }
 .photo-arena-dialog-close:focus-visible,
 .photo-arena-retry:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 4px; }
 .photo-arena-retry { margin-top: 14px; padding: 7px 12px; border: 1px solid hsl(var(--primary) / 0.302); border-radius: 999px; color: hsl(var(--primary)); font-size: 12px; }
