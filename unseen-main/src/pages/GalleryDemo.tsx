@@ -125,6 +125,7 @@ export default function GalleryDemo({ photoCollection, musicCollection, onSectio
   // Keep the gallery's explicit choice independent from the OS animation setting.
   const reduced = room === 'music' ? recordMotion === 'reduced' : systemReduced;
   const [detail, setDetail] = useState<Exhibit | null>(null);
+  const detailProfile = getInstagramProfile((detail as PublishedPhoto | null)?.socialLink);
   const [fullscreen, setFullscreen] = useState(false);
   const screen = useRef<HTMLElement | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -229,7 +230,7 @@ export default function GalleryDemo({ photoCollection, musicCollection, onSectio
     <Dialog.Root open={detail !== null} onOpenChange={open => { if (!open) setDetail(null); }}>
       <Dialog.Portal container={screen.current}>
         <Dialog.Overlay className="gallery-demo-overlay" />
-        <Dialog.Content className="gallery-demo-detail" onKeyDown={event => {
+        <Dialog.Content className={`gallery-demo-detail${room === 'photo' ? ' gallery-photo-viewer' : ''}`} onKeyDown={event => {
           if (event.key !== 'Escape' || event.defaultPrevented) return;
           event.preventDefault();
           setDetail(null);
@@ -237,7 +238,23 @@ export default function GalleryDemo({ photoCollection, musicCollection, onSectio
           event.preventDefault();
           opener.current?.focus({ preventScroll: true });
         }}>
-          {detail && <>
+          {detail && (room === 'photo' ? <>
+            <div className="gallery-photo-viewer-toolbar">
+              <span>UNSEEN <span aria-hidden="true">/</span> {copy.photography}</span>
+              <Dialog.Close className="gallery-photo-viewer-close" aria-label={copy.close}><span>{copy.close}</span><X size={20} strokeWidth={1.4} aria-hidden="true" /></Dialog.Close>
+            </div>
+            <div className="gallery-photo-viewer-media">
+              <RecoveryImage recovery={Boolean((detail as PublishedPhoto).recovery)} src={detail.image} alt={detail.title} decoding="async" />
+            </div>
+            <div className="gallery-photo-viewer-caption">
+              <div className="gallery-photo-viewer-identity">
+                <Dialog.Title>{detail.title}</Dialog.Title>
+                <Dialog.Description>{detail.artist}{!published && <> · {copy.sample}</>}</Dialog.Description>
+                {detailProfile && <a className="gallery-photo-profile" href={detailProfile.href} target="_blank" rel="noopener noreferrer"><Instagram size={12} aria-hidden="true" />@{detailProfile.username}<ArrowUpRight size={12} aria-hidden="true" /></a>}
+              </div>
+              {(detail as PublishedPhoto).description && <p className="gallery-photo-detail-story">{(detail as PublishedPhoto).description}</p>}
+            </div>
+          </> : <>
             <RecoveryImage recovery={Boolean((detail as PublishedPhoto).recovery)} src={detail.image} alt={detail.title} width={600} height={600} />
             <div>
               <Dialog.Title>{detail.title}</Dialog.Title>
@@ -245,8 +262,8 @@ export default function GalleryDemo({ photoCollection, musicCollection, onSectio
               {photoCollection && <p className="gallery-photo-detail-story">{(detail as PublishedPhoto).description}</p>}
               {musicCollection && detail.championship && <Link className="gallery-photo-profile" to={`/campionato?tipo=musica&id=${detail.championship.id}`}>{detail.championship.name}<ArrowUpRight size={12} /></Link>}
             </div>
-          </>}
-          <Dialog.Close className="gallery-demo-round gallery-demo-close" aria-label={copy.close}><X size={18} aria-hidden="true" /></Dialog.Close>
+          </>)}
+          {room !== 'photo' && <Dialog.Close className="gallery-demo-round gallery-demo-close" aria-label={copy.close}><X size={18} aria-hidden="true" /></Dialog.Close>}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
