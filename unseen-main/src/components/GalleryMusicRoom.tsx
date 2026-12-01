@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Award, CalendarDays, ChevronLeft, ChevronRight, Instagram, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Award, CalendarDays, ChevronLeft, ChevronRight, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { musicDemoCopy } from '@/i18n/music-demo-copy';
 import type { Locale } from '@/i18n';
-import { normalizeInstagram, type MusicSocials } from '@/lib/music-links';
+import type { MusicSocials } from '@/lib/music-links';
 import { loadCoverColor, neutralCoverColor } from '@/lib/cover-color';
 import type { galleryDemoCopy } from '@/i18n/gallery-demo-copy';
 import type { musicCopy } from '@/i18n/music-copy';
@@ -39,14 +39,6 @@ function CoverArt({ work, lazy = false }: { work: Work; lazy?: boolean }) {
   return <span className="record-art" data-work={work.id}>
     <RecoveryImage recovery={work.recovery} src={work.image} alt="" draggable={false} loading={lazy ? 'lazy' : 'eager'} />
   </span>;
-}
-
-function ArtistProfile({ work, className }: { work: Work; className: string }) {
-  const username = normalizeInstagram(work.instagram_username ?? '');
-  if (!username) return null;
-  return <a className={className} href={`https://www.instagram.com/${username}/`} target="_blank" rel="noopener noreferrer">
-    <Instagram size={13} aria-hidden="true" /><span>@{username}</span><ArrowUpRight size={12} aria-hidden="true" />
-  </a>;
 }
 
 function FeaturedRecord({ work, phase, reduced, openLabel, winnerLabel, playLabel, wantsPlay, onOpen, onToggle, onCue, onMovementEnd }: {
@@ -202,12 +194,9 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
     </div>
     <div className="listening-player" data-links-open={artistLinksOpen}>
       <audio ref={audio} crossOrigin="anonymous" src={work.audio || undefined} preload={published ? 'metadata' : 'auto'} {...transport.mediaEvents} />
-      <div className="listening-track">
-        <button type="button" className="listening-track-info" onClick={e => open(work, e.currentTarget)} aria-label={copy.open + ' ' + work.title}>
-          <span aria-live="polite" aria-atomic="true"><span key={work.id}><strong>{work.title}</strong><small>{work.artist}</small></span></span>
-        </button>
-        <ArtistProfile work={work} className="gallery-music-profile" />
-      </div>
+      <button type="button" className="listening-track-info" onClick={e => open(work, e.currentTarget)} aria-label={copy.open + ' ' + work.title}>
+        <span aria-live="polite" aria-atomic="true"><span key={work.id}><strong>{work.title}</strong><small>{work.artist}</small></span></span>
+      </button>
       <GalleryArtistLinks key={work.id} track={work} openLabel={musicDemoCopy[locale].openTrackLinks}
         groupLabel={musicDemoCopy[locale].socialLinks} closeLabel={copy.close} emptyLabel={copy.noArtistLinks}
         onOpenChange={setArtistLinksOpen} />
@@ -262,7 +251,6 @@ export default function GalleryMusicRoom({ works, copy, sound, reduced, startInd
               <span className="previous-winner-play" aria-hidden="true">{item.audio ? <Play /> : <ArrowUpRight />}</span>
             </span>
           </button>
-          <ArtistProfile work={item} className="gallery-music-profile previous-winner-profile" />
         </li>)}
       </ul></>}
     </section>

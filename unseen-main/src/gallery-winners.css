@@ -68,11 +68,6 @@
 .listening-track-info { gap:0; min-height:64px; }
 .listening-track-info strong { font:600 clamp(23px,1.8vw,30px)/1.1 var(--font-display,sans-serif); overflow-wrap:anywhere; }
 .listening-track-info small { font:400 clamp(16px,1.2vw,19px)/1.3 var(--font-body,sans-serif); margin-top:6px; color:#dedbd8; }
-.gallery-music-profile { display:flex; align-items:center; gap:6px; width:fit-content; max-width:100%; margin-top:8px; color:#c7c4c1; font:400 12px/1.5 var(--font-body,sans-serif); }
-.gallery-music-profile span { min-width:0; overflow-wrap:anywhere; }
-.gallery-music-profile svg { flex:none; }
-.gallery-music-profile:hover { color:hsl(var(--primary)); }
-.previous-winner-profile { margin:8px auto 0; width:84%; max-width:353px; }
 .listening-share { width:48px; height:48px; background:#ffffff04; align-self:start; margin-top:5px; }
 .listening-share:disabled { opacity:.35; cursor:default; }
 .listening-player[data-links-open='true'] { width:calc(100% - 56px); }
