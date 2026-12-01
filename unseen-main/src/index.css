@@ -214,6 +214,50 @@
     box-shadow: none;
   }
 
+  @media (min-width: 1024px) {
+    .site-navbar .site-navbar-inner {
+      gap: clamp(24px, 5vw, 120px);
+      padding-inline: clamp(24px, 3.3vw, 64px);
+    }
+
+    .site-brand {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .site-navbar .site-nav-links {
+      flex: 1;
+      min-width: 0;
+      justify-content: space-between;
+      gap: clamp(4px, 0.7vw, 16px);
+    }
+
+    .site-nav-links > *,
+    .site-nav-links::before {
+      flex-shrink: 0;
+    }
+
+    .site-nav-links::before {
+      margin-right: clamp(4px, 1vw, 20px);
+    }
+
+    .site-nav-link {
+      padding-inline: clamp(6px, 0.65vw, 12px);
+      white-space: nowrap;
+    }
+
+    .site-nav-link .absolute {
+      inset-inline: clamp(6px, 0.65vw, 12px);
+    }
+  }
+
+  @media (min-width: 1024px) and (max-width: 1199px) {
+    .site-navbar .site-nav-link {
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+    }
+  }
+
   .site-navbar .site-nav-links > div > button,
   .site-navbar .site-mobile-actions > div > button {
     border-color: hsl(0 0% 100% / 0.1);

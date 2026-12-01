@@ -50,7 +50,7 @@ const Navbar = () => {
       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
       className="site-navbar fixed top-0 left-0 right-0 z-50"
     >
-      <div className="site-navbar-inner mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
+      <div className="site-navbar-inner mx-auto flex min-h-16 w-full items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
         <Link to="/" className="site-brand flex min-w-0 items-center gap-2 font-display text-base font-semibold tracking-[0.18em] text-foreground sm:gap-2.5 sm:text-lg sm:tracking-[0.22em]">
           <img src="/unseen-logo-transparent.png" alt="" className="h-7 w-7 shrink-0 object-contain sm:h-8 sm:w-8" />
           <span>UNSEEN</span>
