@@ -61,10 +61,10 @@
   grid-template-columns:minmax(0,1fr) 48px;
   grid-template-areas:'track share' 'seek seek' 'controls controls';
   gap:12px 14px;
-  border:1px solid #ffffff2c;
-  border-radius:28px;
-  background:linear-gradient(130deg,#1b1a1b,#101010 80%);
-  box-shadow:inset 0 1px 1px #ffffff12,0 20px 50px #0005;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
 }
 .listening-track-info { gap:0; min-height:64px; }
 .listening-track-info strong { font:600 clamp(23px,1.8vw,30px)/1.1 var(--font-display,sans-serif); overflow-wrap:anywhere; }
@@ -170,7 +170,7 @@
   .listening-hero { max-width:min(860px,90svh); height:clamp(330px,min(27vw,42svh),440px); justify-self:end; }
   .record-jacket { width:34%; left:62%; top:4%; }
   .record-hardware { width:90%; left:5%; bottom:3%; }
-  .listening-player { max-width:460px; min-height:260px; padding:24px; gap:10px 14px; border-color:#ffffff22; }
+  .listening-player { max-width:460px; min-height:260px; padding:24px; gap:10px 14px; }
   .listening-track-info { min-height:60px; }
   .listening-track-info strong { font-size:26px; }
   .listening-track-info small { font-size:18px; }
@@ -198,7 +198,7 @@
   .record-jacket { width:32%; left:65%; top:13%; }
   .record-hardware { width:100%; left:0; bottom:0; transform:none; }
   .record-award { font-size:clamp(6px,1.7vw,10px); }
-  .listening-player { width:100%; min-height:0; margin-top:22px; padding:20px; gap:12px; border-radius:23px; }
+  .listening-player { width:100%; min-height:0; margin-top:22px; padding:20px; gap:12px; }
   .listening-track-info { min-height:60px; }
   .listening-track-info strong { font-size:23px; }
   .listening-track-info small { font-size:16px; }
