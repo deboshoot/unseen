@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Gallery from './Gallery';
-const champions = ['photo', 'music'].map(kind => ({ championship_id: `champ-${kind}`, entry_id: `entry-${kind}`, kind, month_key: '2026-04-01', published_at: '2026-05-01T22:00:00Z', entry: { id: `entry-${kind}`, title: `${kind} champion`, artist: 'Winner', image_url: '/winner-cover.webp', audio_url: kind === 'music' ? '/winner-clip.wav' : null, instagram_username: 'winner', youtube_url: 'https://www.youtube.com/watch?v=abcdefghijk' }, championship: { name: 'April championship', start_at: '2026-04-01T22:00:00Z', end_at: '2026-05-01T22:00:00Z' } }));
+const champions = ['photo', 'music'].map(kind => ({ championship_id: `champ-${kind}`, entry_id: `entry-${kind}`, kind, month_key: '2026-04-01', published_at: '2026-05-01T22:00:00Z', entry: { id: `entry-${kind}`, artwork_id: kind === 'photo' ? 'submitted-photo' : null, title: `${kind} champion`, artist: 'Winner', image_url: '/winner-cover.webp', audio_url: kind === 'music' ? '/winner-clip.wav' : null, instagram_username: 'winner', youtube_url: 'https://www.youtube.com/watch?v=abcdefghijk' }, championship: { name: 'April championship', start_at: '2026-04-01T22:00:00Z', end_at: '2026-05-01T22:00:00Z' } }));
 const state = vi.hoisted(() => ({ empty: false, archiveError: false, months: [] as Record<string, unknown>[], works: [] as Record<string, unknown>[], readIds: [] as string[] }));
 vi.mock('@tanstack/react-query', () => ({ useQuery: ({ queryKey }: { queryKey: string[] }) => ({ data: { rows: state.empty ? [] : champions.filter(champion => champion.kind === queryKey[1]), count: state.empty ? 0 : 1 }, isLoading: false }) }));
 vi.mock('@/supabaseClient', () => ({ supabase: { from: (table: string) => ({ select: () => table === 'gallery_months' ? { order: async () => ({ data: state.months, error: state.archiveError ? { message: 'Unavailable' } : null }) } : { in: async (_column: string, ids: string[]) => { state.readIds = ids; return { data: state.works, error: null }; } } }) } }));
@@ -12,12 +12,34 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 beforeEach(async () => {
   await import('./GalleryDemo');
   state.empty = false; state.archiveError = false; state.months = []; state.works = []; state.readIds = [];
+  champions[0].entry.instagram_username = 'winner';
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
   vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} });
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
 });
 describe('monthly championship gallery', () => {
+  it('loads the champion original story and Instagram alongside the archive, with the newest photo on the right', async () => {
+    champions[0].entry.instagram_username = '';
+    state.months = [{ id: 'legacy-month', month_key: '2026-03-01', winner_id: 'archive-photo' }];
+    state.works = [
+      { id: 'archive-photo', titolo: 'Previous winner', autore: 'Previous artist', immagine_url: '/old.jpg', storia: 'Previous story.', social_link: 'previous' },
+      { id: 'submitted-photo', titolo: 'photo champion', autore: 'Winner', immagine_url: '/winner-cover.webp', storia: 'The original submitted story.', social_link: 'original_artist' },
+    ];
+    const { container } = render(<MemoryRouter><Gallery /></MemoryRouter>);
+    expect(await screen.findByRole('heading', { name: 'photo champion' })).toBeInTheDocument();
+    expect(state.readIds).toEqual(['archive-photo', 'submitted-photo']);
+    expect(screen.getByText('The original submitted story.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '@original_artist' })).toHaveAttribute('href', 'https://www.instagram.com/original_artist/');
+    expect([...container.querySelectorAll('.gallery-demo-slide button')].map(button => button.getAttribute('aria-label')))
+      .toEqual(['Scegli un’opera Previous winner', 'Apri opera photo champion']);
+    expect([...container.querySelectorAll('.winner-month-track button')].map(button => button.getAttribute('aria-label')))
+      .toEqual(['Marzo 2026', 'Aprile 2026']);
+    expect(screen.getByRole('button', { name: 'Aprile 2026' })).toHaveAttribute('aria-current', 'date');
+    fireEvent.click(screen.getByRole('button', { name: /^Apri opera$/ }));
+    expect(await screen.findByRole('dialog')).toHaveTextContent('The original submitted story.');
+  });
+
   it('shows champions under the starting month, with a tournament link and the music clip and social links', async () => {
     const { container } = render(<MemoryRouter><Gallery /></MemoryRouter>);
     const expectSharedHeader = (active: 'photo' | 'music') => {
@@ -48,7 +70,7 @@ describe('monthly championship gallery', () => {
     expect(screen.queryByRole('button', { name: 'Novembre 2026' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'April championship' })).toHaveAttribute('href', '/campionato?tipo=musica&id=champ-music');
     fireEvent.click(screen.getByRole('button', { name: 'Apri i link del brano' }));
-    expect(await screen.findByRole('link', { name: '@winner' })).toHaveAttribute('href', 'https://www.instagram.com/winner/');
+    expect(await within(screen.getByRole('dialog', { name: 'Link social: Winner' })).findByRole('link', { name: '@winner' })).toHaveAttribute('href', 'https://www.instagram.com/winner/');
     expect(screen.getByRole('link', { name: 'YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=abcdefghijk');
     fireEvent.keyDown(screen.getByRole('dialog', { name: 'Link social: Winner' }), { key: 'Escape' });
     expect(container.querySelectorAll('.gallery-invitation')).toHaveLength(1);

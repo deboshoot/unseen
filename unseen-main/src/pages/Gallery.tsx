@@ -51,6 +51,8 @@ export default function Gallery() {
     refetchOnReconnect: query => !query.state.data?.recoveryAt && !isServiceRestricted(query.state.error),
   });
 
+  const championArtworkIds = (champions.data?.rows ?? []).filter(row => row.kind === 'photo')
+    .map(row => row.entry.artwork_id ?? row.entry_id).sort().join(',');
   useEffect(() => {
     let alive = true;
     setArchiveLoading(true); setArchiveError(false);
@@ -58,7 +60,7 @@ export default function Gallery() {
       const { data, error, status } = await supabase.from('gallery_months').select('id, month_key, month_label, winner_id, people_choice_id, jury_choice_id').order('month_key', { ascending: false });
       if (error) throw new ServiceRequestError(error.message, status);
       const galleryMonths = (data ?? []) as GalleryMonth[];
-      const ids = [...new Set(galleryMonths.map(month => month.winner_id).filter(Boolean))];
+      const ids = [...new Set([...galleryMonths.map(month => month.winner_id), ...championArtworkIds.split(',')].filter(Boolean))];
       const works = ids.length ? await supabase.from('opere').select('id, titolo, immagine_url, autore, storia, social_link').in('id', ids) : { data: [], error: null, status: 200 };
       if (works.error) throw new ServiceRequestError(works.error.message, works.status);
       if (alive) {
@@ -77,7 +79,7 @@ export default function Gallery() {
       if (alive) setArchiveError(true);
     }).finally(() => { if (alive) setArchiveLoading(false); });
     return () => { alive = false; };
-  }, [archiveRevision]);
+  }, [archiveRevision, championArtworkIds]);
 
   const rows = champions.data?.rows ?? [];
   const recoveryAt = champions.data?.recoveryAt ?? (kind === 'photo' ? archiveRecoveryAt : null);
@@ -97,11 +99,11 @@ export default function Gallery() {
   const publishedPhotos: PublishedPhoto[] = [
     ...rows.filter(row => row.kind === 'photo').map(row => ({ id: row.entry_id, title: row.entry.title.trim(), artist: row.entry.artist.trim(), image: row.entry.image_url,
       description: artworks[row.entry.artwork_id ?? row.entry_id]?.storia || text.photoNote, monthKey: row.month_key,
-      socialLink: row.entry.instagram_username, recovery: Boolean(recoveryAt), championship: { id: row.championship_id, name: row.championship.name } })),
+      socialLink: row.entry.instagram_username?.trim() || artworks[row.entry.artwork_id ?? row.entry_id]?.social_link, recovery: Boolean(recoveryAt), championship: { id: row.championship_id, name: row.championship.name } })),
     ...legacy.map(month => { const work = artworks[month.winner_id]; return { id: work.id, title: work.titolo.trim(), artist: work.autore.trim(), image: work.immagine_url,
       description: work.storia || text.noDescription, monthKey: month.month_key, socialLink: work.social_link, recovery: Boolean(recoveryAt) }; }),
   ].filter((work, index, all) => all.findIndex(other => other.monthKey.slice(0, 7) === work.monthKey.slice(0, 7)) === index)
-    .sort((a, b) => b.monthKey.localeCompare(a.monthKey));
+    .sort((a, b) => a.monthKey.localeCompare(b.monthKey));
   const publishedMusic: PublishedMusic[] = rows.filter(row => row.kind === 'music').map(row => ({
     ...row.entry, id: row.entry_id, title: row.entry.title.trim(), artist: row.entry.artist.trim(),
     image: row.entry.image_url, cover_url: row.entry.image_url, audio: row.entry.audio_url || undefined,

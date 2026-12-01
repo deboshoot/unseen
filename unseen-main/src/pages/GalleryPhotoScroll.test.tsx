@@ -40,7 +40,7 @@ describe('native photo gallery scrolling', () => {
       fireEvent.pointerDown(target, { pointerType: 'touch', button: 0, buttons: 1, clientX: 140, clientY: 320 });
       fireEvent.pointerMove(target, { pointerType: 'touch', buttons: 1, clientX: 142, clientY: 180 });
       fireEvent.pointerUp(target, { pointerType: 'touch', button: 0, clientX: 142, clientY: 180 });
-      expect(target).toHaveAttribute('data-controls-active', 'false');
+      expect(target).not.toHaveAttribute('data-controls-active', 'true');
     }
     fireEvent.wheel(wall, { deltaY: 120, deltaX: 0 });
     expect(wall).toHaveAttribute('data-controls-active', 'false');

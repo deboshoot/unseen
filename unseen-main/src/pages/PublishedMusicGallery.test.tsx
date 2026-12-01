@@ -44,6 +44,8 @@ describe('published winners in the demo turntable', () => {
     expect(mounted.container.querySelector('audio')).toHaveAttribute('crossorigin', 'anonymous');
     expect(mounted.container.querySelector('audio')).toHaveAttribute('preload', 'metadata');
     expect(screen.getByRole('heading', { name: 'Luce di luglio' })).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Vincitori precedenti' })).not.toBeInTheDocument();
+    expect(within(mounted.container.querySelector('.listening-player') as HTMLElement).getByRole('link', { name: '@real_artist' })).toHaveAttribute('href', 'https://www.instagram.com/real_artist/');
     expect(screen.queryByText(/NOVA|LYRA|Afterhours|Neon Bloom/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Luglio 2040' })).toHaveAttribute('aria-current', 'date');
     expect(screen.queryByRole('button', { name: 'Novembre 2026' })).not.toBeInTheDocument();
@@ -55,6 +57,9 @@ describe('published winners in the demo turntable', () => {
     await waitFor(() => expect(container.querySelector('.record-deck')).toHaveAttribute('data-art-ready', 'true'));
     finishRecordMovement(container);
     const player = within(container.querySelector('.listening-player') as HTMLElement);
+    const previous = screen.getByRole('list', { name: 'Vincitori precedenti' });
+    expect(within(previous).getAllByRole('listitem')).toHaveLength(1);
+    expect(previous.querySelector('.previous-album-front img')).toHaveAttribute('src', '/real-march.webp');
     fireEvent.click(player.getByRole('button', { name: 'Ascolta' }));
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole('button', { name: 'Marzo 2040' }));
@@ -63,6 +68,8 @@ describe('published winners in the demo turntable', () => {
     await waitFor(() => expect(container.querySelector('audio')).toHaveAttribute('src', '/real-march.wav'), { timeout: 4000 });
     expect(screen.getByRole('link', { name: 'Campionato marzo 2040' })).toHaveAttribute('href', '/campionato?tipo=musica&id=champ-march');
     expect(screen.getByRole('button', { name: 'Marzo 2040' })).toHaveAttribute('aria-current', 'date');
+    expect(container.querySelector('.listening-track .gallery-music-profile')).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Vincitori precedenti' })).not.toBeInTheDocument();
     fireEvent.click(player.getByRole('button', { name: 'Apri opera Tracce di marzo' }));
     expect(await screen.findByRole('dialog')).toHaveTextContent('Tracce di marzo');
     expect(screen.getByRole('dialog')).not.toHaveTextContent('Opera dimostrativa');

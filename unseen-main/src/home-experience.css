@@ -51,7 +51,7 @@ html:has(.home-experience) { position:relative; }
 .home-artist-cta>a svg { color:hsl(var(--primary)); }
 .home-hero-bottomline { position:absolute; left:0; right:0; width:calc(100% - 96px); max-width:1232px; margin:0 auto; bottom:32px; display:flex; align-items:center; justify-content:space-between; gap:24px; color:#aaa; font-size:10px; letter-spacing:.04em; pointer-events:none; }
 .home-scroll-link { display:flex; align-items:center; gap:12px; pointer-events:auto; }
-.home-scroll-icon { display:grid; place-items:center; width:31px; height:42px; border:1px solid #ded9cc35; border-radius:22px; }
+.home-scroll-icon { display:grid; place-items:center; width:31px; height:42px; }
 .home-scroll-icon svg { transition:transform .3s; }
 .home-scroll-link:hover svg { transform:translateY(3px); }
 .home-scene-number { font-size:8px; letter-spacing:.13em; }
@@ -67,8 +67,8 @@ html:has(.home-experience) { position:relative; }
 .home-world-card { display:block; min-width:0; }
 .home-world-art { position:relative; aspect-ratio:.93; overflow:hidden; isolation:isolate; background:transparent; }
 .home-art-index { position:absolute; top:23px; left:23px; z-index:3; color:#f3ede3cd; font-size:9px; letter-spacing:.12em; }
-.home-art-corner { position:absolute; right:20px; bottom:20px; z-index:3; display:grid; place-items:center; width:44px; height:44px; border:1px solid #f4eee660; border-radius:50%; color:#f3ede3; transition:transform .5s cubic-bezier(.22,1,.36,1),background .3s; }
-.home-world-card:hover .home-art-corner { transform:rotate(45deg); background:#ffffff15; }
+.home-art-corner { position:absolute; right:20px; bottom:20px; z-index:3; display:grid; place-items:center; width:44px; height:44px; color:#f3ede3; transition:transform .5s cubic-bezier(.22,1,.36,1); }
+.home-world-card:hover .home-art-corner { transform:rotate(45deg); }
 .home-world-copy { padding-top:28px; }
 .home-world-copy h3 { font-family:'Instrument Serif',serif; font-size:clamp(29px,3.2vw,45px); line-height:1.15; font-weight:400; letter-spacing:-.025em; }
 .home-world-copy>p { max-width:350px; margin-top:16px; color:hsl(var(--muted-foreground)); font-size:12px; line-height:1.9; }

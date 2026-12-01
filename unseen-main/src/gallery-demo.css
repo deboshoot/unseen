@@ -155,14 +155,18 @@ body:has(.gallery-demo:not([data-published='true'])) .site-navbar { display: non
   color: #eeeef1;
   transition: background-color .22s, border-color .22s, opacity .22s;
 }
-.gallery-demo-round:hover { border-color: #aaaab2; background: #26272c; }
+.gallery-demo-round:not(.gallery-demo-prev):not(.gallery-demo-next):hover { border-color: #aaaab2; background: #26272c; }
 .gallery-demo-prev, .gallery-demo-next {
   position: absolute;
   z-index: 2;
   top: 50%;
   margin-top: -21px;
   opacity: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
+.gallery-demo-prev:enabled:hover, .gallery-demo-next:enabled:hover { background: transparent; color: hsl(var(--primary)); }
 .gallery-demo-prev { left: 9px; }
 .gallery-demo-next { right: 9px; }
 .gallery-demo[data-room='photo'] {
@@ -206,6 +210,7 @@ body:has(.gallery-demo:not([data-published='true'])) .site-navbar { display: non
 .gallery-demo-detail .gallery-photo-detail-story { margin-top: 14px; color: #bbb4ad; font-size: 14px; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
 
 .gallery-demo-photo-wall { position: relative; }
+.gallery-demo-photo-wall .gallery-demo-round:disabled { opacity: .25; cursor: default; }
 .gallery-demo-photo-wall .gallery-demo-viewport {
   width: min(75.5%, 1530px);
   margin-inline: auto;
@@ -273,14 +278,13 @@ body:has(.gallery-demo:not([data-published='true'])) .site-navbar { display: non
   width: 48px;
   height: 48px;
   margin-top: -24px;
-  border-color: #c9c5c06a;
-  background: #15151880;
+  background: transparent;
   opacity:0;
   pointer-events:none;
-  transition:opacity .18s ease,border-color .2s ease,background-color .2s ease;
+  transition:opacity .18s ease,color .2s ease;
 }
 .gallery-demo-photo-wall:is([data-controls-active='true'],:has(:focus-visible)) :is(.gallery-demo-prev,.gallery-demo-next) { opacity:1; pointer-events:auto; }
-.gallery-demo-photo-wall :is(.gallery-demo-prev, .gallery-demo-next):hover { border-color: #f4e6dc; background: #292629; }
+.gallery-demo-photo-wall :is(.gallery-demo-prev, .gallery-demo-next):enabled:hover { color: hsl(var(--primary)); background: transparent; }
 .gallery-demo-photo-wall .gallery-demo-prev { left: var(--photo-gutter); }
 .gallery-demo-photo-wall .gallery-demo-next { right: var(--photo-gutter); }
 .gallery-photo-caption {
@@ -572,8 +576,8 @@ body:has(.gallery-demo:not([data-published='true'])) .site-navbar { display: non
 .listening-room:is([data-phase='lifting'],[data-phase='ejecting'],[data-phase='inserting']) .record-arm-bearing {
   transform: scaleY(.35) rotate(-38deg) scaleY(2.85714); transition-delay: .09s;
 }
-.deck-step { position: absolute; z-index: 3; top: 77%; transform: translateY(-50%); display: grid; width: clamp(34px,5.6cqw,53px); aspect-ratio: 1; place-items: center; background: #090707aa; border: 1px solid hsl(var(--primary) / .4); border-radius: 50%; color: #fff; transition: background-color .2s,border-color .2s; }
-.deck-step:hover { background: hsl(var(--primary) / .15); border-color: hsl(var(--primary)); }
+.deck-step { position: absolute; z-index: 3; top: 77%; transform: translateY(-50%); display: grid; width: clamp(34px,5.6cqw,53px); aspect-ratio: 1; place-items: center; background: transparent; border: 0; border-radius: 0; color: #fff; transition: color .2s; }
+.deck-step:enabled:hover { color: hsl(var(--primary)); }
 .deck-step svg { width: 48%; height: 48%; }
 .deck-back { left: 1.7%; }
 .deck-next { right: 1.7%; }
@@ -595,7 +599,8 @@ body:has(.gallery-demo:not([data-published='true'])) .site-navbar { display: non
   box-shadow: 0 12px 30px #0005, inset 0 1px #ffffff08;
 }
 .listening-player audio { display: none; }
-.listening-track-info { grid-area: track; display: flex; gap: 13px; align-items: center; min-width: 0; text-align: left; }
+.listening-track { grid-area: track; min-width: 0; }
+.listening-track-info { display: flex; gap: 13px; align-items: center; min-width: 0; text-align: left; }
 .listening-track-info > .record-art { width: 54px; flex: none; aspect-ratio: 1; border-radius: 7px; }
 .listening-track-info > span[aria-live], .listening-track-info > span[aria-live] > span { display: grid; min-width: 0; }
 .listening-track-info strong, .listening-card-caption strong { font-size: 1.04rem; font-weight: 600; line-height: 1.25; }
@@ -637,7 +642,7 @@ body:has(.gallery-demo:not([data-published='true'])) .site-navbar { display: non
 .listening-collection { width: var(--gallery-width); margin: clamp(30px, 4vw, 48px) auto 0; }
 .listening-collection header { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
 .listening-collection h2 { font-size: clamp(1.5rem, 2.25vw, 2rem); font-weight: 600; letter-spacing: -.04em; }
-.listening-browse button { border: 1px solid #ffffff28; width: 38px; height: 38px; }
+.listening-browse button { border: 0; border-radius: 0; background: transparent; width: 38px; height: 38px; }
 .listening-cards {
   display: grid;
   grid-auto-flow: column;

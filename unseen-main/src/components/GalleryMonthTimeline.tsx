@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { animate, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { Locale } from '@/i18n';
 import type { galleryDemoCopy } from '@/i18n/gallery-demo-copy';
 
 type Props = {
   count: number;
   months?: readonly string[];
+  oldestFirst?: boolean;
   selectedIndex: number;
   locale: Locale;
   reduced: boolean;
@@ -14,17 +14,13 @@ type Props = {
   onSelect: (index: number) => void;
 };
 
-export default function GalleryMonthTimeline({ count, months, selectedIndex, locale, reduced, copy, onSelect }: Props) {
+export default function GalleryMonthTimeline({ count, months, oldestFirst = false, selectedIndex, locale, reduced, copy, onSelect }: Props) {
   const rail = useRef<HTMLDivElement>(null);
   const positioned = useRef(false);
   const scrolling = useRef<ReturnType<typeof animate> | null>(null);
   const scrollGoal = useRef(0);
-  const controlsTimer = useRef<number>();
-  const touchInput = useRef(false);
   const suppressClick = useRef(false);
   const drag = useRef<{ id: number; x: number; scroll: number; lastX: number; time: number; velocity: number; moved: boolean } | null>(null);
-  const [edges, setEdges] = useState({ start: false, end: false });
-  const [controlsActive, setControlsActive] = useState(false);
   const [pill, setPill] = useState({ x: 0, width: 0, animate: false });
   const scrollTo = useCallback((left: number, smooth = true) => {
     const viewport = rail.current;
@@ -41,23 +37,11 @@ export default function GalleryMonthTimeline({ count, months, selectedIndex, loc
   }, [reduced]);
   useEffect(() => () => {
     scrolling.current?.stop();
-    window.clearTimeout(controlsTimer.current);
   }, []);
-
-  const showTouchControls = () => {
-    setControlsActive(true);
-    window.clearTimeout(controlsTimer.current);
-    controlsTimer.current = window.setTimeout(() => setControlsActive(false), 1600);
-  };
 
   useLayoutEffect(() => {
     const viewport = rail.current;
     if (!viewport) return;
-    const updateEdges = () => {
-      const start = viewport.scrollLeft <= 1;
-      const end = viewport.scrollLeft >= viewport.scrollWidth - viewport.clientWidth - 1;
-      setEdges(previous => previous.start === start && previous.end === end ? previous : { start, end });
-    };
     const position = (smooth: boolean) => {
       const active = viewport.querySelector<HTMLButtonElement>('[aria-current="date"]');
       if (!active) return;
@@ -65,7 +49,6 @@ export default function GalleryMonthTimeline({ count, months, selectedIndex, loc
       setPill({ x: active.offsetLeft + (active.offsetWidth - width) / 2, width, animate: smooth });
       const centered = active.offsetLeft - (viewport.clientWidth - active.offsetWidth) / 2;
       scrollTo(Math.round(centered / active.offsetWidth) * active.offsetWidth, smooth);
-      updateEdges();
     };
     position(positioned.current);
     positioned.current = true;
@@ -76,7 +59,6 @@ export default function GalleryMonthTimeline({ count, months, selectedIndex, loc
       position(false);
     });
     resize.observe(viewport);
-    viewport.addEventListener('scroll', updateEdges, { passive: true });
     // Keep ordinary page scrolling available once the month rail reaches either end.
     const wheel = (event: WheelEvent) => {
       if (event.ctrlKey) return;
@@ -90,16 +72,10 @@ export default function GalleryMonthTimeline({ count, months, selectedIndex, loc
     viewport.addEventListener('wheel', wheel, { passive: false });
     return () => {
       resize.disconnect();
-      viewport.removeEventListener('scroll', updateEdges);
       viewport.removeEventListener('wheel', wheel);
     };
   }, [selectedIndex, count, months, locale, scrollTo]);
 
-  const step = (direction: number) => {
-    const viewport = rail.current;
-    const month = viewport?.querySelector('button');
-    if (viewport && month) scrollTo((scrolling.current ? scrollGoal.current : viewport.scrollLeft) + direction * month.clientWidth);
-  };
   const endDrag = (event: PointerEvent<HTMLDivElement>) => {
     const gesture = drag.current;
     if (!gesture || gesture.id !== event.pointerId) return;
@@ -111,14 +87,8 @@ export default function GalleryMonthTimeline({ count, months, selectedIndex, loc
     }
   };
 
-  return <nav className="winner-timeline" aria-label={copy.winnerMonths} data-controls-active={controlsActive}
-    onPointerDownCapture={event => {
-      touchInput.current = event.pointerType !== 'mouse';
-    }} onScrollCapture={() => {
-      if (touchInput.current) showTouchControls();
-    }}
+  return <nav className="winner-timeline" aria-label={copy.winnerMonths}
     style={{ '--timeline-visible-months': Math.min(6, months ? count : count + 1) } as CSSProperties}>
-    <button type="button" className="timeline-step" aria-label={copy.earlierMonths} disabled={edges.start} onClick={() => step(-1)}><ArrowLeft /></button>
     <div className="winner-months" ref={rail} onDragStart={event => event.preventDefault()} onPointerDown={event => {
       suppressClick.current = false;
       scrolling.current?.stop();
@@ -151,7 +121,7 @@ export default function GalleryMonthTimeline({ count, months, selectedIndex, loc
         <motion.span className="winner-month-highlight" aria-hidden="true" initial={false} animate={{ x: pill.x, width: pill.width }}
           transition={{ duration: reduced || !pill.animate ? 0 : .22, ease: [.22, 1, .36, 1] }} />
         {Array.from({ length: months ? count : count + 2 }, (_, position) => {
-          const index = count - 1 - position;
+          const index = oldestFirst ? position : count - 1 - position;
           // Published editions supply their real dates; only the private preview uses example months.
           const date = months ? new Date(`${months[index].slice(0, 7)}-01T12:00:00Z`) : new Date(Date.UTC(2026, 10 - index, 1));
           const format = (month: 'short' | 'long') => {
@@ -160,18 +130,20 @@ export default function GalleryMonthTimeline({ count, months, selectedIndex, loc
           };
           return <button type="button" key={date.toISOString()} aria-current={index === selectedIndex ? 'date' : undefined}
             disabled={index < 0} aria-label={format('long')} onClick={() => onSelect(index)} onKeyDown={event => {
-              const next = event.key === 'ArrowLeft' ? index + 1 : event.key === 'ArrowRight' ? index - 1 :
-                event.key === 'Home' ? count - 1 : event.key === 'End' ? 0 : null;
+              const direction = oldestFirst ? 1 : -1;
+              const first = oldestFirst ? 0 : count - 1;
+              const last = oldestFirst ? count - 1 : 0;
+              const next = event.key === 'ArrowLeft' ? index - direction : event.key === 'ArrowRight' ? index + direction :
+                event.key === 'Home' ? first : event.key === 'End' ? last : null;
               if (next === null) return;
               event.preventDefault();
               if (next < 0 || next >= count) return;
               const buttons = rail.current?.querySelectorAll('button');
-              buttons?.[count - 1 - next]?.focus({ preventScroll: true });
+              buttons?.[oldestFirst ? next : count - 1 - next]?.focus({ preventScroll: true });
               onSelect(next);
             }}><span className="winner-month-label">{format(months && count === 1 ? 'long' : 'short')}</span></button>;
         })}
       </div>
     </div>
-    <button type="button" className="timeline-step" aria-label={copy.laterMonths} disabled={edges.end} onClick={() => step(1)}><ArrowRight /></button>
   </nav>;
 }

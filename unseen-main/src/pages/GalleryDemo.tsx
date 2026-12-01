@@ -116,6 +116,7 @@ export default function GalleryDemo({ photoCollection, musicCollection, onSectio
   const linkedMusicIndex = musicWorks.findIndex(work => work.id === params.get(exhibitLinkKeys.music));
   const [privateRoom, setRoom] = useState<Room>(linkedPhotoIndex !== -1 ? 'photo' : 'music');
   const room: Room = photoCollection ? 'photo' : musicCollection ? 'music' : privateRoom;
+  const initialPhotoIndex = linkedPhotoIndex >= 0 ? linkedPhotoIndex : photoCollection ? photoWorks.length - 1 : 0;
   const chooseRoom = (value: Room) => {
     if (published) { onSectionChange?.(value); return; }
     setRoom(value);
@@ -210,7 +211,7 @@ export default function GalleryDemo({ photoCollection, musicCollection, onSectio
         locale={locale}
         onArtworkColor={setArtworkColor}
         onEnableMotion={() => setAnimations(true)}
-        startIndex={Math.max(0, room === 'photo' ? linkedPhotoIndex : linkedMusicIndex)}
+        startIndex={Math.max(0, room === 'photo' ? initialPhotoIndex : linkedMusicIndex)}
         onShare={id => void copyLink(id)} onOpen={(work, button) => {
           opener.current = button;
           setDetail(work);
@@ -278,6 +279,7 @@ function GalleryRoom(props: RoomProps) {
 function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale, photoWorks: works, published }: RoomProps) {
   const lightweight = useSyncExternalStore(watchPhotoRendering, lightweightPhotos);
   const canBrowse = works.length > 1;
+  const loop = canBrowse && !published;
   const months = useMemo(() => published ? works.map(work => work.monthKey!) : undefined, [published, works]);
   const controlsTimer = useRef<number>();
   const [controlsActive, setControlsActive] = useState(false);
@@ -288,12 +290,12 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale, photoWo
   }, []);
   useEffect(() => () => window.clearTimeout(controlsTimer.current), []);
   const [viewport, carousel] = useEmblaCarousel({
-    active: true, align: 'center', loop: canBrowse, containScroll: false, startIndex, watchFocus: false, duration: reduced ? 0 : 24,
+    active: true, align: 'center', loop, containScroll: false, startIndex, watchFocus: false, duration: reduced ? 0 : 24,
   });
   const [index, setIndex] = useState(startIndex);
   const [distances] = useState(() => works.map((_, i) => {
     const gap = i - startIndex;
-    return motionValue(gap - Math.round(gap / works.length) * works.length);
+    return motionValue(loop ? gap - Math.round(gap / works.length) * works.length : gap);
   }));
   const selected = works[index];
   const profile = getInstagramProfile(selected.socialLink);
@@ -322,14 +324,14 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale, photoWo
       snaps.forEach((snap, i) => {
         // Embla normalizes a full lap to 1. Keep the nearest image of each slide at the wrap.
         const gap = snap - position;
-        distances[i]?.set((gap - Math.round(gap)) / step);
+        distances[i]?.set((loop ? gap - Math.round(gap) : gap) / step);
       });
     };
     const resize = () => { snaps = carousel.scrollSnapList(); follow(); };
     follow();
     carousel.on('scroll', follow).on('select', follow).on('settle', follow).on('reInit', resize);
     return () => { carousel.off('scroll', follow).off('select', follow).off('settle', follow).off('reInit', resize); };
-  }, [carousel, distances, canBrowse, reduced]);
+  }, [carousel, distances, canBrowse, loop, reduced]);
 
   const navigate = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -349,10 +351,10 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale, photoWo
           </li>)}
         </ul>
       </div>
-      {works.length > 1 && <><button type="button" className="gallery-demo-round gallery-demo-prev" aria-label={copy.previous} aria-controls="gallery-demo-works" onClick={() => carousel?.scrollPrev(reduced)}>
+      {works.length > 1 && <><button type="button" className="gallery-demo-round gallery-demo-prev" aria-label={copy.previous} aria-controls="gallery-demo-works" disabled={published && index === 0} onClick={() => carousel?.scrollPrev(reduced)}>
         <ArrowLeft size={17} aria-hidden="true" />
       </button>
-      <button type="button" className="gallery-demo-round gallery-demo-next" aria-label={copy.next} aria-controls="gallery-demo-works" onClick={() => carousel?.scrollNext(reduced)}>
+      <button type="button" className="gallery-demo-round gallery-demo-next" aria-label={copy.next} aria-controls="gallery-demo-works" disabled={published && index === works.length - 1} onClick={() => carousel?.scrollNext(reduced)}>
         <ArrowRight size={17} aria-hidden="true" />
       </button></>}
   </>;
@@ -383,7 +385,7 @@ function PhotoRoom({ copy, reduced, startIndex, onShare, onOpen, locale, photoWo
     </div>
     <div className="gallery-demo-photo-timeline">
       <GalleryMonthTimeline count={works.length} selectedIndex={index} locale={locale} reduced={reduced} copy={copy}
-        months={months}
+        months={months} oldestFirst={published}
         onSelect={next => carousel?.scrollTo(next, reduced)} />
     </div>
   </section>;
