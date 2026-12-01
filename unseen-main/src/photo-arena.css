@@ -65,7 +65,7 @@
   border: 0;
   border-radius: 0;
   color: hsl(0 0% 92.7%);
-  background: hsl(0 0% 3.1%);
+  background: #000;
 }
 .photo-arena-dialog > button:last-child { display: none; }
 .photo-arena-dialog-media { display: flex; min-width: 0; min-height: 0; height: 100%; align-items: center; justify-content: center; }
