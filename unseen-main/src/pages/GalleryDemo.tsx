@@ -230,7 +230,7 @@ export default function GalleryDemo({ photoCollection, musicCollection, onSectio
     <Dialog.Root open={detail !== null} onOpenChange={open => { if (!open) setDetail(null); }}>
       <Dialog.Portal container={screen.current}>
         <Dialog.Overlay className="gallery-demo-overlay" />
-        <Dialog.Content className={`gallery-demo-detail${room === 'photo' ? ' gallery-photo-viewer' : ''}`} onKeyDown={event => {
+        <Dialog.Content className="gallery-demo-detail gallery-work-viewer" data-kind={room} onKeyDown={event => {
           if (event.key !== 'Escape' || event.defaultPrevented) return;
           event.preventDefault();
           setDetail(null);
@@ -238,32 +238,27 @@ export default function GalleryDemo({ photoCollection, musicCollection, onSectio
           event.preventDefault();
           opener.current?.focus({ preventScroll: true });
         }}>
-          {detail && (room === 'photo' ? <>
-            <div className="gallery-photo-viewer-toolbar">
-              <span>UNSEEN <span aria-hidden="true">/</span> {copy.photography}</span>
-              <Dialog.Close className="gallery-photo-viewer-close" aria-label={copy.close}><span>{copy.close}</span><X size={20} strokeWidth={1.4} aria-hidden="true" /></Dialog.Close>
+          {detail && <>
+            <div className="gallery-work-viewer-toolbar">
+              <span>UNSEEN <span aria-hidden="true">/</span> {room === 'photo' ? copy.photography : collectionCopy.music}</span>
+              <Dialog.Close className="gallery-work-viewer-close" aria-label={copy.close}><span>{copy.close}</span><X size={20} strokeWidth={1.4} aria-hidden="true" /></Dialog.Close>
             </div>
-            <div className="gallery-photo-viewer-media">
-              <RecoveryImage recovery={Boolean((detail as PublishedPhoto).recovery)} src={detail.image} alt={detail.title} decoding="async" />
+            <div className="gallery-work-viewer-media">
+              <RecoveryImage recovery={Boolean(detail.recovery)} src={room === 'music' ? detail.cover_url || detail.image : detail.image} alt={detail.title} decoding="async" />
             </div>
-            <div className="gallery-photo-viewer-caption">
-              <div className="gallery-photo-viewer-identity">
+            <div className="gallery-work-viewer-caption">
+              <div className="gallery-work-viewer-identity">
                 <Dialog.Title>{detail.title}</Dialog.Title>
                 <Dialog.Description>{detail.artist}{!published && <> · {copy.sample}</>}</Dialog.Description>
-                {detailProfile && <a className="gallery-photo-profile" href={detailProfile.href} target="_blank" rel="noopener noreferrer"><Instagram size={12} aria-hidden="true" />@{detailProfile.username}<ArrowUpRight size={12} aria-hidden="true" /></a>}
+                {room === 'photo' && detailProfile && <a className="gallery-photo-profile" href={detailProfile.href} target="_blank" rel="noopener noreferrer"><Instagram size={12} aria-hidden="true" />@{detailProfile.username}<ArrowUpRight size={12} aria-hidden="true" /></a>}
               </div>
-              {(detail as PublishedPhoto).description && <p className="gallery-photo-detail-story">{(detail as PublishedPhoto).description}</p>}
-            </div>
-          </> : <>
-            <RecoveryImage recovery={Boolean((detail as PublishedPhoto).recovery)} src={detail.image} alt={detail.title} width={600} height={600} />
-            <div>
-              <Dialog.Title>{detail.title}</Dialog.Title>
-              <Dialog.Description>{detail.artist}{!published && <> · {copy.sample}</>}</Dialog.Description>
-              {photoCollection && <p className="gallery-photo-detail-story">{(detail as PublishedPhoto).description}</p>}
+              {room === 'photo' && (detail as PublishedPhoto).description && <p className="gallery-photo-detail-story">{(detail as PublishedPhoto).description}</p>}
+              {room === 'music' && detail.monthKey && <div className="gallery-work-viewer-edition"><span>{collectionCopy.period}</span>
+                <time dateTime={detail.monthKey.slice(0, 7)}>{new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${detail.monthKey.slice(0, 7)}-01T12:00:00Z`))}</time>
+              </div>}
               {musicCollection && detail.championship && <Link className="gallery-photo-profile" to={`/campionato?tipo=musica&id=${detail.championship.id}`}>{detail.championship.name}<ArrowUpRight size={12} /></Link>}
             </div>
-          </>)}
-          {room !== 'photo' && <Dialog.Close className="gallery-demo-round gallery-demo-close" aria-label={copy.close}><X size={18} aria-hidden="true" /></Dialog.Close>}
+          </>}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

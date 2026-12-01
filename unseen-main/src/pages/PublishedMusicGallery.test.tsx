@@ -70,8 +70,11 @@ describe('published winners in the demo turntable', () => {
     expect(screen.getByRole('button', { name: 'Marzo 2040' })).toHaveAttribute('aria-current', 'date');
     expect(screen.queryByRole('list', { name: 'Vincitori precedenti' })).not.toBeInTheDocument();
     fireEvent.click(player.getByRole('button', { name: 'Apri opera Tracce di marzo' }));
-    expect(await screen.findByRole('dialog')).toHaveTextContent('Tracce di marzo');
-    expect(screen.getByRole('dialog')).not.toHaveTextContent('Opera dimostrativa');
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('Tracce di marzo');
+    expect(within(dialog).getByRole('img', { name: 'Tracce di marzo' })).toHaveAttribute('src', '/real-march.webp');
+    expect(dialog.querySelector('time')).toHaveAttribute('datetime', '2040-03');
+    expect(dialog).not.toHaveTextContent('Opera dimostrativa');
     expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
   });
   it('opens the linked public record and uses only its real edition date', async () => {
