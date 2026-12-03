@@ -5,6 +5,9 @@ import { randomUUID, randomBytes } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { app, readLocalEnv } from './cloudflare-env.mjs';
 import { supabaseRequest } from './setup-supabase-r2.mjs';
+import { legalManifest } from './legal-manifest.mjs';
+const { release } = await legalManifest();
+const acceptance = { age_rights_accepted:true, terms_accepted:true, privacy_acknowledged:true, rules_accepted:true, terms_version:release.terms_version, privacy_version:release.privacy_version, rules_version:release.rules_version, consent_version:release.version, consent_locale:'it' };
 const env=await readLocalEnv('.env.cloudflare.local');
 const testOrigin=process.env.MEDIA_TEST_ORIGIN || 'https://unseen-virid.vercel.app';
 if(!env.MEDIA_ALLOWED_ORIGINS.split(',').includes(testOrigin)) throw new Error('Origine di prova non autorizzata');
@@ -32,6 +35,7 @@ const record=path.resolve(app,'..','debug.local','r2','smoke-fixtures.json');
 const checks={};
 const save=()=>fs.writeFile(record,JSON.stringify(fixture,null,2));
 async function call(body,token,expected=200,origin=testOrigin) {
+  if(body.action==='prepare' && body.metadata) body={...body,metadata:{...acceptance,...body.metadata}};
   const response=await fetch(`${base}/functions/v1/r2-media`,{method:'POST',headers:{Authorization:`Bearer ${token}`,apikey:anon,'Content-Type':'application/json',Origin:origin},body:JSON.stringify(body),signal:AbortSignal.timeout(45000)});
   const data=await response.json();
   assert.equal(response.status,expected,`Media action ${body.action}: HTTP ${response.status}, ${data.error||''}`);

@@ -2,6 +2,7 @@ import type { AnchorHTMLAttributes } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import InviaOpera from './InviaOpera';
+import { submissionAcceptance } from '@/lib/submission-terms';
 
 const mocks = vi.hoisted(() => ({ getSession: vi.fn(), navigate: vi.fn(), info: vi.fn(), error: vi.fn(), upload: vi.fn() }));
 
@@ -68,8 +69,9 @@ describe('photo submissions', () => {
     expect(mocks.upload).not.toHaveBeenCalled();
     expect(mocks.error).toHaveBeenLastCalledWith(expect.stringContaining('Termini di servizio'));
 
+    expect(screen.getByRole('link', { name: /Leggi il Regolamento/ })).toHaveAttribute('href', '/regolamento');
     fireEvent.click(terms);
     fireEvent.submit(form);
-    await waitFor(() => expect(mocks.upload).toHaveBeenCalled());
+    await waitFor(() => expect(mocks.upload).toHaveBeenCalledWith('photo', expect.objectContaining(submissionAcceptance('it')), expect.any(Array)));
   });
 });

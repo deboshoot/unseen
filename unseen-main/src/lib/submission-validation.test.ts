@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SUBMISSION_TERMS_VERSION } from './submission-terms';
+import { SUBMISSION_TERMS_VERSION, submissionAcceptance } from './submission-terms';
 import { InputError, validateSubmission } from '../../supabase/functions/r2-media/validation';
 
 const makeSubmission = (metadata: Record<string, unknown>) => ({
@@ -9,9 +9,7 @@ const makeSubmission = (metadata: Record<string, unknown>) => ({
     autore: 'Autore',
     storia: '',
     social_link: '',
-    age_rights_accepted: true,
-    terms_accepted: true,
-    terms_version: SUBMISSION_TERMS_VERSION,
+    ...submissionAcceptance('it'),
     ...metadata,
   },
   files: [{ kind: 'image', mime: 'image/png', bytes: 8 }],
@@ -25,6 +23,9 @@ describe('submission consent validation', () => {
       .toThrow(InputError);
     expect(() => validateSubmission(makeSubmission({ terms_version: 'old-version' }), crypto.randomUUID()))
       .toThrow(InputError);
+    for (const metadata of [{ rules_accepted: false }, { privacy_acknowledged: false }, { rules_version: 'old' }, { privacy_version: 'old' }, { consent_version: 'old' }, { consent_locale: 'unknown' }]) {
+      expect(() => validateSubmission(makeSubmission(metadata), crypto.randomUUID())).toThrow(InputError);
+    }
   });
 
   it('normalizes accepted consent into server-side upload metadata', () => {
@@ -33,6 +34,7 @@ describe('submission consent validation', () => {
       age_rights_accepted: 'true',
       terms_accepted: 'true',
       terms_version: SUBMISSION_TERMS_VERSION,
+      privacy_acknowledged: 'true', rules_accepted: 'true', consent_locale: 'it',
     });
   });
 });

@@ -346,7 +346,8 @@
         ]
       }
     ],
-    "termsLink": "Conditions de service et Politique de confidentialité"
+    "termsLink": "Conditions de service et Politique de confidentialité",
+    "versionLabel": "Version"
   },
   "notFound": {
     "title": "404",

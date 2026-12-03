@@ -50,7 +50,10 @@ async function complete(id: string, userId: string) {
   return locked(id, async () => {
     const { data: upload, error } = await db.from('r2_uploads').select('*').eq('id', id).eq('user_id', userId).maybeSingle();
     if (error || !upload) throw new InputError('Invio non trovato.');
-    if (upload.state === 'complete') return { id };
+    if (upload.state === 'complete') {
+      await rpc('record_submission_acceptance', { p_id: id, p_user_id: userId });
+      return { id };
+    }
     if (new Date(upload.expires_at).getTime() < Date.now()) throw new InputError('Il caricamento è scaduto. Invia nuovamente i file.');
     const etags: Record<string, string> = {};
     let audioDuration: number | null = null;
@@ -74,33 +77,11 @@ async function complete(id: string, userId: string) {
       const { error: durationError } = await db.from('r2_uploads').update({ metadata: { ...upload.metadata, audio_duration_seconds: String(audioDuration) } }).eq('id', id).eq('user_id', userId).eq('state', 'prepared');
       if (durationError) throw new Error('Audio verification persistence failed');
     }
-    await rpc('r2_complete_upload', { p_id: id, p_user_id: userId, p_bucket: privateBucket, p_etags: etags, p_public_url: publicUrl });
+    await rpc('r2_complete_upload_with_acceptance', { p_id: id, p_user_id: userId, p_bucket: privateBucket, p_etags: etags, p_public_url: publicUrl });
     // A failed cleanup never turns a successful submission into an error.
     await Promise.allSettled((upload.files as FileSpec[]).map(file => remove(privateBucket, file.uploadKey)));
     return { id };
   });
-}
-
-async function recordSubmissionConsent(id: string, userId: string) {
-  const { data: upload, error: lookupError } = await db.from('r2_uploads')
-    .select('kind, metadata, created_at')
-    .eq('id', id)
-    .eq('user_id', userId)
-    .maybeSingle();
-  if (lookupError || !upload) throw new Error('Submission consent lookup failed');
-  if (upload.metadata.age_rights_accepted !== 'true' || upload.metadata.terms_accepted !== 'true') {
-    throw new InputError('Le conferme obbligatorie non sono state registrate.');
-  }
-  const { error } = await db.from('submission_consents').upsert({
-    submission_id: id,
-    user_id: userId,
-    submission_kind: upload.kind,
-    terms_version: upload.metadata.terms_version,
-    age_rights_confirmed: true,
-    terms_accepted: true,
-    accepted_at: upload.created_at,
-  }, { onConflict: 'submission_id' });
-  if (error) throw new Error('Submission consent persistence failed');
 }
 
 async function assetList(ids: string[]) {
@@ -196,8 +177,7 @@ Deno.serve(async request => {
     if (input.action === 'prepare') {
       const id = crypto.randomUUID();
       const submission = validateSubmission(input, id);
-      await rpc('r2_reserve_upload', { p_id: id, p_user_id: user.id, p_kind: submission.kind, p_metadata: submission.metadata, p_files: submission.files });
-      await recordSubmissionConsent(id, user.id);
+      await rpc('r2_reserve_upload_with_acceptance', { p_id: id, p_user_id: user.id, p_kind: submission.kind, p_metadata: submission.metadata, p_files: submission.files });
       const files = await Promise.all(submission.files.map(async file => {
         // Browser sets Content-Length automatically for File/Blob requests.
         const signed = await s3.sign(new Request(`${urlFor(privateBucket, file.uploadKey)}?X-Amz-Expires=900`, { method: 'PUT', headers: { 'Content-Type': file.mime, 'Content-Length': String(file.bytes) } }), { aws: { signQuery: true, allHeaders: true } });
@@ -207,7 +187,6 @@ Deno.serve(async request => {
     }
     if (input.action === 'complete' && validId(input.id)) {
       const result = await complete(input.id, user.id);
-      await recordSubmissionConsent(input.id, user.id);
       return reply(result);
     }
     if (input.action === 'preview') {

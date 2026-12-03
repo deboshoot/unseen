@@ -9,7 +9,7 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { optimizeImage } from '@/lib/optimize-image';
 import { uploadSubmission } from '@/lib/media-upload';
 import { submissionConsentCopy } from '@/i18n/submission-consent-copy';
-import { SUBMISSION_TERMS_VERSION } from '@/lib/submission-terms';
+import { submissionAcceptance } from '@/lib/submission-terms';
 
 export default function InviaOpera() {
   const { t, locale } = useI18n();
@@ -114,9 +114,7 @@ export default function InviaOpera() {
         autore,
         storia,
         social_link: instagramProfile?.username ?? '',
-        age_rights_accepted: true,
-        terms_accepted: true,
-        terms_version: SUBMISSION_TERMS_VERSION,
+        ...submissionAcceptance(locale),
       }, [{ kind: 'image', file: optimizedImage }]);
 
       toast.success(t('submit.success'), {
@@ -289,6 +287,7 @@ export default function InviaOpera() {
               <Link to="/termini" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
                 {consentCopy.termsLink}
               </Link>
+              {' · '}<Link to="/regolamento" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">{consentCopy.rulesLink}</Link>
             </p>
             <motion.button
               type="submit" 

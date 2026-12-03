@@ -346,7 +346,8 @@
         ]
       }
     ],
-    "termsLink": "Terms of Service and Privacy Notice"
+    "termsLink": "Terms of Service and Privacy Notice",
+    "versionLabel": "Version"
   },
   "notFound": {
     "title": "404",

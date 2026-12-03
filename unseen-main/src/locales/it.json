@@ -359,7 +359,8 @@
         ]
       }
     ],
-    "termsLink": "Termini di servizio e Informativa privacy"
+    "termsLink": "Termini di servizio e Informativa privacy",
+    "versionLabel": "Versione"
   },
   "notFound": {
     "title": "404",

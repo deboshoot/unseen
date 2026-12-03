@@ -1,20 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Camera, ChevronRight, CircleCheck, Headphones, Image, LayoutGrid, LockKeyhole, Music2, Trophy, Users } from 'lucide-react';
+import { ArrowUpRight, Camera, ChevronRight, CircleCheck, FileCheck2, Headphones, Image, LayoutGrid, LockKeyhole, Music2, Trophy, Users } from 'lucide-react';
 import { supabase } from '@/supabaseClient';
 import type { ChampionshipKind } from '@/lib/championship';
 import ChampionshipAdminManager from '@/components/ChampionshipAdminManager';
 import AdminSubmissions from '@/components/admin/AdminSubmissions';
 import AdminGallery from '@/components/admin/AdminGallery';
 import AdminCommunity from '@/components/admin/AdminCommunity';
+import AdminSubmissionConsents from '@/components/admin/AdminSubmissionConsents';
 import '@/admin-studio.css';
 import { useI18n } from '@/i18n/I18nProvider';
 import { adminGalleryDemoPath } from '@/lib/auth-redirect';
 
-type Tab = 'championships' | 'submissions' | 'gallery' | 'community';
+type Tab = 'championships' | 'submissions' | 'gallery' | 'community' | 'consents';
 type Overview = { pending_photos: number; pending_music: number; approved_photos: number; approved_music: number; open_championships: number; championship_votes: number; users: number; gallery_champions: number };
-const tabs = [{ id: 'championships' as const, text: 'Campionati', hint: 'Tabellone, calendario e voti', Icon: Trophy }, { id: 'submissions' as const, text: 'Contenuti', hint: 'Fotografie e brani', Icon: LayoutGrid }, { id: 'gallery' as const, text: 'Galleria', hint: 'I vincitori di ogni mese', Icon: Image }, { id: 'community' as const, text: 'Community', hint: 'Utenti e partecipazione', Icon: Users }];
+const tabs = [{ id: 'championships' as const, text: 'Campionati', hint: 'Tabellone, calendario e voti', Icon: Trophy }, { id: 'submissions' as const, text: 'Contenuti', hint: 'Fotografie e brani', Icon: LayoutGrid }, { id: 'gallery' as const, text: 'Galleria', hint: 'I vincitori di ogni mese', Icon: Image }, { id: 'community' as const, text: 'Community', hint: 'Utenti e partecipazione', Icon: Users }, { id: 'consents' as const, text: 'Accettazioni', hint: 'Versioni, ricevute e documenti', Icon: FileCheck2 }];
 
 export default function AdminDashboard() {
   const navigate = useNavigate(); const queryClient = useQueryClient();
@@ -82,6 +83,6 @@ export default function AdminDashboard() {
     <header className="admin-studio-header"><div><span className="admin-eyebrow">UNSEEN / CONTROL ROOM</span><h1>Il tuo studio<span>.</span></h1><p>Due campionati. Un flusso semplice, dalla candidatura alla galleria.</p></div><div className="admin-account"><span><LockKeyhole size={13} />Amministratore</span><small>{email}</small><Link to="/arena/musicale/demo">Demo musicale<ArrowUpRight size={13} /></Link><Link to="/campionato">Apri il sito<ArrowUpRight size={13} /></Link></div></header>
     <div className="admin-overview"><button onClick={() => review('photo')}><span><Camera size={16} />Fotografie da revisionare</span><strong>{overview.data?.pending_photos ?? '—'}</strong><small>{overview.data?.approved_photos ?? '—'} approvate<ChevronRight size={14} /></small></button><button onClick={() => review('music')}><span><Music2 size={16} />Brani da revisionare</span><strong>{overview.data?.pending_music ?? '—'}</strong><small>{overview.data?.approved_music ?? '—'} approvati<ChevronRight size={14} /></small></button><button onClick={() => setTab('championships')}><span><Trophy size={16} />Campionati attivi</span><strong>{overview.data?.open_championships ?? '—'}<em>/2</em></strong><small>{overview.data?.championship_votes.toLocaleString('it-IT') ?? '—'} voti nei campionati<ChevronRight size={14} /></small></button><button onClick={() => setTab('community')}><span><Users size={16} />La community</span><strong>{overview.data?.users.toLocaleString('it-IT') ?? '—'}</strong><small>Utenti registrati<ChevronRight size={14} /></small></button></div>
     {overview.error && <p className="admin-error" role="alert">Riepilogo non disponibile. <button onClick={() => void overview.refetch()}>Riprova</button></p>}
-    <div className="admin-workspace"><aside className="admin-sidebar"><nav aria-label="Sezioni dashboard">{tabs.map(item => <button key={item.id} aria-current={tab === item.id ? 'page' : undefined} className={tab === item.id ? 'is-selected' : ''} onClick={() => setTab(item.id)}><item.Icon size={19} /><span><strong>{item.text}</strong><small>{item.hint}</small></span></button>)}</nav><div className="admin-sidebar-note"><CircleCheck size={19} /><strong>Il campionato fa da sé.</strong><p>Vincitori, turni successivi e pubblicazione in galleria sono automatici.</p></div></aside><div className="admin-main-content">{tab === 'championships' && <ChampionshipAdminManager key={userId} accountId={userId} />}{tab === 'submissions' && <AdminSubmissions key={submissionKind} initialKind={submissionKind} />}{tab === 'gallery' && <AdminGallery />}{tab === 'community' && <AdminCommunity />}</div></div>
+    <div className="admin-workspace"><aside className="admin-sidebar"><nav aria-label="Sezioni dashboard">{tabs.map(item => <button key={item.id} aria-current={tab === item.id ? 'page' : undefined} className={tab === item.id ? 'is-selected' : ''} onClick={() => setTab(item.id)}><item.Icon size={19} /><span><strong>{item.text}</strong><small>{item.hint}</small></span></button>)}</nav><div className="admin-sidebar-note"><CircleCheck size={19} /><strong>Il campionato fa da sé.</strong><p>Vincitori, turni successivi e pubblicazione in galleria sono automatici.</p></div></aside><div className="admin-main-content">{tab === 'championships' && <ChampionshipAdminManager key={userId} accountId={userId} />}{tab === 'submissions' && <AdminSubmissions key={submissionKind} initialKind={submissionKind} />}{tab === 'gallery' && <AdminGallery />}{tab === 'community' && <AdminCommunity />}{tab === 'consents' && <AdminSubmissionConsents />}</div></div>
   </div></main>;
 }

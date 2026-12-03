@@ -13,7 +13,7 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { musicCopy } from '@/i18n/music-copy';
 import { musicSubmitCopy } from '@/i18n/music-submit-copy';
 import { submissionConsentCopy } from '@/i18n/submission-consent-copy';
-import { SUBMISSION_TERMS_VERSION } from '@/lib/submission-terms';
+import { submissionAcceptance } from '@/lib/submission-terms';
 import { musicLinkErrors } from '@/i18n/music-link-errors';
 import { musicCollaborationCopy } from '@/i18n/music-collaboration-copy';
 import { optimizeImage } from '@/lib/optimize-image';
@@ -146,7 +146,7 @@ export default function InviaBrano() {
       const { data: { session }, error } = await supabase.auth.getSession(); if (error) throw error;
       if (!session) { toast.info(copy.login); navigate(`/auth?redirect=${encodeURIComponent('/submit?tipo=musica')}`); return; }
       const optimizedCover = await optimizeImage(cover, 1600);
-      await uploadSubmission('music', { title: title.trim(), artist: artistCredit, collaborators: JSON.stringify(featuredArtists.map(({ name, instagram_username }) => ({ name: name.trim(), instagram_username: normalizeInstagram(instagram_username) || '' }))), instagram_username: username || '', youtube_url: youtubeUrl || '', instagram_reel_url: reelUrl || '', spotify_url: spotifyUrl || '', age_rights_accepted: true, terms_accepted: true, terms_version: SUBMISSION_TERMS_VERSION }, [{ kind: 'cover', file: optimizedCover }, { kind: 'audio', file: clipFile }]);
+      await uploadSubmission('music', { title: title.trim(), artist: artistCredit, collaborators: JSON.stringify(featuredArtists.map(({ name, instagram_username }) => ({ name: name.trim(), instagram_username: normalizeInstagram(instagram_username) || '' }))), instagram_username: username || '', youtube_url: youtubeUrl || '', instagram_reel_url: reelUrl || '', spotify_url: spotifyUrl || '', ...submissionAcceptance(locale) }, [{ kind: 'cover', file: optimizedCover }, { kind: 'audio', file: clipFile }]);
       setSubmitted(true); setCover(null); setAudio(null); setTitle(''); setArtist(''); setFeaturedArtists([]); nextFeaturedArtistId.current = 0; setInstagram(''); setYoutube(''); setReel(''); setSpotify(''); setConsentAccepted(false); setTermsAccepted(false); toast.success(copy.received);
     } catch (error) { toast.error(text.uploadError, { description: error instanceof Error ? error.message : undefined }); }
     finally { submitting.current = false; setLoading(false); }
@@ -239,7 +239,7 @@ export default function InviaBrano() {
       <section className="music-studio-send">
         <label><input type="checkbox" required checked={consentAccepted} onChange={event => setConsentAccepted(event.target.checked)} disabled={loading} /><span>{consentCopy.music}</span></label>
         <label className="music-studio-terms-label"><input type="checkbox" required checked={termsAccepted} onChange={event => setTermsAccepted(event.target.checked)} disabled={loading} /><span>{consentCopy.termsAcceptance}</span></label>
-        <p><Link to="/termini" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">{consentCopy.termsLink}</Link></p>
+        <p><Link to="/termini" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">{consentCopy.termsLink}</Link>{' · '}<Link to="/regolamento" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">{consentCopy.rulesLink}</Link></p>
         <p>{copy.review}</p>
         <button type="submit" className="submit-primary-button" disabled={loading || !cover || !clipFile || invalidSocial || invalidArtistCredit || missingFeaturedArtistName || invalidFeaturedInstagram}>{loading ? <LoaderCircle size={17} className="animate-spin" /> : <ArrowUpRight size={17} />}{loading ? copy.sending : copy.send}</button>{loading && <div className="music-submit-progress" aria-busy="true">
         <div className="music-submit-progress-spinner" aria-hidden="true"><svg className="music-submit-progress-ring" viewBox="0 0 48 48"><circle className="music-submit-progress-track" cx="24" cy="24" r="20" /><circle className="music-submit-progress-indicator" cx="24" cy="24" r="20" /></svg><Music2 className="music-submit-progress-icon" size={16} /></div>

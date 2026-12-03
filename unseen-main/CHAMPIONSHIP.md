@@ -38,12 +38,28 @@ Le pagine aggiornano i dati ogni 60 secondi in primo piano, al ritorno alla sche
 - **Contenuti**: fotografie/brani, da revisionare/approvati/rifiutati, ricerca e pagine da 20. Anteprime dei file R2 privati, approvazione/rifiuto e azioni di eliminazione secondarie.
 - **Galleria**: vincitori pubblicati automaticamente, senza assegnazioni manuali dei premi. La galleria musicale pubblica riutilizza il giradischi e il player della demo, alimentati esclusivamente dai vincitori reali di `championship_gallery`: copertina, estratto audio, artista, link e mese effettivo del campionato. Il messaggio di attesa resta visibile finché non viene pubblicato il primo vincitore; i brani dimostrativi restano nella demo privata. L’elenco si aggiorna periodicamente mentre la pagina è aperta, rispettando cache e disponibilità del servizio. I link `/gallery?tipo=musica&vinile=ID` aprono il disco selezionato. La scelta Fotografia/Musica mantiene la stessa intestazione e lo stesso ordine in entrambe le sezioni.
 - **Community**: utenti e votanti, con ricerca per email anche parziale, senza distinzione tra maiuscole e minuscole, e pagine da 100. La ricerca comprende tutto l'elenco e aggiorna il totale dei risultati; resta attiva passando da Utenti a Votanti e si azzera con Cancella ricerca. Il riepilogo usa conteggi dal server senza scaricare tutti gli utenti o tutte le opere.
+- **Accettazioni**: registro riservato agli admin, con ricerca per email, opera, ID o versione e pagine da 50. Mostra l'accettazione con secondi e fuso Europa/Roma, il timestamp UTC originale, la lingua, le versioni di Termini, Privacy e Regolamento e la distinzione tra invio avviato e opera ricevuta. I dettagli includono le dichiarazioni confermate, i documenti archiviati, le impronte SHA-256 e una ricevuta JSON scaricabile. Non vengono ricostruite accettazioni storiche mancanti.
 
 I controlli e i dati admin sono caricati solo dopo la verifica del ruolo sul server. L'uscita dall'account svuota la cache admin. I vecchi pannelli di arena e arena finale non fanno parte della nuova dashboard.
 
 `get_admin_community` include i voti nuovi e quelli delle precedenti modalità, con pagine da 100 account/votanti. Il registro del singolo duello è disponibile nella scheda Campionati.
 
 ## Migrazione, verifica e pubblicazione
+
+Il registro delle accettazioni usa soltanto nuove tabelle e nuove funzioni: `submission_consents` (se assente), `legal_document_versions`, `submission_consent_releases` e `submission_consent_events`. Nessun record preesistente viene aggiornato o copiato come nuova accettazione. I wrapper delle operazioni R2 registrano accettazione e completamento nella stessa transazione delle rispettive operazioni. I tentativi ripetuti non riscrivono le prime ricevute. Le righe di eventi, rilasci e documenti non sono aggiornabili o eliminabili dai ruoli dell'applicazione; la cancellazione account mantiene le ricevute e anonimizza il collegamento già previsto nella tabella delle accettazioni.
+
+Le versioni sono definite in `src/lib/submission-terms.ts`. Il testo dei Termini/Privacy pubblicato proviene da `src/content/terms-document.ts`; il Regolamento archiviato proviene dalle cinque traduzioni correnti. Per cambiare un documento o una dichiarazione occorre pubblicare una nuova versione: lo script rifiuta contenuti diversi sotto la stessa versione. La presa visione della Privacy è distinta dall'accettazione di Termini e Regolamento. Il registro documenta le dichiarazioni ricevute e non costituisce da solo una garanzia di conformità legale.
+
+`npm run build` controlla automaticamente `src/content/legal-versions.json` e blocca una pubblicazione se testo e versioni non corrispondono alle copie archiviate. Dopo un aggiornamento legittimo dei documenti, incrementare le versioni e usare `node scripts/setup-submission-consent-register.mjs --archive-documents` prima della build e della pubblicazione della funzione.
+
+```powershell
+node scripts/setup-submission-consent-register.mjs --rehearse
+node scripts/setup-submission-consent-register.mjs --apply
+node scripts/setup-submission-consent-register.mjs --deploy-function
+node scripts/setup-submission-consent-register.mjs --verify
+```
+
+La prova SQL viene annullata integralmente. L'applicazione confronta conteggi e impronte di tutte le tabelle pubbliche preesistenti nella stessa transazione e annulla l'intervento se cambiano. Le copie dei documenti vengono inserite senza sovrascrivere versioni esistenti. I caricamenti avviati con il precedente modulo possono terminare senza ricevere accettazioni inventate; per un nuovo invio occorre confermare i documenti correnti.
 
 ```powershell
 node scripts/setup-championship-planning.mjs --rehearse

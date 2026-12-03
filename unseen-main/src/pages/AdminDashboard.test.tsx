@@ -11,6 +11,7 @@ vi.mock('@/components/ChampionshipAdminManager', () => ({ default: () => <p>Cham
 vi.mock('@/components/admin/AdminSubmissions', () => ({ default: function ReviewPanel({ initialKind }: { initialKind: string }) { const [search, setSearch] = useState(''); return <div><p>Review {initialKind}</p><input aria-label="Cerca candidature" value={search} onChange={event => setSearch(event.target.value)} /></div>; } }));
 vi.mock('@/components/admin/AdminGallery', () => ({ default: () => <p>Gallery panel</p> }));
 vi.mock('@/components/admin/AdminCommunity', () => ({ default: () => <p>Community panel</p> }));
+vi.mock('@/components/admin/AdminSubmissionConsents', () => ({ default: () => <p>Acceptance register panel</p> }));
 beforeEach(() => { vi.clearAllMocks(); mocks.getUser.mockResolvedValue({ data: { user: { id: 'admin', email: 'admin@example.test' } }, error: null }); mocks.rpc.mockResolvedValue({ data: true, error: null }); mocks.onChange.mockReturnValue({ data: { subscription: { unsubscribe: mocks.unsubscribe } } }); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 function mount() { return render(<MemoryRouter initialEntries={['/admin']}><Routes><Route path="/admin" element={<AdminDashboard />} /><Route path="/" element={<p>Public home</p>} /><Route path="/auth" element={<p>Login</p>} /></Routes></MemoryRouter>); }
@@ -29,6 +30,8 @@ describe('dashboard access and navigation', () => {
     expect(screen.getByText('Gallery panel')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Community Utenti/ }));
     expect(screen.getByText('Community panel')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Accettazioni Versioni/ }));
+    expect(screen.getByText('Acceptance register panel')).toBeInTheDocument();
     expect(screen.queryByText(/arena finale/i)).not.toBeInTheDocument();
     act(() => mocks.onChange.mock.calls[0][0]('SIGNED_OUT', null));
     await screen.findByText('Login'); expect(mocks.remove).toHaveBeenCalledWith({ queryKey: ['admin'] });
