@@ -27,6 +27,21 @@
   background: #00000014;
 }
 .champ-image-lock>svg { flex-shrink: 0; }
+.champ-image-wordmark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-left: .18em;
+  font-family: var(--font-display, sans-serif);
+  font-size: clamp(16px, 2vw, 25px);
+  font-weight: 600;
+  letter-spacing: .18em;
+  color: #ffffff0f;
+  text-shadow: -.5px -.5px 1.5px #ffffff18, .8px .8px 2.5px #00000052;
+  pointer-events: none;
+  user-select: none;
+}
 .champ-image-lock.is-compact { padding: 0; align-items: center; justify-content: center; }
 .champ-participants-note {
   margin-top: 6px;

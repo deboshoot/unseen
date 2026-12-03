@@ -15,6 +15,7 @@ export default function ChampionshipEntryImage({ src, alt, locked, compact = fal
       aria-hidden={locked || undefined} loading="lazy" draggable={locked ? false : undefined}
       className={locked ? 'champ-image-locked' : undefined} />}
     {locked && <span className={`champ-image-lock${compact ? ' is-compact' : ''}`} role="img" aria-label={copy.hiddenPhoto} title={copy.revealPhoto}>
+      {!compact && <span className="champ-image-wordmark" aria-hidden="true">UNSEEN</span>}
       <LockKeyhole size={compact ? 12 : 16} strokeWidth={1.3} aria-hidden="true" />
     </span>}
   </>;
