@@ -20,6 +20,10 @@ const Submit = () => {
   const isMusic = params.get("tipo") === "musica";
   const hasSelection = params.get("tipo") === "musica" || params.get("tipo") === "foto";
   const choiceCopy = submitChoiceCopy[locale];
+  const choices = [
+    { type: "foto", title: choiceCopy.photography, description: choiceCopy.photoDescription },
+    { type: "musica", title: choiceCopy.music, description: choiceCopy.musicDescription },
+  ] as const;
 
   useEffect(() => {
     if (!hasSelection || !shouldScrollToForm.current) return;
@@ -37,47 +41,22 @@ const Submit = () => {
       <div className="relative z-10 mx-auto max-w-6xl">
         {!hasSelection ? (
           <section className="submit-choice" aria-labelledby="submit-choice-title">
-            <motion.div
-              className="submit-choice-heading"
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <p className="music-studio-badge"><span />UNSEEN / OPEN CALL</p>
+            <header className="submit-choice-heading">
+              <p className="music-studio-badge"><span aria-hidden="true" />UNSEEN / OPEN CALL</p>
               <h1 id="submit-choice-title">{choiceCopy.heading}</h1>
               <p>{choiceCopy.intro}</p>
-            </motion.div>
+            </header>
             <div className="submit-choice-options">
-              <motion.button
-                type="button"
-                className="submit-choice-card"
-                onClick={() => chooseType("foto")}
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <span className="submit-choice-icon"><Camera size={23} strokeWidth={1.5} /></span>
-                <span className="submit-choice-card-copy">
-                  <strong>{choiceCopy.photography}</strong>
-                  <span>{choiceCopy.photoDescription}</span>
-                </span>
-                <span className="submit-choice-action">{choiceCopy.continue}<ArrowUpRight size={17} /></span>
-              </motion.button>
-              <motion.button
-                type="button"
-                className="submit-choice-card"
-                onClick={() => chooseType("musica")}
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <span className="submit-choice-icon"><Music2 size={23} strokeWidth={1.5} /></span>
-                <span className="submit-choice-card-copy">
-                  <strong>{choiceCopy.music}</strong>
-                  <span>{choiceCopy.musicDescription}</span>
-                </span>
-                <span className="submit-choice-action">{choiceCopy.continue}<ArrowUpRight size={17} /></span>
-              </motion.button>
+              {choices.map(({ type, title, description }) => (
+                <button key={type} type="button" className="submit-choice-option" onClick={() => chooseType(type)}
+                  aria-labelledby={`submit-choice-${type}`} aria-describedby={`submit-choice-${type}-description`}>
+                  <span className="submit-choice-copy">
+                    <strong id={`submit-choice-${type}`}>{title}</strong>
+                    <span id={`submit-choice-${type}-description`}>{description}</span>
+                  </span>
+                  <ArrowUpRight className="submit-choice-arrow" size={24} strokeWidth={1.5} aria-hidden="true" />
+                </button>
+              ))}
             </div>
           </section>
         ) : (
