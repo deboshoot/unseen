@@ -3,10 +3,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowUpRight, Camera, Music2, Trophy, X } from 'lucide-react';
 import { supabase } from '@/supabaseClient';
 import { useChampionship } from '@/hooks/useChampionship';
-import { arenaPath, currentMatch, type Championship as ChampionshipType, type ChampionshipKind } from '@/lib/championship';
+import { arenaPath, currentMatch, revealedChampionshipEntries, type Championship as ChampionshipType, type ChampionshipKind } from '@/lib/championship';
 import { championshipCopy } from '@/i18n/championship-copy';
 import { useI18n } from '@/i18n/I18nProvider';
 import ChampionshipBracket from '@/components/ChampionshipBracket';
+import ChampionshipEntryImage from '@/components/ChampionshipEntryImage';
 import { isServiceRestricted } from '@/lib/service-availability';
 import '@/championship.css';
 import RecoveryNotice from '@/components/RecoveryNotice';
@@ -33,6 +34,7 @@ export default function Championship() {
   const championship = data?.championship;
   const published = championship && championship.status !== 'scheduled' && Date.parse(championship.start_at) <= now;
   const live = data ? currentMatch(data, now) : null;
+  const revealed = revealedChampionshipEntries(data, now);
   const finished = data?.matches.filter(match => match.winner_id).length ?? 0;
   const winner = data?.entries.find(entry => entry.id === championship?.winner_id);
   const eliminated = new Set(data?.matches.filter(match => match.winner_id).map(match => match.entry_1_id === match.winner_id ? match.entry_2_id : match.entry_1_id));
@@ -59,7 +61,7 @@ export default function Championship() {
         <div className="champ-board-heading"><h2>{copy.bracket}</h2><span>{copy.scroll}</span></div>
         <ChampionshipBracket data={published ? data : undefined} kind={kind} now={now} />
         <div className="champ-rule"><p>{copy.duration}</p><p>{copy.tieRule}</p></div>
-        {published && data?.entries.length > 0 && <section className="champ-participants"><h2>16 {copy.participants}</h2><div>{data.entries.map(entry => <article key={entry.id} className={eliminated.has(entry.id) ? 'is-lost' : ''}><div><RecoveryImage recovery={Boolean(data.recoveryAt)} src={entry.image_url} alt={entry.title} loading="lazy" />{eliminated.has(entry.id) && <X aria-label={copy.lost} size={38} />}</div><span>#{entry.seed} · {entry.artist}</span><h3>{entry.title}</h3></article>)}</div></section>}
+        {published && data?.entries.length > 0 && <section className="champ-participants"><h2>16 {copy.participants}</h2>{data.entries.some(entry => !revealed.has(entry.id)) && <p className="champ-participants-note">{kind === 'music' ? copy.musicRevealNote : copy.photoRevealNote}</p>}<div>{data.entries.map(entry => <article key={entry.id} className={eliminated.has(entry.id) ? 'is-lost' : ''}><div><ChampionshipEntryImage recovery={Boolean(data.recoveryAt)} src={entry.image_url} alt={entry.title} locked={!revealed.has(entry.id)} />{eliminated.has(entry.id) && <X aria-label={copy.lost} size={38} />}</div><span>#{entry.seed} · {entry.artist}</span><h3>{entry.title}</h3></article>)}</div></section>}
       </>}
       {history.length > 1 && <label className="champ-history">{copy.history}<select value={id || championship?.id || ''} onChange={event => setParams({ tipo: kind === 'music' ? 'musica' : 'foto', id: event.target.value })}>{history.map(item => <option key={item.id} value={item.id}>{item.name} · {copy[item.status]}</option>)}</select></label>}
     </div>

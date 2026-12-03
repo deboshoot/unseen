@@ -15,6 +15,9 @@ const it = {
   history: 'Campionati precedenti', progress: 'duelli conclusi', scroll: 'Scorri il tabellone per seguire tutti i turni →',
   match: 'duello', matches: 'duelli', participants: 'partecipanti', slot: 'Posizione',
   secretVotes: 'Vota per vedere le percentuali',
+  hiddenPhoto: 'Anteprima bloccata: si rivela al suo turno', revealPhoto: 'Si rivela al suo turno',
+  photoRevealNote: 'Le foto si svelano al loro turno.',
+  musicRevealNote: 'Le copertine si svelano al loro turno.',
   serviceUnavailable: 'I duelli e il voto sono temporaneamente indisponibili. I voti già registrati sono conservati. Riprova più tardi.',
 };
 type Copy = typeof it;
@@ -24,8 +27,8 @@ const fr: Copy = { ...en, secretVotes: "Votez pour voir les pourcentages", match
 const de: Copy = { ...en, secretVotes: "Abstimmen, um die Prozente zu sehen", match: 'Duell', matches: 'Duelle', participants: 'Teilnehmer', slot: 'Position', title: 'Meisterschaft', photo: 'Fotografie', music: 'Musik', intro: '16 Teilnehmer. 15 Duelle. 30 Tage. Das Publikum entscheidet, wer weiterkommt.', rounds: ['Achtelfinale', 'Viertelfinale', 'Halbfinale', 'Finale'], champion: 'Sieger', bracket: 'Turnierbaum', vote: 'Für dieses Werk stimmen', voted: 'Stimme gespeichert', login: 'Zum Abstimmen anmelden', empty: 'Die nächste Meisterschaft wird vorbereitet.', tieRule: 'Bei Gleichstand, auch ohne Stimmen, gewinnt die bessere Startposition: #1 vor #2.', duration: 'Jedes Duell dauert 48 Stunden. Ein Duell nach dem anderen, ohne Pause.', scheduled: 'Geplant', running: 'Läuft', completed: 'Beendet', cancelled: 'Abgebrochen', starts: 'Start', ends: 'Finalende', lost: 'Ausgeschieden', qualified: 'Weiter', live: 'Im Duell', view: 'Duell öffnen', remaining: 'Verbleibende Zeit', waiting: 'Sieger von Duell', votes: 'Stimmen', seed: 'Startposition' };
 export const championshipCopy: Record<Locale, Copy> = {
   it,
-  en: { ...en, serviceUnavailable: 'Duels and voting are temporarily unavailable. Previously recorded votes are preserved. Please try again later.' },
-  es: { ...es, serviceUnavailable: 'Los duelos y la votación no están disponibles temporalmente. Los votos ya registrados se conservan. Vuelve a intentarlo más tarde.' },
-  fr: { ...fr, serviceUnavailable: 'Les duels et le vote sont temporairement indisponibles. Les votes déjà enregistrés sont conservés. Réessayez plus tard.' },
-  de: { ...de, serviceUnavailable: 'Duelle und Abstimmungen sind vorübergehend nicht verfügbar. Bereits gespeicherte Stimmen bleiben erhalten. Bitte versuche es später erneut.' },
+  en: { ...en, musicRevealNote: 'Covers are revealed when their match begins.', photoRevealNote: 'Photos are revealed when their match begins.', hiddenPhoto: 'Preview locked: revealed when its match begins', revealPhoto: 'Revealed when its match begins', serviceUnavailable: 'Duels and voting are temporarily unavailable. Previously recorded votes are preserved. Please try again later.' },
+  es: { ...es, musicRevealNote: 'Las portadas se revelan en su turno.', photoRevealNote: 'Las fotos se revelan en su turno.', hiddenPhoto: 'Vista previa bloqueada: se revela en su turno', revealPhoto: 'Se revela en su turno', serviceUnavailable: 'Los duelos y la votación no están disponibles temporalmente. Los votos ya registrados se conservan. Vuelve a intentarlo más tarde.' },
+  fr: { ...fr, musicRevealNote: 'Les pochettes se dévoilent à leur tour.', photoRevealNote: 'Les photos se dévoilent à leur tour.', hiddenPhoto: 'Aperçu verrouillé : révélé à son tour', revealPhoto: 'Révélé à son tour', serviceUnavailable: 'Les duels et le vote sont temporairement indisponibles. Les votes déjà enregistrés sont conservés. Réessayez plus tard.' },
+  de: { ...de, musicRevealNote: 'Die Cover werden zu ihrem Duellbeginn enthüllt.', photoRevealNote: 'Die Fotos werden zu ihrem Duellbeginn enthüllt.', hiddenPhoto: 'Vorschau gesperrt: wird zum Duellbeginn enthüllt', revealPhoto: 'Wird zum Duellbeginn enthüllt', serviceUnavailable: 'Duelle und Abstimmungen sind vorübergehend nicht verfügbar. Bereits gespeicherte Stimmen bleiben erhalten. Bitte versuche es später erneut.' },
 };

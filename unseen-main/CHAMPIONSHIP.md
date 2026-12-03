@@ -11,6 +11,7 @@ La modalità principale è un campionato indipendente per fotografia e musica. G
 - I conteggi restano segreti fino alla risoluzione del duello. Il pubblico riceve valori nulli per le sfide non concluse; la lettura e i filtri REST sui contatori sono vietati. Gli admin vedono i conteggi e il registro nella dashboard. Anche un admin che apre la pagina pubblica vede la stessa presentazione senza punteggi in corso.
 - Più voti = qualificazione; in parità, anche senza voti, passa il numero iniziale più basso. Il risultato registra `tie_break=seed` e il tabellone lo segnala.
 - Il calendario viene generato integralmente all'avvio. Tutti i passaggi sono automatici; non occorre scegliere le opere dei turni successivi.
+- Nella griglia pubblica e nelle miniature del tabellone, le anteprime restano sfocate con un piccolo lucchetto fino all'inizio del primo duello dell'opera. Si rivelano automaticamente al proprio turno e rimangono visibili nei turni successivi e nello storico. La dashboard admin conserva le anteprime complete.
 
 ## Database e automatismo
 

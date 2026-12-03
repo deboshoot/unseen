@@ -52,16 +52,18 @@ describe('public championship bracket', () => {
   it('allows scores explicitly in the administrator view', () => {
     const data = championshipFixture(); data.matches[0].votes_1 = 532; data.matches[0].votes_2 = 341;
     data.matches[0].vote_percentages = { slot_1: 61, slot_2: 39 };
-    render(<MemoryRouter><ChampionshipBracket data={data} kind="photo" now={fixtureNow} admin /></MemoryRouter>);
+    const { container } = render(<MemoryRouter><ChampionshipBracket data={data} kind="photo" now={fixtureNow} admin /></MemoryRouter>);
     expect(screen.getByText('532')).toBeInTheDocument();
     expect(screen.getByText('341')).toBeInTheDocument();
     expect(screen.queryByText('61%')).not.toBeInTheDocument();
+    expect(container.querySelectorAll('.champ-image-lock')).toHaveLength(0);
   });
   it('shows 15 scheduled matches, forwards a winner and marks only its losing opponent', () => {
     const data = championshipFixture(); data.matches[0].winner_id = 'entry-2'; data.matches[0].resolved_at = new Date(fixtureNow).toISOString(); data.matches[8].entry_1_id = 'entry-2';
     const { container } = render(<MemoryRouter><ChampionshipBracket data={data} kind="photo" now={fixtureNow + 48 * 3600000} /></MemoryRouter>);
     expect(screen.getAllByRole('link')).toHaveLength(1);
     expect(screen.getAllByText('Work 2')).toHaveLength(2);
+    expect(container.querySelectorAll('.champ-image-lock')).toHaveLength(12);
     expect(container.querySelectorAll('.champ-entry.is-lost')).toHaveLength(1);
     expect(container.querySelector('.champ-entry.is-lost')).toHaveTextContent('Work 1');
     expect(screen.getByRole('link', { name: 'Apri duello 2' })).toHaveClass('is-live');

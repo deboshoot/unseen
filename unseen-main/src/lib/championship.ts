@@ -8,6 +8,14 @@ export type ChampionshipData = { championship: Championship | null; entries: Cha
 export const arenaPath = (kind: ChampionshipKind) => `/arena/${kind === 'music' ? 'musicale' : 'fotografica'}`;
 export const isMatchOpen = (match: ChampionshipMatch, championship: Championship, now: number) => championship.status === 'running' && !match.winner_id && !match.resolved_at && Date.parse(match.start_at) <= now && Date.parse(match.end_at) > now && Boolean(match.entry_1_id && match.entry_2_id);
 export const currentMatch = (data: ChampionshipData, now: number) => data.championship ? data.matches.find(match => isMatchOpen(match, data.championship, now)) : undefined;
+// Reveal an entry at its first duel, then keep it visible in every later round.
+export const revealedChampionshipEntries = (data: ChampionshipData | undefined, now: number): Set<string> => {
+  const championship = data?.championship;
+  if (!championship || championship.status === 'scheduled' || Date.parse(championship.start_at) > now) return new Set();
+  return new Set(data.matches
+    .filter(match => Date.parse(match.start_at) <= now)
+    .flatMap(match => [match.entry_1_id, match.entry_2_id].filter((id): id is string => Boolean(id))));
+};
 export const countdown = (end: string, now: number) => {
   const seconds = Math.max(0, Math.ceil((Date.parse(end) - now) / 1000));
   return [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60].map(value => String(value).padStart(2, '0')).join(' : ');
