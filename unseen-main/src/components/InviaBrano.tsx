@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import MusicRecord from './MusicRecord';
 import AudioClipEditor from './AudioClipEditor';
 import { supabase } from '@/supabaseClient';
-import { musicFileError, AUDIO_FILE_ACCEPT, formatAudioTime, formatArtistCredit, MAX_ARTIST_CREDIT_LENGTH, MAX_FEATURED_ARTISTS, type FeaturedArtist } from '@/lib/music';
+import { musicFileError, AUDIO_FILE_ACCEPT, formatArtistCredit, MAX_ARTIST_CREDIT_LENGTH, MAX_FEATURED_ARTISTS, type FeaturedArtist } from '@/lib/music';
 import { decodeAudioFile, MAX_CLIP_SECONDS, renderAudioClip, type AudioSource } from '@/lib/audio-clip';
 import { isSpotifyAlbumLink, normalizeInstagram, normalizeMusicLink } from '@/lib/music-links';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -158,35 +158,21 @@ export default function InviaBrano() {
     { label: text.reel, value: reel, set: setReel, platform: 'instagram', placeholder: 'https://www.instagram.com/reel/…', invalid: reelUrl === null },
     { label: text.spotify, value: spotify, set: setSpotify, platform: 'spotify', placeholder: 'https://open.spotify.com/track/…', invalid: spotifyUrl === null },
   ];
-  return <motion.form onSubmit={event => void send(event)} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="music-submit-form music-studio-form">
-    <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1, duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="music-studio-fields">
+  return <motion.form onSubmit={event => void send(event)} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="music-submit-form music-studio-form music-studio-fields">
       <section className="music-studio-section">
         <div className="music-studio-section-heading"><span>01</span><div><h2>{text.stepFiles}</h2><p>{text.filesHint}</p></div></div>
         <div className="music-studio-uploads">{(['cover', 'audio'] as const).map(kind => {
           const file = kind === 'cover' ? cover : audio;
           const isCover = kind === 'cover';
-          return <label key={kind} className={`music-studio-upload music-studio-upload-${kind}${file ? ' has-file' : ''}`}>
-            <div className={`music-studio-upload-visual${file ? ' is-loaded' : ''}`} aria-hidden="true">
-              {isCover && coverUrl
-                ? <img src={coverUrl} alt="" />
-                : isCover
-                  ? <div className="music-studio-upload-art-placeholder"><span className="music-studio-art-edition">SOUND SERIES / 01</span><ImagePlus size={30} strokeWidth={1} /><span className="music-studio-art-wordmark">UNSEEN<i /></span></div>
-                  : <div className={`music-studio-audio-art${buffer ? ' is-loaded' : ''}`}>
-                    <div className="music-studio-audio-disc"><Music2 size={25} strokeWidth={1.2} /></div>
-                    <div className="music-studio-audio-bars">{Array.from({ length: 25 }, (_, index) => <i key={index} />)}</div>
-                    <span>{buffer ? formatAudioTime(buffer.duration) : 'MP3  /  WAV  /  M4A'}</span>
-                  </div>}
-              <span className="music-studio-upload-index">{isCover ? '01' : '02'}</span>
-              <span className="music-studio-upload-status">{file ? <><Check size={12} />{text.change}</> : isCover ? 'ARTWORK' : 'SOUND'}</span>
-            </div>
-            <div className="music-studio-upload-content">
-              <div className="music-studio-upload-title">
-                <strong>{isCover ? copy.cover : copy.audio}</strong>
-                <small>{isCover ? 'JPG · PNG · WEBP' : 'MP3 · WAV · M4A'}</small>
-              </div>
-              <p>{file ? file.name : isCover ? copy.coverHint : copy.audioHint}</p>
-              <span className="music-studio-upload-action">{file ? text.change : isCover ? text.pickCover : text.pickAudio}<ArrowUpRight size={14} /></span>
-            </div>
+          return <label key={kind} className={`music-studio-upload${file ? ' has-file' : ''}`}>
+            <span className="music-studio-file-mark" aria-hidden="true">
+              {isCover && coverUrl ? <img src={coverUrl} alt="" /> : isCover ? <ImagePlus size={20} strokeWidth={1.4} /> : <Headphones size={20} strokeWidth={1.4} />}
+            </span>
+            <span className="music-studio-file-copy">
+              <strong>{isCover ? copy.cover : copy.audio}</strong>
+              <small>{file ? file.name : isCover ? copy.coverHint : copy.audioHint}</small>
+            </span>
+            <span className="music-studio-file-action">{file ? text.change : isCover ? text.pickCover : text.pickAudio}<ArrowUpRight size={16} aria-hidden="true" /></span>
             <input className="sr-only" aria-label={isCover ? copy.cover : copy.audio} type="file" accept={isCover ? 'image/jpeg,image/png,image/webp' : AUDIO_FILE_ACCEPT} onClick={handleFilePickerClick} onChange={event => { selectFile(event.target.files?.[0], kind); event.target.value = ''; }} disabled={loading} />
           </label>;
         })}</div>
@@ -194,6 +180,21 @@ export default function InviaBrano() {
         {decodeError && <p role="alert" className="music-studio-error">{decodeError}</p>}
         {buffer && <AudioClipEditor buffer={buffer} start={start} end={end} onChange={(from, to) => { setStart(from); setEnd(to); }} clipUrl={clipFile ? audioUrl : ''} activeId={activeId} onActiveChange={setActiveId} disabled={loading} />}
       </section>
+      <aside className="music-studio-preview" aria-label={text.previewBadge}>
+        <div className="music-studio-preview-heading"><span>{text.previewBadge}</span><span>{text.maxClip}</span></div>
+        {coverUrl ? (
+          <MusicRecord key={audioUrl || 'cover-only'} track={{ id: 'submission-preview', title: title || copy.title, artist: formatArtistCredit(artist.trim() || copy.artist, featuredArtists.map(feature => feature.name)), collaborators: featuredArtists.map(({ name, instagram_username }) => ({ name, instagram_username: normalizeInstagram(instagram_username) || '' })), cover_url: coverUrl, audio_url: clipFile ? audioUrl : '', instagram_username: username, youtube_url: youtubeUrl, instagram_reel_url: reelUrl, spotify_url: spotifyUrl }} activeId={activeId} onActiveChange={setActiveId} />
+        ) : (
+          <div className="music-studio-empty">
+            <div className="music-studio-empty-art" aria-hidden="true">
+              <div className="music-studio-empty-disc" />
+              <div className="music-studio-empty-jacket"><ImagePlus size={27} strokeWidth={1.2} /></div>
+            </div>
+            <p>{text.previewHint}</p>
+          </div>
+        )}
+        <div className="music-studio-preview-note"><ShieldCheck size={18} /><div><strong>{text.ready}</strong><p>{text.summary}</p></div></div>
+      </aside>
       <section className="music-studio-section music-studio-identity-section">
         <div className="music-studio-section-heading"><span>02</span><div><h2>{text.stepDetails}</h2><p>{text.identityHint}</p></div></div>
         <div className="music-studio-identity"><label><span>{copy.title} *</span><input value={title} onChange={event => setTitle(event.target.value)} maxLength={120} required disabled={loading} placeholder={copy.title} /></label><label><span>{copy.artist} *</span><input value={artist} onChange={event => setArtist(event.target.value)} maxLength={MAX_ARTIST_CREDIT_LENGTH} required disabled={loading} placeholder={copy.artist} aria-invalid={invalidArtistCredit} aria-describedby={invalidArtistCredit ? artistCreditErrorId : undefined} /></label></div>
@@ -246,10 +247,5 @@ export default function InviaBrano() {
         <div className="music-submit-progress-copy" role="status" aria-live="polite"><strong>{text.uploading}</strong><p>{text.uploadingHint}</p></div>
         <div className="music-submit-progress-timer"><span>{text.elapsed}</span><strong role="timer" aria-label={text.elapsedTime(elapsedSeconds)}>{`${String(Math.floor(elapsedSeconds / 60)).padStart(2, '0')}:${String(elapsedSeconds % 60).padStart(2, '0')}`}</strong></div>
       </div>}<p className="music-studio-privacy"><ShieldCheck size={13} />{text.privacy}</p></section>
-    </motion.div>
-    <motion.aside initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2, duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="music-studio-preview"><div className="music-studio-preview-heading"><span>{text.previewBadge}</span><span>{text.maxClip}</span></div>
-      {coverUrl ? <MusicRecord key={audioUrl || 'cover-only'} track={{ id: 'submission-preview', title: title || copy.title, artist: formatArtistCredit(artist.trim() || copy.artist, featuredArtists.map(feature => feature.name)), collaborators: featuredArtists.map(({ name, instagram_username }) => ({ name, instagram_username: normalizeInstagram(instagram_username) || '' })), cover_url: coverUrl, audio_url: clipFile ? audioUrl : '', instagram_username: username, youtube_url: youtubeUrl, instagram_reel_url: reelUrl, spotify_url: spotifyUrl }} activeId={activeId} onActiveChange={setActiveId} /> : <div className="music-studio-empty"><div className="music-studio-empty-art" aria-hidden="true"><div className="music-studio-empty-disc" /><div className="music-studio-empty-sleeve"><Music2 size={35} strokeWidth={1} /><strong>YOUR<br />NEXT SOUND.</strong><span>UNSEEN / SOUND SERIES</span></div></div><p>{text.previewHint}</p></div>}
-      <div className="music-studio-preview-note"><ShieldCheck size={18} /><div><strong>{text.ready}</strong><p>{text.summary}</p></div></div>
-    </motion.aside>
   </motion.form>;
 }

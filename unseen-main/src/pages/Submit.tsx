@@ -9,6 +9,7 @@ import { musicCopy } from "@/i18n/music-copy";
 import { musicSubmitCopy } from '@/i18n/music-submit-copy';
 import { submitChoiceCopy } from "@/i18n/submit-choice-copy";
 import '@/music-submit.css';
+import '@/submit-forms.css';
 
 const Submit = () => {
   const { t, locale } = useI18n();
@@ -73,11 +74,6 @@ const Submit = () => {
           <p className="mx-auto mt-5 max-w-xl font-body text-sm leading-7 text-muted-foreground sm:text-base">
             {isMusic ? studioCopy.intro : t("submit.subtitle")}
           </p>
-          <div className="submit-heading-meta mt-7">
-            <span>{isMusic ? studioCopy.maxClip : "La tua fotografia, al centro"}</span>
-            <i aria-hidden="true" />
-            <span>{isMusic ? "01 — 03" : "01 — 02"}</span>
-          </div>
         </motion.div>
 
         <div className="submit-type-switch mb-8" role="group" aria-label={copy.choose}>

@@ -37,6 +37,18 @@ describe('photo submissions', () => {
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith('/auth?redirect=%2Fsubmit'));
   });
 
+  it('applies the same login requirement to dropped photos as to the file picker', async () => {
+    render(<InviaOpera />);
+    const file = new File(['photo'], 'photo.png', { type: 'image/png' });
+    const picker = screen.getByLabelText('submit.upload').closest('label')!;
+
+    await waitFor(() => expect(mocks.getSession).toHaveBeenCalled());
+    fireEvent.drop(picker, { dataTransfer: { files: [file] } });
+
+    expect(mocks.navigate).toHaveBeenCalledWith('/auth?redirect=%2Fsubmit');
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
   it('requires age and rights consent before uploading a photo', async () => {
     vi.stubGlobal('URL', class extends URL {
       static createObjectURL(file: File) { return `blob:preview/${file.name}`; }

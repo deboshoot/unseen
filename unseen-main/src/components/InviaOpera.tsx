@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { supabase } from '../supabaseClient'; 
-import { Check, FileImage, LoaderCircle, UploadCloud, X } from 'lucide-react';
+import { ArrowUpRight, Check, LoaderCircle, X } from 'lucide-react';
 import { getInstagramProfile } from '@/lib/instagram';
 import { useI18n } from '@/i18n/I18nProvider';
 import { optimizeImage } from '@/lib/optimize-image';
@@ -15,6 +15,7 @@ export default function InviaOpera() {
   const { t, locale } = useI18n();
   const consentCopy = submissionConsentCopy[locale];
   const navigate = useNavigate();
+  const fieldId = useId();
   const submitting = useRef(false);
   const [hasSession, setHasSession] = useState<boolean | null>(null);
   const [titolo, setTitolo] = useState('');
@@ -36,15 +37,15 @@ export default function InviaOpera() {
     return () => { active = false; };
   }, []);
 
-  const handleFilePickerClick = (event: React.MouseEvent<HTMLInputElement>) => {
-    if (hasSession === true) return;
-    event.preventDefault();
+  const canAttachPhoto = () => {
+    if (hasSession === true) return true;
     if (hasSession === false) {
       toast.info('Accedi o registrati per allegare una fotografia.');
       navigate(`/auth?redirect=${encodeURIComponent('/submit')}`);
     } else {
       toast.info('Verifica dell’accesso in corso. Riprova tra un istante.');
     }
+    return false;
   };
 
   const clearSelection = () => {
@@ -53,10 +54,7 @@ export default function InviaOpera() {
     setPreviewUrl(null);
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0];
-    if (!selectedFile) return;
-
+  const selectPhoto = (selectedFile: File) => {
     // File validation: max 5MB
     if (selectedFile.size > 5 * 1024 * 1024) {
       toast.error(t('submit.fileTooLarge'), {
@@ -165,32 +163,41 @@ export default function InviaOpera() {
         transition={{ delay: 0.1, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         className="flex flex-col"
       >
-        <div className="submit-upload-panel flex min-h-[430px] flex-1 flex-col overflow-hidden rounded-2xl border border-border/70 p-4 shadow-2xl sm:p-6">
+        <div className="submit-photo-stage">
           {previewUrl ? (
-            <div className="relative w-full h-full flex flex-col">
-              <div className="mb-4 flex items-center justify-between px-1">
-                <span className="inline-flex items-center gap-2 font-body text-[10px] font-semibold uppercase tracking-[0.2em] text-primary"><FileImage size={14} /> Anteprima</span>
+            <div className="submit-photo-preview">
+              <div className="submit-photo-preview-heading">
+                <span className="font-body text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">Anteprima</span>
                 <span className="font-body text-[10px] uppercase tracking-[0.15em] text-muted-foreground">Pronta per l'invio</span>
               </div>
-              <img src={previewUrl} className="h-full min-h-[330px] w-full rounded-xl object-cover" alt={t('submit.preview')} />
+              <img src={previewUrl} alt={t('submit.preview')} />
               <button 
                 type="button"
                 onClick={clearSelection} 
                 aria-label="Rimuovi fotografia selezionata"
-                className="absolute right-3 top-12 rounded-full border border-white/20 bg-black/60 p-2.5 backdrop-blur-md transition-all hover:bg-white/20"
+                className="submit-photo-remove"
               >
                 <X size={18} className="text-white"/>
               </button>
             </div>
           ) : (
-            <label className="submit-dropzone flex h-full min-h-[390px] w-full cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border/80 px-6 text-center transition-all hover:border-primary/60 hover:bg-primary/[0.04]">
-              <div className="mb-5 rounded-full border border-primary/25 bg-primary/10 p-5">
-                <UploadCloud className="text-primary" size={32} />
-              </div>
-              <span className="font-display text-xl font-semibold text-foreground">{t('submit.upload')}</span>
-              <p className="mt-3 max-w-xs font-body text-sm leading-6 text-muted-foreground">Trascina qui la tua immagine o selezionala dal dispositivo.</p>
-              <span className="mt-6 rounded-full border border-border/70 px-4 py-2 font-body text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{t('submit.formats')} · max 5 MB</span>
-              <input type="file" className="hidden" onClick={handleFilePickerClick} onChange={handleFileChange} accept="image/*" />
+            <label className="submit-photo-picker"
+              onDragOver={event => event.preventDefault()}
+              onDrop={event => {
+                event.preventDefault();
+                const droppedPhoto = event.dataTransfer.files[0];
+                if (droppedPhoto && canAttachPhoto()) selectPhoto(droppedPhoto);
+              }}>
+              <ArrowUpRight className="submit-photo-picker-arrow" size={23} strokeWidth={1.5} aria-hidden="true" />
+              <span className="submit-photo-picker-title">{t('submit.upload')}</span>
+              <span className="submit-photo-picker-hint">Trascina qui la tua immagine o selezionala dal dispositivo.</span>
+              <span className="submit-photo-picker-format">{t('submit.formats')} · max 5 MB</span>
+              <input type="file" className="sr-only" aria-label={t('submit.upload')} accept="image/jpeg,image/png,image/webp"
+                onClick={event => { if (!canAttachPhoto()) event.preventDefault(); }}
+                onChange={event => {
+                  const pickedPhoto = event.target.files?.[0];
+                  if (pickedPhoto) selectPhoto(pickedPhoto);
+                }} />
             </label>
           )}
         </div>
@@ -202,16 +209,17 @@ export default function InviaOpera() {
         transition={{ delay: 0.2, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         className="flex flex-col"
       >
-        <div className="submit-details-panel flex flex-1 flex-col justify-center space-y-6 rounded-2xl border border-border/70 p-6 shadow-2xl sm:p-8">
-          <div className="mb-7 border-b border-border/60 pb-6">
+        <div className="submit-photo-details">
+          <div>
             <p className="font-body text-[10px] font-semibold uppercase tracking-[0.25em] text-primary">Scheda dell'opera</p>
             <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight text-foreground">Raccontaci cosa hai visto.</h2>
             <p className="submit-form-intro mt-2">Titolo, autore e una storia breve aiutano la fotografia a farsi ricordare.</p>
           </div>
           
           <div className="space-y-2">
-            <label className="submit-form-label">{t('submit.titleLabel')}</label>
+            <label className="submit-form-label" htmlFor={`${fieldId}-title`}>{t('submit.titleLabel')}</label>
             <input 
+              id={`${fieldId}-title`}
               type="text" 
               className="submit-field w-full rounded-xl border border-border bg-background/60 px-5 py-4 text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary/60 focus:bg-background" 
               value={titolo} 
@@ -223,8 +231,9 @@ export default function InviaOpera() {
           </div>
 
           <div className="space-y-2">
-            <label className="submit-form-label">{t('submit.author')}</label>
+            <label className="submit-form-label" htmlFor={`${fieldId}-author`}>{t('submit.author')}</label>
             <input 
+              id={`${fieldId}-author`}
               type="text" 
               className="submit-field w-full rounded-xl border border-border bg-background/60 px-5 py-4 text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary/60 focus:bg-background" 
               value={autore} 
@@ -236,8 +245,9 @@ export default function InviaOpera() {
           </div>
 
           <div className="space-y-2">
-            <label className="submit-form-label">{t('submit.story')}</label>
+            <label className="submit-form-label" htmlFor={`${fieldId}-story`}>{t('submit.story')}</label>
             <textarea 
+              id={`${fieldId}-story`}
               className="submit-field h-32 w-full resize-none rounded-xl border border-border bg-background/60 px-5 py-4 text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary/60 focus:bg-background" 
               value={storia} 
               maxLength={1500}
@@ -247,8 +257,9 @@ export default function InviaOpera() {
           </div>
 
           <div className="space-y-2">
-            <label className="submit-form-label">{t('submit.instagram')}</label>
+            <label className="submit-form-label" htmlFor={`${fieldId}-instagram`}>{t('submit.instagram')}</label>
             <input 
+              id={`${fieldId}-instagram`}
               type="text" 
               className="submit-field w-full rounded-xl border border-border bg-background/60 px-5 py-4 text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary/60 focus:bg-background" 
               value={social} 
