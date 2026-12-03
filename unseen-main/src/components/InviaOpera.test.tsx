@@ -52,16 +52,16 @@ describe('photo submissions', () => {
     });
 
     const form = container.querySelector('form')!;
-    const consent = screen.getByRole('checkbox', { name: /più di 16 anni/ });
+    const consent = screen.getByRole('checkbox', { name: /almeno 16 anni/ });
     const terms = screen.getByRole('checkbox', { name: /Termini di servizio/ });
     expect(consent).toBeRequired();
-    expect(consent).toHaveAccessibleName(/più di 16 anni/);
+    expect(consent).toHaveAccessibleName(/almeno 16 anni/);
     expect(terms).toBeRequired();
     expect(screen.getByRole('link', { name: /Leggi i Termini di servizio/ })).toHaveAttribute('href', '/termini');
 
     fireEvent.submit(form);
     expect(mocks.upload).not.toHaveBeenCalled();
-    expect(mocks.error).toHaveBeenCalledWith(expect.stringContaining('più di 16 anni'));
+    expect(mocks.error).toHaveBeenCalledWith(expect.stringContaining('almeno 16 anni'));
 
     fireEvent.click(consent);
     fireEvent.submit(form);

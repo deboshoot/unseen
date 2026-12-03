@@ -143,7 +143,7 @@
     "flowEyebrow": "Del primer duelo a la final",
     "flowTitle": "Un recorrido. Un solo campeón.",
     "flowText": "Fotografía y música siguen el mismo cuadro, con obras, votos y ganadores independientes. Cada categoría celebra un único duelo a la vez.",
-    "secretNote": "Los votos son secretos durante el duelo. Los recuentos solo se hacen públicos después de su conclusión.",
+    "secretNote": "Durante el duelo, los porcentajes solo se ven después de votar. Al finalizar son visibles para todos; las páginas públicas no muestran los recuentos exactos.",
     "ctaTitle": "La próxima obra podría ser la tuya.",
     "ctaText": "Envía una fotografía o una canción con su portada.",
     "sendPhoto": "Enviar una fotografía",
@@ -196,7 +196,7 @@
     "articles": [
       {
         "title": "Dos campeonatos independientes",
-        "intro": "UNSEEN organiza campeonatos fotográficos y musicales separados. Participar es gratuito. Inicia sesión para enviar una obra o votar."
+        "intro": "UNSEEN organiza campeonatos independientes de fotografía y música. Participar es gratuito. Accede con Google para enviar una obra o votar. Para enviar una candidatura debes tener al menos 16 años, aceptar los Términos de servicio y leer el Aviso de privacidad."
       },
       {
         "title": "Enviar una fotografía",
@@ -210,8 +210,8 @@
             "text": "Indica título y autor. Puedes añadir una descripción y tu nombre de Instagram con un enlace directo al perfil."
           },
           {
-            "label": "Autoría",
-            "text": "Envía una fotografía de tu autoría y sobre la que tengas los derechos. No se permiten contenidos ofensivos o que vulneren la privacidad o los derechos de otras personas."
+            "label": "Derechos y consentimiento",
+            "text": "Debes ser autor de la fotografía o tener todos los permisos necesarios para enviarla y publicarla, incluido el consentimiento de las personas reconocibles retratadas. No se admiten contenidos ofensivos ni que vulneren la privacidad o los derechos de otras personas."
           }
         ]
       },
@@ -220,7 +220,7 @@
         "rules": [
           {
             "label": "Audio y portada",
-            "text": "Elige un MP3 o WAV de hasta 30 MB y una portada JPG, PNG o WEBP de hasta 5 MB. La portada acompaña al disco en la arena musical."
+            "text": "Elige un archivo de audio MPA, MP3, MP4A, M4A o WAV de hasta 250 MB y una portada JPG, PNG o WEBP de hasta 5 MB. El audio original permanece en tu dispositivo: solo se sube el fragmento seleccionado, de un máximo de 40 segundos."
           },
           {
             "label": "Fragmento en competición",
@@ -232,7 +232,7 @@
           },
           {
             "label": "Derechos",
-            "text": "Debes ser autor de la canción y disponer también de los derechos necesarios sobre la portada. No envíes contenido que vulnere derechos de terceros."
+            "text": "Debes ser autor de la canción y la portada o disponer de todas las licencias, autorizaciones y permisos necesarios para enviarlas y publicarlas, incluidos los relativos a bases, samples, colaboraciones y personas reconocibles en la portada."
           }
         ]
       },
@@ -244,12 +244,12 @@
             "text": "El equipo revisa las candidaturas. Enviar una obra o recibir aprobación no garantiza un puesto en el próximo campeonato."
           },
           {
-            "label": "Dieciséis autores distintos",
-            "text": "Los administradores eligen 16 obras aprobadas por categoría, una por participante en cada campeonato. Ya no se aplica el antiguo límite de una fotografía al mes."
+            "label": "Dieciséis participantes distintos",
+            "text": "Los administradores eligen 16 obras aprobadas por categoría, una por participante en cada campeonato. Puedes enviar varias candidaturas respetando el límite de intentos de subida."
           },
           {
             "label": "Posiciones y duelos",
-            "text": "Las posiciones #1 a #16 se asignan antes del inicio: #1 se enfrenta a #2, #3 a #4, etc. El cuadro programado se puede consultar en Campeonato."
+            "text": "Las posiciones #1 a #16 se asignan antes del inicio: #1 se enfrenta a #2, #3 a #4, etc. El cuadro con los participantes y los duelos se publica al comenzar el campeonato."
           },
           {
             "label": "Envíos repetidos",
@@ -262,7 +262,7 @@
         "rules": [
           {
             "label": "Fecha de inicio",
-            "text": "Los administradores fijan el día y la hora de inicio. Ya no existen fases fijas desde el día 1 o el 15 del mes."
+            "text": "Los administradores fijan el día y la hora de inicio, indicados en Campeonato. Fotografía y música pueden tener calendarios distintos; el inicio no está vinculado a un día fijo del mes."
           },
           {
             "label": "Un duelo cada 48 horas",
@@ -279,15 +279,15 @@
         ]
       },
       {
-        "title": "Voto secreto y clasificación",
+        "title": "Votación y clasificación",
         "rules": [
           {
             "label": "Inicio de sesión y voto único",
             "text": "Inicia sesión y vota durante las 48 horas del duelo. Cada cuenta tiene un solo voto por duelo; un voto registrado no se puede cambiar."
           },
           {
-            "label": "Resultados al final",
-            "text": "El público no ve los recuentos en directo. Los votos aparecen en el cuadro cuando el resultado está cerrado. Los administradores pueden consultar recuentos y registro durante la competición."
+            "label": "Porcentajes y recuentos",
+            "text": "Después de votar puedes ver los porcentajes de ese duelo. Al finalizar son visibles para todos en el cuadro. Las páginas públicas no muestran los recuentos exactos; los administradores pueden consultarlos junto al registro de votos en el panel."
           },
           {
             "label": "Quién avanza",
@@ -307,6 +307,10 @@
             "text": "Campeonato muestra obras, duelos, calendario y resultados cerrados. Los ganadores completan los siguientes bloques; las obras eliminadas se oscurecen y se marcan con una X."
           },
           {
+            "label": "Vistas previas sin spoilers",
+            "text": "Las fotos y portadas permanecen desenfocadas y bloqueadas hasta el inicio del primer duelo de la obra. Se revelan automáticamente en su turno y siguen visibles después, también en las rondas siguientes."
+          },
+          {
             "label": "Un campeón por categoría",
             "text": "El ganador de la final es el campeón de esa competición. Se publica automáticamente en la galería con su fotografía, o su portada y canción."
           },
@@ -316,7 +320,7 @@
           },
           {
             "label": "Archivo",
-            "text": "Las colecciones anteriores siguen disponibles. Los antiguos premios y la Arena de Campeones no son fases del nuevo campeonato."
+            "text": "Las colecciones anteriores están sujetas a los límites de la licencia y a las retiradas previstas en los Términos de servicio. Los antiguos premios y la Arena de Campeones no son fases del campeonato actual."
           }
         ]
       },
@@ -326,9 +330,23 @@
       },
       {
         "title": "Derechos de autor y licencia de uso",
-        "intro": "El autor conserva todos sus derechos. Al subir una foto, concede a Unseen una licencia gratuita y no exclusiva para mostrarla y promocionarla con los créditos, sin venderla ni cederla a terceros sin autorización escrita."
+        "rules": [
+          {
+            "label": "Titularidad",
+            "text": "El autor conserva los derechos y la propiedad de sus fotografías, canciones y portadas. El envío no supone una cesión definitiva de los derechos de autor ni de los másteres."
+          },
+          {
+            "label": "Licencia para la edición",
+            "text": "Para las candidaturas seleccionadas y admitidas, UNSEEN recibe una licencia gratuita y no exclusiva para alojar, mostrar y reproducir fotografías, portadas y fragmentos de audio en el sitio y los canales sociales oficiales, con los créditos, y promocionar esa edición. Se permiten las adaptaciones técnicas necesarias y el uso de los proveedores técnicos necesarios para el servicio."
+          },
+          {
+            "label": "Límites y duración",
+            "text": "La licencia no autoriza la venta de las obras ni una explotación comercial independiente ajena a la competición. Dura la edición y los 24 meses posteriores a su conclusión, exclusivamente para archivar y documentar esa edición, según los Términos de servicio."
+          }
+        ]
       }
-    ]
+    ],
+    "termsLink": "Términos de servicio y Aviso de privacidad"
   },
   "notFound": {
     "title": "404",

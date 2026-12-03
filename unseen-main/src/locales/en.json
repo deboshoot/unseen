@@ -143,7 +143,7 @@
     "flowEyebrow": "From the first match to the final",
     "flowTitle": "One journey. One champion.",
     "flowText": "Photography and music use the same bracket structure, with separate entries, votes and winners. Each category runs one match at a time.",
-    "secretNote": "Votes stay secret during a match. Counts become public only after that match has finished.",
+    "secretNote": "During a match, percentages are visible only after you vote. After it ends, everyone can see them; exact vote counts are not shown on public pages.",
     "ctaTitle": "The next entry could be yours.",
     "ctaText": "Submit a photograph or a song with its cover.",
     "sendPhoto": "Submit a photograph",
@@ -196,7 +196,7 @@
     "articles": [
       {
         "title": "Two separate championships",
-        "intro": "UNSEEN runs independent photography and music championships. Participation is free. You must sign in to submit an entry or vote."
+        "intro": "UNSEEN runs independent photography and music championships. Participation is free. Sign in with Google to submit an entry or vote. To submit, you must be at least 16 and accept the Terms of Service and acknowledge the Privacy Notice."
       },
       {
         "title": "Submitting a photograph",
@@ -210,8 +210,8 @@
             "text": "Provide the title and author. You may add a description and your Instagram username, linking directly to your profile."
           },
           {
-            "label": "Authorship",
-            "text": "Submit your own photograph and hold the necessary rights. Offensive material and content that violates privacy or others’ rights are not allowed."
+            "label": "Rights and consent",
+            "text": "You must be the photographer or have all permissions needed to submit and publish the photograph, including consent from identifiable people depicted. Offensive material and content that violates privacy or others’ rights are not allowed."
           }
         ]
       },
@@ -220,7 +220,7 @@
         "rules": [
           {
             "label": "Audio and cover",
-            "text": "Choose an MP3 or WAV file up to 30 MB and a JPG, PNG or WEBP cover up to 5 MB. The cover accompanies the record in the music arena."
+            "text": "Choose an MPA, MP3, MP4A, M4A or WAV audio file up to 250 MB and a JPG, PNG or WEBP cover up to 5 MB. The original audio stays on your device: only the selected excerpt, up to 40 seconds, is uploaded."
           },
           {
             "label": "Competition excerpt",
@@ -232,7 +232,7 @@
           },
           {
             "label": "Rights",
-            "text": "You must be the song’s author and hold the necessary rights to the cover too. Do not submit material that infringes others’ rights."
+            "text": "You must have created the song and cover or hold all licences, permissions and releases required to submit and publish them, including for backing tracks, samples, collaborations and identifiable people on the cover."
           }
         ]
       },
@@ -244,12 +244,12 @@
             "text": "The team reviews submissions. Submission or approval does not guarantee a place in the next championship."
           },
           {
-            "label": "Sixteen different authors",
-            "text": "Administrators select 16 approved entries per category, with one entry per participant in each championship. The previous limit of one photograph per month no longer applies."
+            "label": "Sixteen different participants",
+            "text": "Administrators select 16 approved entries per category, with one entry per participant in each championship. You may submit multiple entries within the upload-attempt limit."
           },
           {
             "label": "Seeds and pairings",
-            "text": "Initial seeds #1–#16 are assigned before the start: #1 faces #2, #3 faces #4, and so on. The scheduled bracket is visible in Championship."
+            "text": "Initial seeds #1–#16 are assigned before the start: #1 faces #2, #3 faces #4, and so on. The bracket with participants and pairings is published when the championship begins."
           },
           {
             "label": "Repeated uploads",
@@ -262,7 +262,7 @@
         "rules": [
           {
             "label": "Starting date",
-            "text": "Administrators choose the start date and time. There are no fixed stages starting on the 1st or 15th of each month."
+            "text": "Administrators choose the start date and time, shown in Championship. Photography and music may have different schedules; championships do not have to start on a fixed day of the month."
           },
           {
             "label": "One match every 48 hours",
@@ -279,15 +279,15 @@
         ]
       },
       {
-        "title": "Secret votes and advancement",
+        "title": "Voting and advancement",
         "rules": [
           {
             "label": "Sign-in and one vote",
             "text": "You must sign in and vote within the match’s 48-hour window. Each account has one vote per match; a recorded vote cannot be changed."
           },
           {
-            "label": "Results at the end",
-            "text": "The audience cannot see live totals. Scores appear in the bracket when the result is finalized. Administrators can inspect counts and the vote register during the competition."
+            "label": "Percentages and vote counts",
+            "text": "After voting, you can see percentages for that match. Once it ends, percentages are visible to everyone in the bracket. Public pages do not show exact counts; administrators can inspect them and the vote register in the dashboard."
           },
           {
             "label": "Who advances",
@@ -307,6 +307,10 @@
             "text": "Championship shows entries, pairings, schedule and finalized results. Winners fill the next blocks; eliminated entries are darkened and marked with an X."
           },
           {
+            "label": "Spoiler-free previews",
+            "text": "Photos and covers stay blurred and locked until the entry’s first match begins. They are revealed automatically at their turn and remain visible afterwards, including in later rounds."
+          },
+          {
             "label": "One champion per category",
             "text": "The final winner is that championship’s champion. It automatically enters the gallery with its photograph, or cover and song."
           },
@@ -316,7 +320,7 @@
           },
           {
             "label": "Archive",
-            "text": "Previous collections remain available. Historical awards and the Arena of Champions are not stages of the new championship."
+            "text": "Previous collections remain subject to the licence limits and removals provided for in the Terms of Service. Historical awards and the Arena of Champions are not stages of the current championship."
           }
         ]
       },
@@ -326,9 +330,23 @@
       },
       {
         "title": "Copyright and usage licence",
-        "intro": "The author keeps full copyright. By uploading a photo, the author grants Unseen a free, non-exclusive licence to display and promote it with credit, without any sale or transfer to third parties without written permission."
+        "rules": [
+          {
+            "label": "Ownership",
+            "text": "Authors retain copyright and ownership of their photographs, songs and covers. Submission does not permanently transfer copyright or masters."
+          },
+          {
+            "label": "Licence for the edition",
+            "text": "For selected and admitted entries, UNSEEN receives a free, non-exclusive licence to host, display and reproduce photographs, covers and audio excerpts on the website and official social channels, with credits, and promote the specific edition. Necessary technical adaptations and the use of technical providers required to deliver the service are permitted."
+          },
+          {
+            "label": "Limits and duration",
+            "text": "The licence does not permit selling the works or independent commercial exploitation outside the competition. It lasts for the edition and the following 24 months, solely for archiving and documenting that edition, as set out in the Terms of Service."
+          }
+        ]
       }
-    ]
+    ],
+    "termsLink": "Terms of Service and Privacy Notice"
   },
   "notFound": {
     "title": "404",

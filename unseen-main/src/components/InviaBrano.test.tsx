@@ -39,7 +39,7 @@ function fillSubmission() {
   fireEvent.change(screen.getByLabelText("File audio"), { target: { files: [new File(["audio"], "track.mp3", { type: "audio/mpeg" })] } });
   fireEvent.change(screen.getByRole("textbox", { name: /Titolo del brano/ }), { target: { value: "My Track" } });
   fireEvent.change(screen.getByRole("textbox", { name: /Nome d’arte/ }), { target: { value: "Artist" } });
-  fireEvent.click(screen.getByRole("checkbox", { name: /più di 16 anni/ }));
+  fireEvent.click(screen.getByRole("checkbox", { name: /almeno 16 anni/ }));
   fireEvent.click(screen.getByRole("checkbox", { name: /Termini di servizio/ }));
 }
 
@@ -189,17 +189,17 @@ describe("music submissions", () => {
     fillSubmission();
     const button = screen.getByRole('button', { name: 'Invia il brano' });
     await waitFor(() => expect(button).toBeEnabled());
-    const consent = screen.getByRole('checkbox', { name: /più di 16 anni/ });
+    const consent = screen.getByRole('checkbox', { name: /almeno 16 anni/ });
     const terms = screen.getByRole('checkbox', { name: /Termini di servizio/ });
     expect(consent).toBeRequired();
-    expect(consent).toHaveAccessibleName(/più di 16 anni/);
+    expect(consent).toHaveAccessibleName(/almeno 16 anni/);
     expect(terms).toBeRequired();
     expect(screen.getByRole('link', { name: /Leggi i Termini di servizio/ })).toHaveAttribute('href', '/termini');
 
     fireEvent.click(consent);
     fireEvent.submit(container.querySelector('form')!);
     expect(mocks.upload).not.toHaveBeenCalled();
-    expect(mocks.error).toHaveBeenCalledWith(expect.stringContaining('più di 16 anni'));
+    expect(mocks.error).toHaveBeenCalledWith(expect.stringContaining('almeno 16 anni'));
 
     fireEvent.click(consent);
     fireEvent.click(terms);

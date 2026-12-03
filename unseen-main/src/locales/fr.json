@@ -143,7 +143,7 @@
     "flowEyebrow": "Du premier duel à la finale",
     "flowTitle": "Un parcours. Un seul champion.",
     "flowText": "Photographie et musique suivent le même tableau, avec des œuvres, votes et vainqueurs distincts. Chaque catégorie dispute un seul duel à la fois.",
-    "secretNote": "Les votes restent secrets pendant le duel. Les scores deviennent publics seulement après sa conclusion.",
+    "secretNote": "Pendant le duel, les pourcentages ne sont visibles qu’après avoir voté. À sa conclusion, ils sont visibles par tous ; les pages publiques n’affichent pas les décomptes exacts.",
     "ctaTitle": "La prochaine œuvre pourrait être la vôtre.",
     "ctaText": "Envoyez une photographie ou un morceau avec sa pochette.",
     "sendPhoto": "Envoyer une photographie",
@@ -196,7 +196,7 @@
     "articles": [
       {
         "title": "Deux championnats indépendants",
-        "intro": "UNSEEN organise des championnats photographiques et musicaux distincts. La participation est gratuite. Connectez-vous pour envoyer une œuvre ou voter."
+        "intro": "UNSEEN organise des championnats photographiques et musicaux indépendants. La participation est gratuite. Connectez-vous avec Google pour envoyer une œuvre ou voter. Pour candidater, vous devez avoir au moins 16 ans, accepter les Conditions de service et prendre connaissance de la Politique de confidentialité."
       },
       {
         "title": "Envoyer une photographie",
@@ -210,8 +210,8 @@
             "text": "Indiquez le titre et l’auteur. Vous pouvez ajouter une description et votre nom Instagram avec un lien direct vers votre profil."
           },
           {
-            "label": "Paternité",
-            "text": "Envoyez une photographie dont vous êtes l’auteur et détenez les droits. Les contenus offensants ou portant atteinte à la vie privée ou aux droits d’autrui sont interdits."
+            "label": "Droits et consentements",
+            "text": "Vous devez être l’auteur de la photographie ou disposer des autorisations nécessaires pour l’envoyer et la publier, y compris du consentement des personnes reconnaissables représentées. Les contenus offensants ou portant atteinte à la vie privée ou aux droits d’autrui sont interdits."
           }
         ]
       },
@@ -220,7 +220,7 @@
         "rules": [
           {
             "label": "Audio et pochette",
-            "text": "Choisissez un MP3 ou WAV jusqu’à 30 Mo et une pochette JPG, PNG ou WEBP jusqu’à 5 Mo. La pochette accompagne le disque dans l’arène musicale."
+            "text": "Choisissez un fichier audio MPA, MP3, MP4A, M4A ou WAV jusqu’à 250 Mo et une pochette JPG, PNG ou WEBP jusqu’à 5 Mo. L’audio original reste sur votre appareil : seul l’extrait choisi, de 40 secondes maximum, est envoyé."
           },
           {
             "label": "Extrait en compétition",
@@ -232,7 +232,7 @@
           },
           {
             "label": "Droits",
-            "text": "Vous devez être l’auteur du morceau et disposer des droits nécessaires sur la pochette. Ne soumettez aucun contenu portant atteinte aux droits d’autrui."
+            "text": "Vous devez avoir créé le morceau et la pochette ou disposer des licences, autorisations et accords nécessaires pour les envoyer et les publier, y compris pour les instrumentales, échantillons, collaborations et personnes reconnaissables sur la pochette."
           }
         ]
       },
@@ -244,12 +244,12 @@
             "text": "L’équipe examine les candidatures. L’envoi ou l’approbation ne garantit pas une place au prochain championnat."
           },
           {
-            "label": "Seize auteurs distincts",
-            "text": "Les administrateurs sélectionnent 16 œuvres approuvées par catégorie, une par participant dans chaque championnat. L’ancienne limite d’une photographie par mois ne s’applique plus."
+            "label": "Seize participants distincts",
+            "text": "Les administrateurs sélectionnent 16 œuvres approuvées par catégorie, une par participant dans chaque championnat. Vous pouvez envoyer plusieurs candidatures dans la limite des tentatives d’envoi."
           },
           {
             "label": "Positions et duels",
-            "text": "Les positions #1 à #16 sont attribuées avant le début : #1 affronte #2, #3 affronte #4, etc. Le tableau programmé est visible dans Championnat."
+            "text": "Les positions #1 à #16 sont attribuées avant le début : #1 affronte #2, #3 affronte #4, etc. Le tableau avec les participants et les duels est publié au début du championnat."
           },
           {
             "label": "Envois répétés",
@@ -262,7 +262,7 @@
         "rules": [
           {
             "label": "Date de début",
-            "text": "Les administrateurs fixent le jour et l’heure du début. Les anciennes phases commençant le 1er ou le 15 du mois n’existent plus."
+            "text": "Les administrateurs fixent le jour et l’heure du début, indiqués dans Championnat. Photographie et musique peuvent avoir des calendriers différents ; le début n’est pas lié à un jour fixe du mois."
           },
           {
             "label": "Un duel toutes les 48 heures",
@@ -279,15 +279,15 @@
         ]
       },
       {
-        "title": "Votes secrets et qualification",
+        "title": "Vote et qualification",
         "rules": [
           {
             "label": "Connexion et vote unique",
             "text": "Connectez-vous et votez pendant les 48 heures du duel. Chaque compte dispose d’un seul vote par duel, sans possibilité de le modifier."
           },
           {
-            "label": "Résultats à la fin",
-            "text": "Le public ne voit pas les scores en cours. Ils apparaissent dans le tableau une fois le résultat établi. Les administrateurs peuvent consulter les scores et le registre pendant la compétition."
+            "label": "Pourcentages et décomptes",
+            "text": "Après avoir voté, vous pouvez voir les pourcentages de ce duel. À sa conclusion, ils sont visibles par tous dans le tableau. Les pages publiques n’affichent pas les décomptes exacts ; les administrateurs peuvent les consulter avec le registre des votes dans le tableau de bord."
           },
           {
             "label": "Qualification",
@@ -307,6 +307,10 @@
             "text": "Championnat affiche œuvres, duels, calendrier et résultats conclus. Les vainqueurs remplissent les blocs suivants ; les œuvres éliminées sont assombries et marquées d’une X."
           },
           {
+            "label": "Aperçus sans spoiler",
+            "text": "Les photos et pochettes restent floutées et verrouillées jusqu’au début du premier duel de l’œuvre. Elles se dévoilent automatiquement à leur tour et restent ensuite visibles, y compris aux tours suivants."
+          },
+          {
             "label": "Un champion par catégorie",
             "text": "Le vainqueur de la finale est le champion de cette compétition. Il entre automatiquement dans la galerie avec sa photographie, ou sa pochette et son morceau."
           },
@@ -316,7 +320,7 @@
           },
           {
             "label": "Archives",
-            "text": "Les collections précédentes restent disponibles. Les anciens prix et l’Arène des Champions ne sont pas des phases du nouveau championnat."
+            "text": "Les collections précédentes restent soumises aux limites de la licence et aux retraits prévus par les Conditions de service. Les anciens prix et l’Arène des Champions ne sont pas des phases du championnat actuel."
           }
         ]
       },
@@ -326,9 +330,23 @@
       },
       {
         "title": "Droits d’auteur et licence d’utilisation",
-        "intro": "L’auteur conserve tous ses droits. En envoyant une photo, il accorde à Unseen une licence gratuite et non exclusive pour l’afficher et la promouvoir avec son crédit, sans vente ni cession à des tiers sans autorisation écrite."
+        "rules": [
+          {
+            "label": "Titularité",
+            "text": "L’auteur conserve les droits et la propriété de ses photographies, morceaux et pochettes. L’envoi n’entraîne aucune cession définitive des droits d’auteur ou des masters."
+          },
+          {
+            "label": "Licence pour l’édition",
+            "text": "Pour les candidatures sélectionnées et admises, UNSEEN reçoit une licence gratuite et non exclusive pour héberger, afficher et reproduire photographies, pochettes et extraits audio sur le site et les réseaux sociaux officiels, avec les crédits, et promouvoir cette édition. Les adaptations techniques nécessaires et le recours aux prestataires techniques nécessaires au service sont autorisés."
+          },
+          {
+            "label": "Limites et durée",
+            "text": "La licence n’autorise ni la vente des œuvres ni une exploitation commerciale indépendante de la compétition. Elle couvre l’édition et les 24 mois suivant sa conclusion, exclusivement pour archiver et documenter cette édition, selon les Conditions de service."
+          }
+        ]
       }
-    ]
+    ],
+    "termsLink": "Conditions de service et Politique de confidentialité"
   },
   "notFound": {
     "title": "404",

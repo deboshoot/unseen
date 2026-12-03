@@ -142,8 +142,8 @@
     "statsLabel": "Il campionato in numeri",
     "flowEyebrow": "Dal primo duello alla finale",
     "flowTitle": "Un percorso. Un solo campione.",
-    "flowText": "Fotografia e musica seguono lo stesso tabellone, con partecipanti, voti e vincitori separati. In ogni categoria si disputa una sola sfida alla volta.",
-    "secretNote": "Il voto è segreto durante la sfida. I conteggi diventano pubblici soltanto quando quel duello è concluso.",
+    "flowText": "Fotografia e musica seguono la stessa struttura del tabellone, con partecipanti, voti e vincitori separati. In ogni categoria si disputa una sola sfida alla volta.",
+    "secretNote": "Durante il duello le percentuali si vedono solo dopo aver votato. Alla chiusura sono visibili a tutti; i conteggi esatti non compaiono nelle pagine pubbliche.",
     "ctaTitle": "La prossima opera potrebbe essere la tua.",
     "ctaText": "Invia una fotografia oppure un brano con la sua copertina.",
     "sendPhoto": "Invia una fotografia",
@@ -196,7 +196,7 @@
     "articles": [
       {
         "title": "Due campionati, due percorsi",
-        "intro": "UNSEEN ospita un campionato fotografico e uno musicale, indipendenti e aperti alla community. La partecipazione è gratuita. Per inviare un’opera o votare devi accedere al tuo account."
+        "intro": "UNSEEN ospita un campionato fotografico e uno musicale, indipendenti e aperti alla community. La partecipazione è gratuita. Per inviare un’opera o votare devi accedere con Google. Per candidare un’opera devi aver compiuto almeno 16 anni e accettare i Termini di servizio, prendendo visione dell’Informativa privacy."
       },
       {
         "title": "Inviare una fotografia",
@@ -210,8 +210,8 @@
             "text": "Indica titolo e autore. Puoi aggiungere la descrizione e il nome Instagram: il profilo sarà raggiungibile dall’opera."
           },
           {
-            "label": "Paternità dell’opera",
-            "text": "Invia una fotografia di cui sei autore e possiedi i diritti. Non sono ammessi contenuti offensivi o che violino la privacy o i diritti di altre persone."
+            "label": "Diritti e consensi",
+            "text": "Devi essere autore della fotografia oppure avere tutte le autorizzazioni necessarie per inviarla e pubblicarla, incluso il consenso delle persone riconoscibili ritratte. Non sono ammessi contenuti offensivi o che violino la privacy o i diritti di altre persone."
           }
         ]
       },
@@ -220,7 +220,7 @@
         "rules": [
           {
             "label": "Audio e copertina",
-            "text": "Scegli un file MP3 o WAV fino a 30 MB e una copertina JPG, PNG o WEBP fino a 5 MB. La copertina accompagna il disco nell’arena musicale."
+            "text": "Scegli un file audio MPA, MP3, MP4A, M4A o WAV fino a 250 MB e una copertina JPG, PNG o WEBP fino a 5 MB. Il file audio originale resta sul tuo dispositivo: viene inviato soltanto l’estratto selezionato, di massimo 40 secondi."
           },
           {
             "label": "L’estratto in gara",
@@ -232,7 +232,7 @@
           },
           {
             "label": "Diritti",
-            "text": "Devi essere autore del brano e avere i diritti necessari anche sulla copertina. Non inviare contenuti che violino i diritti di terzi."
+            "text": "Devi essere autore del brano e della copertina oppure avere tutte le licenze, autorizzazioni e liberatorie necessarie per inviarli e pubblicarli, incluse quelle relative a basi, campionamenti, collaborazioni e persone riconoscibili nella copertina."
           }
         ]
       },
@@ -244,12 +244,12 @@
             "text": "Il team esamina le candidature e approva quelle ammesse. L’invio o l’approvazione non garantiscono un posto nel prossimo campionato."
           },
           {
-            "label": "Sedici autori diversi",
-            "text": "Gli amministratori scelgono 16 opere approvate per categoria: una sola opera per partecipante in ciascun campionato. Le candidature non hanno il precedente limite di una fotografia al mese."
+            "label": "Sedici partecipanti diversi",
+            "text": "Gli amministratori scelgono 16 opere approvate per categoria, una sola per partecipante in ciascun campionato. Puoi inviare più candidature, rispettando il limite dei tentativi di caricamento."
           },
           {
             "label": "Posizioni e abbinamenti",
-            "text": "Le posizioni iniziali, da #1 a #16, sono assegnate prima dell’inizio: #1 sfida #2, #3 sfida #4 e così via. Il tabellone programmato è consultabile nella sezione Campionato."
+            "text": "Le posizioni iniziali, da #1 a #16, sono assegnate prima dell’inizio: #1 sfida #2, #3 sfida #4 e così via. Il tabellone con i partecipanti e gli abbinamenti viene pubblicato all’avvio del campionato."
           },
           {
             "label": "Invii ripetuti",
@@ -262,7 +262,7 @@
         "rules": [
           {
             "label": "Data di inizio",
-            "text": "Gli amministratori scelgono giorno e ora di partenza. Non esistono più fasi fisse dal giorno 1 o dal giorno 15 del mese."
+            "text": "Gli amministratori scelgono giorno e ora di partenza, indicati nella sezione Campionato. Fotografia e musica possono avere calendari diversi; l’inizio non è vincolato a un giorno fisso del mese."
           },
           {
             "label": "Una sfida ogni 48 ore",
@@ -279,15 +279,15 @@
         ]
       },
       {
-        "title": "Voto segreto e passaggio del turno",
+        "title": "Voto e passaggio del turno",
         "rules": [
           {
             "label": "Accesso e voto unico",
             "text": "Puoi votare solo dopo il login, durante le 48 ore del duello. Ogni account ha un solo voto per sfida: il voto registrato non si può cambiare."
           },
           {
-            "label": "Risultati alla chiusura",
-            "text": "Il pubblico non vede i conteggi durante il duello. I voti diventano visibili nel tabellone a risultato concluso. Gli amministratori possono consultare conteggi e registro durante la gara."
+            "label": "Percentuali e conteggi",
+            "text": "Dopo aver votato puoi vedere le percentuali di quel duello. Alla chiusura le percentuali diventano visibili a tutti nel tabellone. Le pagine pubbliche non mostrano i conteggi esatti; gli amministratori possono consultarli insieme al registro dei voti nella dashboard."
           },
           {
             "label": "Chi passa",
@@ -307,6 +307,10 @@
             "text": "Nella sezione Campionato trovi opere, abbinamenti, calendario e risultati conclusi. I vincitori riempiono i blocchi successivi; le opere eliminate vengono oscurate e contrassegnate con una X."
           },
           {
+            "label": "Anteprime senza spoiler",
+            "text": "Foto e copertine restano sfocate e bloccate fino all’inizio del primo duello dell’opera. Si svelano automaticamente al proprio turno e rimangono visibili dopo, anche nei turni successivi."
+          },
+          {
             "label": "Un campione per categoria",
             "text": "Chi vince la finale è il vincitore di quel campionato. Alla conclusione viene esposto automaticamente in galleria, con fotografia oppure copertina e brano."
           },
@@ -316,7 +320,7 @@
           },
           {
             "label": "Archivio",
-            "text": "Le precedenti collezioni restano consultabili. I vecchi premi e l’Arena dei Campioni non sono fasi del nuovo campionato."
+            "text": "La consultazione delle collezioni precedenti resta soggetta ai limiti della licenza e alle rimozioni previste dai Termini di servizio. I vecchi premi e l’Arena dei Campioni non sono fasi del campionato attuale."
           }
         ]
       },
@@ -342,19 +346,20 @@
         "rules": [
           {
             "label": "Titolarità",
-            "text": "L'autore conserva il 100% del copyright e della proprietà intellettuale della propria fotografia."
+            "text": "L’autore conserva il copyright e la proprietà delle proprie fotografie, dei brani e delle copertine. L’invio non comporta una cessione definitiva dei diritti d’autore o dei master."
           },
           {
-            "label": "Licenza di promozione",
-            "text": "Caricando una foto, l'utente concede a Unseen una licenza non esclusiva e gratuita per mostrare l'immagine sul sito e promuovere la community sui canali social ufficiali, citando sempre i crediti dell'autore."
+            "label": "Licenza per l’edizione",
+            "text": "Per le candidature selezionate e ammesse, UNSEEN riceve una licenza non esclusiva e gratuita per ospitare, mostrare e riprodurre fotografie, copertine ed estratti audio sul sito e sui canali social ufficiali, con i relativi crediti, e promuovere la specifica edizione. Sono consentiti gli adattamenti tecnici necessari e il ricorso ai soli fornitori tecnici necessari al servizio."
           },
           {
-            "label": "Nessuna cessione",
-            "text": "Unseen non venderà né cederà a terzi le fotografie degli utenti senza una preventiva autorizzazione scritta."
+            "label": "Limiti e durata",
+            "text": "La licenza non autorizza la vendita delle opere né uno sfruttamento commerciale autonomo estraneo alla competizione. Vale per la durata dell’edizione e per i 24 mesi successivi alla sua conclusione, esclusivamente per archivio e documentazione dell’edizione, secondo i Termini di servizio."
           }
         ]
       }
-    ]
+    ],
+    "termsLink": "Termini di servizio e Informativa privacy"
   },
   "notFound": {
     "title": "404",

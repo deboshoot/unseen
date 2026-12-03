@@ -143,7 +143,7 @@
     "flowEyebrow": "Vom ersten Duell bis zum Finale",
     "flowTitle": "Ein Weg. Ein Champion.",
     "flowText": "Fotografie und Musik folgen demselben Turnierbaum, mit getrennten Werken, Stimmen und Gewinnern. Jede Kategorie spielt jeweils ein Duell.",
-    "secretNote": "Stimmen bleiben während des Duells geheim. Die Zahlen werden erst nach Abschluss des jeweiligen Duells öffentlich.",
+    "secretNote": "Während des Duells siehst du die Prozente erst nach deiner Stimmabgabe. Nach Abschluss sind sie für alle sichtbar; öffentliche Seiten zeigen keine genauen Stimmenzahlen.",
     "ctaTitle": "Das nächste Werk könnte deines sein.",
     "ctaText": "Reiche ein Foto oder einen Song mit seinem Cover ein.",
     "sendPhoto": "Foto einreichen",
@@ -196,7 +196,7 @@
     "articles": [
       {
         "title": "Zwei unabhängige Meisterschaften",
-        "intro": "UNSEEN veranstaltet getrennte Foto- und Musikmeisterschaften. Die Teilnahme ist kostenlos. Zum Einreichen oder Abstimmen musst du angemeldet sein."
+        "intro": "UNSEEN veranstaltet unabhängige Foto- und Musikmeisterschaften. Die Teilnahme ist kostenlos. Melde dich mit Google an, um ein Werk einzureichen oder abzustimmen. Für eine Einreichung musst du mindestens 16 Jahre alt sein, die Nutzungsbedingungen akzeptieren und die Datenschutzhinweise zur Kenntnis nehmen."
       },
       {
         "title": "Ein Foto einreichen",
@@ -210,8 +210,8 @@
             "text": "Gib Titel und Autor an. Optional kannst du eine Beschreibung und deinen Instagram-Namen mit direktem Profillink ergänzen."
           },
           {
-            "label": "Urheberschaft",
-            "text": "Reiche ein eigenes Foto ein, an dem du die nötigen Rechte besitzt. Beleidigende Inhalte sowie Verletzungen der Privatsphäre oder Rechte anderer sind nicht erlaubt."
+            "label": "Rechte und Zustimmung",
+            "text": "Du musst das Foto selbst erstellt haben oder alle nötigen Genehmigungen für Einreichung und Veröffentlichung besitzen, einschließlich der Zustimmung erkennbarer abgebildeter Personen. Beleidigende Inhalte und Verletzungen der Privatsphäre oder Rechte anderer sind nicht erlaubt."
           }
         ]
       },
@@ -220,7 +220,7 @@
         "rules": [
           {
             "label": "Audio und Cover",
-            "text": "Wähle MP3 oder WAV bis 30 MB sowie ein JPG-, PNG- oder WEBP-Cover bis 5 MB. Das Cover begleitet die Schallplatte in der Musikarena."
+            "text": "Wähle eine MPA-, MP3-, MP4A-, M4A- oder WAV-Audiodatei bis 250 MB und ein JPG-, PNG- oder WEBP-Cover bis 5 MB. Das Originalaudio bleibt auf deinem Gerät: Nur der gewählte Ausschnitt von maximal 40 Sekunden wird hochgeladen."
           },
           {
             "label": "Wettbewerbsausschnitt",
@@ -232,7 +232,7 @@
           },
           {
             "label": "Rechte",
-            "text": "Du musst Autor des Songs sein und auch die nötigen Rechte am Cover besitzen. Reiche keine Inhalte ein, die Rechte Dritter verletzen."
+            "text": "Du musst den Song und das Cover selbst erstellt haben oder alle nötigen Lizenzen und Genehmigungen für Einreichung und Veröffentlichung besitzen, auch für Instrumentals, Samples, Kooperationen und erkennbare Personen auf dem Cover."
           }
         ]
       },
@@ -244,12 +244,12 @@
             "text": "Das Team prüft die Einreichungen. Einreichen oder Freigabe garantiert keinen Platz in der nächsten Meisterschaft."
           },
           {
-            "label": "Sechzehn verschiedene Autoren",
-            "text": "Administratoren wählen 16 freigegebene Werke pro Kategorie, eines pro Teilnehmer in jeder Meisterschaft. Die frühere Beschränkung auf ein Foto pro Monat gilt nicht mehr."
+            "label": "Sechzehn verschiedene Teilnehmer",
+            "text": "Administratoren wählen 16 freigegebene Werke pro Kategorie, eines pro Teilnehmer in jeder Meisterschaft. Du kannst innerhalb des Limits für Uploadversuche mehrere Werke einreichen."
           },
           {
             "label": "Startplätze und Paarungen",
-            "text": "Die Startplätze #1–#16 werden vor Beginn festgelegt: #1 spielt gegen #2, #3 gegen #4 usw. Der geplante Turnierbaum ist unter Meisterschaft sichtbar."
+            "text": "Die Startplätze #1–#16 werden vor Beginn festgelegt: #1 spielt gegen #2, #3 gegen #4 usw. Der Turnierbaum mit Teilnehmern und Paarungen wird zum Beginn der Meisterschaft veröffentlicht."
           },
           {
             "label": "Wiederholte Uploads",
@@ -262,7 +262,7 @@
         "rules": [
           {
             "label": "Startdatum",
-            "text": "Administratoren bestimmen Datum und Uhrzeit. Es gibt keine festen Phasen mehr ab dem 1. oder 15. des Monats."
+            "text": "Administratoren bestimmen Datum und Uhrzeit, die unter Meisterschaft angezeigt werden. Foto und Musik können unterschiedliche Zeitpläne haben; der Beginn ist nicht an einen festen Monatstag gebunden."
           },
           {
             "label": "Ein Duell alle 48 Stunden",
@@ -279,15 +279,15 @@
         ]
       },
       {
-        "title": "Geheime Stimmen und Weiterkommen",
+        "title": "Abstimmung und Weiterkommen",
         "rules": [
           {
             "label": "Anmeldung und eine Stimme",
             "text": "Melde dich an und stimme innerhalb der 48 Stunden des Duells ab. Jedes Konto hat eine Stimme pro Duell; abgegebene Stimmen lassen sich nicht ändern."
           },
           {
-            "label": "Ergebnis am Ende",
-            "text": "Das Publikum sieht keine laufenden Zahlen. Stimmen erscheinen im Turnierbaum nach Abschluss des Ergebnisses. Administratoren können Zahlen und Register während des Wettbewerbs einsehen."
+            "label": "Prozente und Stimmenzahlen",
+            "text": "Nach deiner Stimmabgabe siehst du die Prozente dieses Duells. Nach Abschluss sind sie im Turnierbaum für alle sichtbar. Öffentliche Seiten zeigen keine genauen Stimmenzahlen; Administratoren können sie zusammen mit dem Stimmenregister im Dashboard einsehen."
           },
           {
             "label": "Wer weiterkommt",
@@ -307,6 +307,10 @@
             "text": "Meisterschaft zeigt Werke, Paarungen, Zeitplan und abgeschlossene Ergebnisse. Gewinner füllen die nächsten Felder; ausgeschiedene Werke werden abgedunkelt und mit einem X markiert."
           },
           {
+            "label": "Vorschau ohne Spoiler",
+            "text": "Fotos und Cover bleiben bis zum Beginn des ersten Duells des Werks unscharf und gesperrt. Sie werden automatisch zu ihrem Duellbeginn enthüllt und bleiben danach sichtbar, auch in späteren Runden."
+          },
+          {
             "label": "Ein Champion pro Kategorie",
             "text": "Der Sieger des Finales ist Champion dieser Meisterschaft. Er erscheint automatisch mit Foto oder Cover und Song in der Galerie."
           },
@@ -316,7 +320,7 @@
           },
           {
             "label": "Archiv",
-            "text": "Frühere Sammlungen bleiben verfügbar. Historische Preise und die Arena der Champions sind keine Phasen der neuen Meisterschaft."
+            "text": "Frühere Sammlungen unterliegen den Lizenzgrenzen und den in den Nutzungsbedingungen vorgesehenen Entfernungen. Historische Preise und die Arena der Champions sind keine Phasen der aktuellen Meisterschaft."
           }
         ]
       },
@@ -326,9 +330,23 @@
       },
       {
         "title": "Urheberrecht und Nutzungslizenz",
-        "intro": "Der Autor behält das vollständige Urheberrecht. Mit dem Upload erhält Unseen eine kostenlose, nicht-exklusive Lizenz zur Anzeige und Bewerbung mit Namensnennung, ohne Verkauf oder Übertragung an Dritte ohne schriftliche Zustimmung."
+        "rules": [
+          {
+            "label": "Eigentum",
+            "text": "Autoren behalten das Urheberrecht und Eigentum an ihren Fotos, Songs und Covern. Die Einreichung überträgt weder das Urheberrecht noch die Master dauerhaft."
+          },
+          {
+            "label": "Lizenz für die Ausgabe",
+            "text": "Für ausgewählte und zugelassene Beiträge erhält UNSEEN eine kostenlose, nicht-exklusive Lizenz, Fotos, Cover und Audioausschnitte auf der Website und offiziellen Social-Media-Kanälen mit Namensnennung zu hosten, anzuzeigen und wiederzugeben sowie die jeweilige Ausgabe zu bewerben. Nötige technische Anpassungen und der Einsatz der für den Dienst erforderlichen technischen Anbieter sind erlaubt."
+          },
+          {
+            "label": "Grenzen und Dauer",
+            "text": "Die Lizenz erlaubt weder den Verkauf der Werke noch eine eigenständige kommerzielle Nutzung außerhalb des Wettbewerbs. Sie gilt für die Ausgabe und die folgenden 24 Monate ausschließlich zur Archivierung und Dokumentation dieser Ausgabe gemäß den Nutzungsbedingungen."
+          }
+        ]
       }
-    ]
+    ],
+    "termsLink": "Nutzungsbedingungen und Datenschutzhinweise"
   },
   "notFound": {
     "title": "404",
