@@ -13,15 +13,17 @@ describe('public championship bracket', () => {
     render(<MemoryRouter><ChampionshipBracket data={data} kind={kind} now={fixtureNow} /></MemoryRouter>);
     expect(screen.getByText('33,33%')).toBeInTheDocument();
     expect(screen.getByText('66,67%')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Vota per vedere le percentuali')).not.toBeInTheDocument();
   });
 
   it('hides live results before voting, then shows percentages for a resolved match without exposing counts', () => {
     const data = championshipFixture(); data.matches[0].votes_1 = 532; data.matches[0].votes_2 = 341;
     data.matches[0].vote_percentages = { slot_1: 61, slot_2: 39 };
-    const { rerender } = render(<MemoryRouter><ChampionshipBracket data={data} kind="photo" now={fixtureNow} /></MemoryRouter>);
+    const { container, rerender } = render(<MemoryRouter><ChampionshipBracket data={data} kind="photo" now={fixtureNow} /></MemoryRouter>);
     expect(screen.queryByText('532')).not.toBeInTheDocument();
     expect(screen.queryByText('61%')).not.toBeInTheDocument();
-    expect(screen.getAllByLabelText('Vota per vedere le percentuali')).toHaveLength(16);
+    expect(screen.getAllByLabelText('Vota per vedere le percentuali')).toHaveLength(2);
+    expect(container.querySelectorAll('.champ-match:not(.is-live) .champ-entry-votes .lucide-lock-keyhole')).toHaveLength(0);
     data.matches[0].resolved_at = new Date(fixtureNow + 48 * 3600000).toISOString();
     rerender(<MemoryRouter><ChampionshipBracket data={data} kind="photo" now={fixtureNow + 48 * 3600000} /></MemoryRouter>);
     expect(screen.getByText('61%')).toBeInTheDocument();
@@ -38,6 +40,7 @@ describe('public championship bracket', () => {
     expect(screen.getByText('48%')).toBeInTheDocument();
     expect(screen.getByText('52%')).toBeInTheDocument();
     expect(screen.queryByText('61%')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Vota per vedere le percentuali')).not.toBeInTheDocument();
   });
   it('keeps missing percentages unavailable instead of substituting raw counts, and handles zero votes', () => {
     const data = championshipFixture();
@@ -79,6 +82,8 @@ describe('public championship bracket', () => {
     rerender(<MemoryRouter><ChampionshipBracket data={data} kind="music" now={fixtureNow + 48 * 3600000} /></MemoryRouter>);
     expect(screen.getAllByRole('link')).toHaveLength(1);
     expect(screen.getByRole('link', { name: 'Apri duello 2' })).toBeInTheDocument();
+    expect(screen.getAllByLabelText('Vota per vedere le percentuali')).toHaveLength(2);
+    expect(screen.getByRole('link', { name: 'Apri duello 2' }).querySelectorAll('.champ-entry-votes .lucide-lock-keyhole')).toHaveLength(2);
   });
   it.each(['scheduled', 'completed', 'cancelled'] as const)('keeps the bracket visible without opening duels when %s', status => {
     const data = championshipFixture(); data.championship!.status = status;
