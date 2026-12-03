@@ -54,6 +54,7 @@
   "submit": {
     "badge": "FOTOGRAFIE-EINREICHUNGEN",
     "title": "WERK EINREICHEN",
+    "formHeading": "Werk einreichen.",
     "subtitle": "Teile deine Vision mit der Welt",
     "upload": "Werk hochladen",
     "formats": "JPG, PNG oder WEBP",

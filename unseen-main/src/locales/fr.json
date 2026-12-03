@@ -54,6 +54,7 @@
   "submit": {
     "badge": "CANDIDATURES PHOTOGRAPHIQUES",
     "title": "ENVOYEZ VOTRE ŒUVRE",
+    "formHeading": "Envoyez votre œuvre.",
     "subtitle": "Partagez votre vision avec le monde",
     "upload": "Télécharger votre œuvre",
     "formats": "JPG, PNG ou WEBP",

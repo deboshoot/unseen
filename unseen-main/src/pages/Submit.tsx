@@ -64,11 +64,11 @@ const Submit = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className={`submit-heading mb-12 text-center md:mb-14 ${isMusic ? 'music-studio-hero' : ''}`}
+          className="submit-heading text-center"
         >
           <p className="music-studio-badge"><span />UNSEEN / {isMusic ? studioCopy.badge : t('submit.badge')}</p>
-          <h1 className="font-display text-4xl font-black tracking-tight text-foreground sm:text-6xl md:text-7xl">
-            {isMusic ? studioCopy.heading : t("submit.title")}
+          <h1>
+            {isMusic ? studioCopy.heading : t("submit.formHeading")}
           </h1>
           <p className="mx-auto mt-5 max-w-xl font-body text-sm leading-7 text-muted-foreground sm:text-base">
             {isMusic ? studioCopy.intro : t("submit.subtitle")}

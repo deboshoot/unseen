@@ -54,6 +54,7 @@
   "submit": {
     "badge": "PHOTOGRAPHY SUBMISSIONS",
     "title": "SUBMIT YOUR WORK",
+    "formHeading": "Submit your work.",
     "subtitle": "Share your vision with the world",
     "upload": "Upload your work",
     "formats": "JPG, PNG or WEBP",

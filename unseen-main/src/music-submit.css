@@ -1,5 +1,5 @@
 .music-studio-page{background:hsl(var(--background))}
-.music-studio-hero{padding-bottom:4px}.music-studio-hero h1{font-size:clamp(36px,5vw,64px);font-weight:600;letter-spacing:-.055em}.music-studio-badge{display:inline-flex;align-items:center;gap:8px;margin-bottom:25px;font-size:9px;letter-spacing:.22em;color:hsl(var(--primary))}.music-studio-badge>span{width:5px;height:5px;border-radius:50%;background:currentColor}
+.music-studio-badge{display:inline-flex;align-items:center;gap:8px;margin-bottom:25px;font-size:9px;letter-spacing:.22em;color:hsl(var(--primary))}.music-studio-badge>span{width:5px;height:5px;border-radius:50%;background:currentColor}
 .submit-choice {
   display: grid;
   grid-template-columns: minmax(0, .94fr) minmax(0, 1fr);
@@ -381,10 +381,12 @@
 .submit-experience .submit-heading h1 {
   margin: 0;
   color: #f0efec;
+  font-family: var(--font-display);
   font-size: clamp(2.6rem, 6vw, 5rem);
   font-weight: 500;
   letter-spacing: -.065em;
   line-height: .98;
+  text-wrap: balance;
 }
 .submit-experience .submit-heading > p:not(.music-studio-badge) {
   max-width: 35rem;

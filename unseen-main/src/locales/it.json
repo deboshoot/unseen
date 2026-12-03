@@ -54,6 +54,7 @@
   "submit": {
     "badge": "CANDIDATURE FOTOGRAFICHE",
     "title": "INVIA L'OPERA",
+    "formHeading": "Invia l’opera.",
     "subtitle": "Condividi la tua visione con il mondo",
     "upload": "Carica la tua opera",
     "formats": "JPG, PNG o WEBP",
