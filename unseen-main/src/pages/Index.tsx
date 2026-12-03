@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useI18n } from '@/i18n/I18nProvider';
 import { homeExperienceCopy } from '@/i18n/home-experience-copy';
-import { homeArtistCopy } from '@/i18n/home-artist-copy';
+import { homeNavigationCopy } from '@/i18n/home-navigation-copy';
 import PortalScene from '@/components/home/PortalScene';
 import Starfield from '@/components/home/Starfield';
 import WorldCard from '@/components/home/WorldCard';
@@ -14,7 +14,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 export default function Index() {
   const { t, locale } = useI18n();
   const copy = homeExperienceCopy[locale];
-  const artistCopy = homeArtistCopy[locale];
+  const navigationCopy = homeNavigationCopy[locale];
   const reduce = useHomeReducedMotion();
   return <main className="home-experience">
     <Starfield />
@@ -24,14 +24,14 @@ export default function Index() {
         <div className="home-hero-visual"><PortalScene label={copy.scene} /></div>
         <div className="home-hero-center">
           <h1 id="home-title" className="home-sculpture-title">UNSEEN</h1>
-          <div className="home-hero-actions">
-            <Link to="/gallery" className="home-enter-link">{t('home.galleryCta')}<ArrowUpRight size={17} /></Link>
-            <Link to="/arena" className="home-arena-link">{t('home.arenaCta')}<ArrowUpRight size={16} /></Link>
-          </div>
-          <div className="home-artist-cta">
-            <p>{artistCopy.invitation}</p>
-            <Link to="/submit">{artistCopy.submit}<ArrowUpRight size={15} /></Link>
-          </div>
+          <nav className="home-hero-navigation" aria-label={navigationCopy.label}>
+            <div className="home-hero-destinations">
+              <Link to="/arena"><span>{navigationCopy.arena}</span><small>{navigationCopy.arenaHint}</small></Link>
+              <Link to="/campionato"><span>{navigationCopy.championship}</span><small>{navigationCopy.championshipHint}</small></Link>
+              <Link to="/gallery"><span>{navigationCopy.gallery}</span><small>{navigationCopy.galleryHint}</small></Link>
+            </div>
+            <div className="home-hero-artists"><span>{navigationCopy.artists}</span><Link to="/submit">{navigationCopy.submit}<ArrowUpRight size={14} strokeWidth={1.4} aria-hidden="true" /></Link></div>
+          </nav>
         </div>
       </div>
       <div className="home-hero-bottomline">
