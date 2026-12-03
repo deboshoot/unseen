@@ -4,6 +4,7 @@ import { ArrowUpRight, Check, Headphones, ImagePlus, LoaderCircle, Music2, Plus,
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import MusicRecord from './MusicRecord';
+import InstagramMark from './InstagramMark';
 import AudioClipEditor from './AudioClipEditor';
 import { supabase } from '@/supabaseClient';
 import { musicFileError, AUDIO_FILE_ACCEPT, formatArtistCredit, MAX_ARTIST_CREDIT_LENGTH, MAX_FEATURED_ARTISTS, type FeaturedArtist } from '@/lib/music';
@@ -21,16 +22,12 @@ import { uploadSubmission } from '@/lib/media-upload';
 import '@/music-submit.css';
 
 type PreparedClip = { source: AudioSource; start: number; end: number; file: File };
-type SocialPlatform = 'instagram' | 'youtube' | 'spotify';
+type SocialPlatform = 'instagram' | 'reel' | 'youtube' | 'spotify';
 
 function SocialBrandMark({ platform }: { platform: SocialPlatform }) {
-  const gradientId = `submit-instagram-${useId().replace(/:/g, '')}`;
-  if (platform === 'instagram') return <svg className="music-studio-brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-    <defs><linearGradient id={gradientId} x1="0" x2="1" y1="1" y2="0"><stop stopColor="#ffd776" /><stop offset=".48" stopColor="#ff3d77" /><stop offset="1" stopColor="#a23cff" /></linearGradient></defs>
-    <g fill="none" stroke={`url(#${gradientId})`} strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.8">
-      <rect x="3.2" y="3.2" width="25.6" height="25.6" rx="7" /><circle cx="16" cy="16" r="6" /><path d="M23.2 8.8h.01" strokeWidth="3.6" />
-    </g>
-  </svg>;
+  if (platform === 'instagram' || platform === 'reel') {
+    return <InstagramMark kind={platform === 'reel' ? 'reel' : 'profile'} className="music-studio-brand-mark" />;
+  }
   if (platform === 'youtube') return <svg className="music-studio-brand-mark" viewBox="0 0 32 32" aria-hidden="true">
     <path d="M28.5 10.2a4 4 0 0 0-2.8-2.8C23.2 6.7 16 6.7 16 6.7s-7.2 0-9.7.7a4 4 0 0 0-2.8 2.8A41 41 0 0 0 2.8 16a41 41 0 0 0 .7 5.8 4 4 0 0 0 2.8 2.8c2.5.7 9.7.7 9.7.7s7.2 0 9.7-.7a4 4 0 0 0 2.8-2.8 41 41 0 0 0 .7-5.8 41 41 0 0 0-.7-5.8Z" fill="#ff1738" />
     <path d="m13 20.2 8.1-4.7-8.1-4.7v9.4Z" fill="#fff" />
@@ -155,7 +152,7 @@ export default function InviaBrano() {
 
   const fields: { label: string; value: string; set: (value: string) => void; platform: SocialPlatform; placeholder: string; invalid: boolean }[] = [
     { label: text.youtube, value: youtube, set: setYoutube, platform: 'youtube', placeholder: 'https://www.youtube.com/watch?v=…', invalid: youtubeUrl === null },
-    { label: text.reel, value: reel, set: setReel, platform: 'instagram', placeholder: 'https://www.instagram.com/reel/…', invalid: reelUrl === null },
+    { label: text.reel, value: reel, set: setReel, platform: 'reel', placeholder: 'https://www.instagram.com/reel/…', invalid: reelUrl === null },
     { label: text.spotify, value: spotify, set: setSpotify, platform: 'spotify', placeholder: 'https://open.spotify.com/track/…', invalid: spotifyUrl === null },
   ];
   return <motion.form onSubmit={event => void send(event)} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="music-submit-form music-studio-form music-studio-fields">

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowUpRight, LoaderCircle, Pause, Play, SkipBack, SkipForward, UserRound, X } from "lucide-react";
+import { ArrowUpRight, LoaderCircle, Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
 import { toast } from "sonner";
 import { useI18n } from "@/i18n/I18nProvider";
 import { musicCopy } from "@/i18n/music-copy";
@@ -7,6 +7,7 @@ import { musicDemoCopy } from "@/i18n/music-demo-copy";
 import { formatAudioTime, type MusicTrack } from "@/lib/music";
 import { normalizeInstagram } from "@/lib/music-links";
 import MusicSocialLinks from './MusicSocialLinks';
+import InstagramMark from './InstagramMark';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 
 type Props = { track: MusicTrack; activeId: string | null; onActiveChange: (id: string | null) => void; slot?: number; onPrepareAudio?: (audio: HTMLAudioElement) => void; demoTransport?: boolean };
@@ -193,7 +194,7 @@ export default function MusicRecord({ track, activeId, onActiveChange, slot, onP
       {slot && !demoTransport && <p className="music-slot">{copy.challenger} {String(slot).padStart(2, "0")}</p>}
       <div className="music-cover">
         {demoTransport && socialsVisible && <div className={`music-demo-side-socials music-demo-side-socials-${slot === 2 ? 'right' : 'left'}${socialsExiting ? ' is-exiting' : ''}`} role="group" aria-label={`${demoText.socialLinks}: ${track.artist}`}>
-          {instagramUsername && <a className="music-demo-side-profile" aria-label={demoText.profileOpen} href={`https://www.instagram.com/${instagramUsername}/`} target="_blank" rel="noopener noreferrer"><UserRound size={17} /></a>}
+          {instagramUsername && <a className="music-demo-side-profile" aria-label={demoText.profileOpen} title={demoText.profileOpen} href={`https://www.instagram.com/${instagramUsername}/`} target="_blank" rel="noopener noreferrer"><InstagramMark /></a>}
           <MusicSocialLinks track={track} className="music-demo-social-drop" includeProfile={false} />
         </div>}
         <div ref={sleeveRef} className="music-sleeve">

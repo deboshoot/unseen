@@ -16,7 +16,7 @@ it('shows the submitted links using the same normalized destinations as the aren
   expect(screen.getByRole('dialog', { name: 'Artist links: NOVA' })).toBeInTheDocument();
   for (const [name, href] of [
     ['@nova.music', 'https://www.instagram.com/nova.music/'],
-    ['Reel', 'https://www.instagram.com/reel/Example/'],
+    ['Reel Instagram', 'https://www.instagram.com/reel/Example/'],
     ['YouTube', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'],
     ['Spotify', 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC'],
   ]) {

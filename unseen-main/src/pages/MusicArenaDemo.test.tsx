@@ -137,7 +137,8 @@ describe('music arena demo content', () => {
     expect(profileLink).toHaveClass('music-demo-side-profile');
     expect(profileLink.closest('.music-cover')).not.toBeNull();
     expect(profileLink.closest('.music-track-info')).toBeNull();
-    expect(profileLink.querySelector('svg')).toHaveAttribute('class', expect.stringContaining('lucide-user-round'));
+    expect(profileLink.querySelector('.music-instagram-mark')).toBeInTheDocument();
+    expect(within(sideSocials).getByRole('link', { name: 'Reel Instagram' }).querySelector('.music-reel-mark')).toBeInTheDocument();
     const novaLinks = within(sideSocials.querySelector('.music-social-links') as HTMLElement).getAllByRole('link');
     expect(novaLinks.map(link => link.getAttribute('href'))).toEqual([
       'https://www.instagram.com/reel/C0FFEE12345/',
