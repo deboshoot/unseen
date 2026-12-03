@@ -39,7 +39,7 @@ export default function Terms() {
           <a href="#condizioni">Termini di servizio</a>
           <a href="#privacy">Informativa privacy</a>
         </nav>
-        <article className="terms-document">
+        <article className="terms-document" lang="it">
           {documentLines.map((line, index) => {
             if (line.startsWith('# ')) return null;
             if (line.startsWith('## Parte I')) {

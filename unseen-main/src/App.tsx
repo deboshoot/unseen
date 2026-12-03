@@ -8,6 +8,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Navbar from "@/components/Navbar";
+import PageMetadata from "@/components/PageMetadata";
 import Index from "./pages/Index";
 import Arena from "./pages/Arena";
 import ArenaChoice from "./pages/ArenaChoice";
@@ -35,6 +36,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <PageMetadata />
         <Navbar />
         <Routes>
           <Route path="/" element={<Index />} />
@@ -47,6 +49,7 @@ const App = () => (
           <Route path="/archivio/arena/musicale" element={<MusicArena />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/regolamento" element={<Regolamento />} />
+          <Route path="/how-it-works" element={<Navigate to="/regolamento" replace />} />
           <Route path="/termini" element={<Terms />} />
           <Route path="/privacy" element={<Navigate to="/termini#privacy" replace />} />
           <Route path="/submit" element={<Submit />} />

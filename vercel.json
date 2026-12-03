@@ -2,7 +2,13 @@
   "installCommand": "cd unseen-main && npm install",
   "buildCommand": "cd unseen-main && npm run build",
   "outputDirectory": "unseen-main/dist",
+  "redirects": [
+    { "source": "/how-it-works", "destination": "/regolamento", "permanent": true }
+  ],
   "rewrites": [
-    { "source": "/(.*)", "destination": "/" }
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/:page(arena|campionato|gallery|regolamento|termini|submit)", "destination": "/__pages/:page.html" },
+    { "source": "/arena/:kind(fotografica|musicale)", "destination": "/__pages/arena/:kind.html" },
+    { "source": "/(.*)", "destination": "/__pages/fallback.html" }
   ]
 }

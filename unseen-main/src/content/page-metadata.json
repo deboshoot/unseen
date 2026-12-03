@@ -1,0 +1,61 @@
+{
+  "/": {
+    "it": ["UNSEEN | Fotografia, musica e cultura indipendente", "Scopri fotografie e brani di artisti indipendenti. Vota nelle Arene, segui i campionati e guarda le opere vincitrici nella Galleria UNSEEN."],
+    "en": ["UNSEEN | Photography, Music and Independent Culture", "Discover photography and tracks by independent artists. Vote in the Arenas, follow the championships and see the winning works in the UNSEEN gallery."],
+    "es": ["UNSEEN | Fotografía, música y cultura independiente", "Descubre fotografías y canciones de artistas independientes. Vota en las Arenas, sigue los campeonatos y visita la galería de obras ganadoras."],
+    "fr": ["UNSEEN | Photographie, musique et culture indépendante", "Découvrez les photographies et les morceaux d’artistes indépendants. Votez dans les Arènes, suivez les championnats et retrouvez les œuvres gagnantes dans la galerie."],
+    "de": ["UNSEEN | Fotografie, Musik und unabhängige Kultur", "Entdecke Fotos und Tracks unabhängiger Künstler. Stimme in den Arenen ab, verfolge die Turniere und entdecke die Siegerwerke in der Galerie."]
+  },
+  "/arena": {
+    "it": ["Arena fotografica e musicale | UNSEEN", "Scegli Fotografia o Musica, scopri le opere in sfida e vota per il tuo lavoro preferito nell’Arena UNSEEN."],
+    "en": ["Photography and Music Arenas | UNSEEN", "Choose Photography or Music, discover the works facing off and vote for your favorite in the UNSEEN Arena."],
+    "es": ["Arena de fotografía y música | UNSEEN", "Elige Fotografía o Música, descubre las obras en competición y vota por tu favorita en la Arena UNSEEN."],
+    "fr": ["Arènes de photographie et de musique | UNSEEN", "Choisissez Photographie ou Musique, découvrez les œuvres en lice et votez pour votre préférée dans l’Arène UNSEEN."],
+    "de": ["Foto- und Musikarena | UNSEEN", "Wähle Fotografie oder Musik, entdecke die Werke im Duell und stimme in der UNSEEN-Arena für deinen Favoriten ab."]
+  },
+  "/arena/fotografica": {
+    "it": ["Arena fotografica | UNSEEN", "Osserva le due fotografie del duello e vota per quella che preferisci. Segui i risultati e i prossimi turni del campionato fotografico."],
+    "en": ["Photography Arena | UNSEEN", "See the two photographs in the duel and vote for your favorite. Follow the results and upcoming rounds of the photography championship."],
+    "es": ["Arena de fotografía | UNSEEN", "Mira las dos fotografías del duelo y vota por tu favorita. Sigue los resultados y las próximas rondas del campeonato de fotografía."],
+    "fr": ["Arène photographique | UNSEEN", "Découvrez les deux photographies du duel et votez pour votre préférée. Suivez les résultats et les prochains tours du championnat photo."],
+    "de": ["Fotoarena | UNSEEN", "Sieh dir die beiden Fotos im Duell an und stimme für deinen Favoriten ab. Verfolge die Ergebnisse und kommenden Runden des Fototurniers."]
+  },
+  "/arena/musicale": {
+    "it": ["Arena musicale | UNSEEN", "Ascolta gli estratti dei due brani in sfida e vota per il tuo preferito. Segui i risultati e i prossimi turni del campionato musicale."],
+    "en": ["Music Arena | UNSEEN", "Listen to excerpts from the two tracks in the duel and vote for your favorite. Follow the results and upcoming rounds of the music championship."],
+    "es": ["Arena musical | UNSEEN", "Escucha los fragmentos de las dos canciones del duelo y vota por tu favorita. Sigue los resultados y las próximas rondas del campeonato musical."],
+    "fr": ["Arène musicale | UNSEEN", "Écoutez les extraits des deux morceaux en duel et votez pour votre préféré. Suivez les résultats et les prochains tours du championnat musical."],
+    "de": ["Musikarena | UNSEEN", "Hör dir die Ausschnitte der beiden Tracks im Duell an und stimme für deinen Favoriten ab. Verfolge die Ergebnisse und kommenden Runden des Musikturniers."]
+  },
+  "/campionato": {
+    "it": ["Campionati di fotografia e musica | UNSEEN", "Segui il tabellone dei campionati UNSEEN: 16 partecipanti per categoria, 15 duelli a eliminazione diretta e una finale dopo 30 giorni."],
+    "en": ["Photography and Music Championships | UNSEEN", "Follow the UNSEEN brackets: 16 participants in each category, 15 elimination duels and a final at the end of 30 days."],
+    "es": ["Campeonatos de fotografía y música | UNSEEN", "Sigue los cuadros de UNSEEN: 16 participantes por categoría, 15 duelos eliminatorios y una final al cabo de 30 días."],
+    "fr": ["Championnats de photographie et de musique | UNSEEN", "Suivez les tableaux UNSEEN : 16 participants par catégorie, 15 duels à élimination directe et une finale au bout de 30 jours."],
+    "de": ["Foto- und Musikturniere | UNSEEN", "Verfolge die UNSEEN-Turnierbäume mit 16 Teilnehmenden je Kategorie, 15 K.-o.-Duellen und einem Finale nach 30 Tagen."]
+  },
+  "/gallery": {
+    "it": ["Galleria di fotografia e musica | UNSEEN", "Esplora la collezione di fotografie e brani che hanno vinto i campionati UNSEEN, con le opere e i crediti degli artisti."],
+    "en": ["Photography and Music Gallery | UNSEEN", "Explore the collection of photographs and tracks that won the UNSEEN championships, with the winning works and artist credits."],
+    "es": ["Galería de fotografía y música | UNSEEN", "Explora la colección de fotografías y canciones ganadoras de los campeonatos UNSEEN, con las obras y los créditos de sus artistas."],
+    "fr": ["Galerie de photographie et de musique | UNSEEN", "Explorez la collection de photographies et de morceaux qui ont remporté les championnats UNSEEN, avec les œuvres et leurs crédits."],
+    "de": ["Galerie für Fotografie und Musik | UNSEEN", "Entdecke die Sammlung der Fotos und Tracks, die die UNSEEN-Turniere gewonnen haben, und lerne die Künstler hinter den Werken kennen."]
+  },
+  "/regolamento": {
+    "it": ["Regolamento dei campionati | UNSEEN", "Consulta i requisiti per candidare una foto o un brano, le regole del voto e come funzionano selezione, turni e pubblicazione delle opere."],
+    "en": ["Championship Rules | UNSEEN", "Read the entry requirements for photographs and tracks, the voting rules and how selection, rounds and publication work."],
+    "es": ["Reglamento de los campeonatos | UNSEEN", "Consulta los requisitos para presentar una foto o una canción, las reglas de votación y cómo funcionan la selección, las rondas y la publicación."],
+    "fr": ["Règlement des championnats | UNSEEN", "Consultez les conditions pour proposer une photo ou un morceau, les règles du vote et le déroulement de la sélection, des tours et de la publication."],
+    "de": ["Turnierregeln | UNSEEN", "Lies die Voraussetzungen für Fotos und Tracks, die Abstimmungsregeln und den Ablauf von Auswahl, Runden und Veröffentlichung."]
+  },
+  "/termini": {
+    "it": ["Termini di servizio e Informativa privacy | UNSEEN", "Consulta i termini di servizio, le condizioni d’uso delle opere inviate e l’informativa sul trattamento dei dati personali su UNSEEN."]
+  },
+  "/submit": {
+    "it": ["Invia una fotografia o un brano | UNSEEN", "Scegli Fotografia o Musica e candida la tua opera per la selezione dei campionati UNSEEN. La partecipazione è gratuita."],
+    "en": ["Submit a Photograph or Track | UNSEEN", "Choose Photography or Music and submit your work for consideration in the UNSEEN championships. Entry is free."],
+    "es": ["Envía una fotografía o una canción | UNSEEN", "Elige Fotografía o Música y presenta tu obra para la selección de los campeonatos UNSEEN. La participación es gratuita."],
+    "fr": ["Proposer une photographie ou un morceau | UNSEEN", "Choisissez Photographie ou Musique et proposez votre œuvre pour la sélection des championnats UNSEEN. La participation est gratuite."],
+    "de": ["Foto oder Track einreichen | UNSEEN", "Wähle Fotografie oder Musik und reiche dein Werk für die Auswahl der UNSEEN-Turniere ein. Die Teilnahme ist kostenlos."]
+  }
+}
