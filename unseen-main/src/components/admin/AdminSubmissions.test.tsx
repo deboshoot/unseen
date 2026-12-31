@@ -13,7 +13,7 @@ vi.mock('../MusicRecord', () => ({ default: ({ track }: { track: { title: string
 
 function builder(result: unknown) {
   const query = {
-    select: vi.fn(() => query), eq: vi.fn(() => query), or: vi.fn(() => query),
+    select: vi.fn(() => query), eq: vi.fn(() => query), or: vi.fn(() => query), in: vi.fn(() => query),
     order: vi.fn(() => query), range: vi.fn(() => query), maybeSingle: vi.fn(),
     abortSignal: vi.fn().mockResolvedValue(result),
   };
@@ -26,6 +26,7 @@ const track = { id: 'track-1', user_id: 'music-sender', title: 'Brano di prova',
 let photos: ReturnType<typeof builder>;
 let tracks: ReturnType<typeof builder>;
 let profiles: ReturnType<typeof builder>;
+let entries: ReturnType<typeof builder>;
 const clients: QueryClient[] = [];
 
 beforeEach(() => {
@@ -33,9 +34,11 @@ beforeEach(() => {
   photos = builder({ data: [photo], error: null, count: 1 });
   tracks = builder({ data: [track], error: null, count: 1 });
   profiles = builder({ data: { email: 'mittente@example.test' }, error: null });
+  entries = builder({ data: [], error: null });
   profiles.abortSignal.mockReturnValue(profiles);
   profiles.maybeSingle.mockResolvedValue({ data: { email: 'mittente@example.test' }, error: null });
-  mocks.from.mockImplementation(table => table === 'opere' ? photos : table === 'music_tracks' ? tracks : profiles);
+  const tables = { opere: photos, music_tracks: tracks, profiles, championship_entries: entries };
+  mocks.from.mockImplementation((table: keyof typeof tables) => tables[table]);
   mocks.preview.mockResolvedValue({ urls: {} });
   mocks.resolve.mockImplementation(async rows => rows);
 });
@@ -105,5 +108,57 @@ describe('email del mittente nelle azioni delle candidature', () => {
     expect(screen.getByRole('button', { name: 'Elimina' })).toBeDisabled();
     resolveEmail({ data: { email: 'mittente@example.test' }, error: null });
     await waitFor(() => expect(screen.getByText('mittente@example.test')).toBeInTheDocument());
+  });
+});
+
+describe('partecipazione nei contenuti approvati', () => {
+  it('mostra il duello disputato dal brano anche se è già in programma altrove', async () => {
+    tracks.abortSignal.mockResolvedValue({ data: [{ ...track, status: 'accepted' }], error: null, count: 1 });
+    const past = '2020-12-01T10:00:00Z';
+    const future = '2099-12-01T10:00:00Z';
+    entries.abortSignal.mockResolvedValue({ error: null, data: [
+      { id: 'entry-future', track_id: track.id, championship: { name: 'Prossimo campionato', status: 'scheduled', start_at: future, matches: [
+        { entry_1_id: 'entry-future', entry_2_id: 'opponent', start_at: future, resolved_at: null },
+      ] } },
+      { id: 'entry-past', track_id: track.id, championship: { name: 'Campionato precedente', status: 'cancelled', start_at: past, matches: [
+        { entry_1_id: 'opponent', entry_2_id: 'entry-past', start_at: past, resolved_at: '2020-12-03T10:00:00Z' },
+      ] } },
+    ] });
+    mount(<AdminSubmissions initialKind="music" />);
+    await screen.findByText(track.title);
+    expect(mocks.from).not.toHaveBeenCalledWith('championship_entries');
+    fireEvent.click(screen.getByRole('button', { name: 'Approvati' }));
+    expect(await screen.findByText('Già partecipato')).toBeInTheDocument();
+    expect(screen.getByText('Campionato precedente')).toBeInTheDocument();
+    expect(entries.in).toHaveBeenCalledWith('track_id', [track.id]);
+  });
+
+  it('distingue una foto con il primo duello futuro da una senza partecipazioni', async () => {
+    const second = { ...photo, id: 'photo-2', titolo: 'Secondo scatto', status: 'accepted' };
+    photos.abortSignal.mockResolvedValue({ data: [{ ...photo, status: 'accepted' }, second], error: null, count: 2 });
+    const future = '2099-12-01T10:00:00Z';
+    entries.abortSignal.mockResolvedValue({ error: null, data: [
+      { id: 'entry-photo', artwork_id: photo.id, championship: { name: 'Campionato fotografico', status: 'running', start_at: '2020-12-01T10:00:00Z', matches: [
+        { entry_1_id: 'unrelated-entry', entry_2_id: 'opponent', start_at: '2020-12-01T10:00:00Z', resolved_at: '2020-12-03T10:00:00Z' },
+        { entry_1_id: 'entry-photo', entry_2_id: 'opponent-2', start_at: future, resolved_at: null },
+      ] } },
+    ] });
+    mount(<AdminSubmissions />);
+    fireEvent.click(screen.getByRole('button', { name: 'Approvati' }));
+    expect(await screen.findByText('Duello in programma')).toBeInTheDocument();
+    expect(screen.getByText('Mai partecipato')).toBeInTheDocument();
+    expect(entries.in).toHaveBeenCalledWith('artwork_id', [photo.id, second.id]);
+  });
+
+  it('mantiene visibile il contenuto se lo storico non è disponibile e lo ricarica con Aggiorna', async () => {
+    photos.abortSignal.mockResolvedValue({ data: [{ ...photo, status: 'accepted' }], error: null, count: 1 });
+    entries.abortSignal.mockResolvedValueOnce({ data: null, error: new Error('Network unavailable') });
+    mount(<AdminSubmissions />);
+    fireEvent.click(screen.getByRole('button', { name: 'Approvati' }));
+    expect(await screen.findByText('Storico non disponibile')).toBeInTheDocument();
+    expect(screen.getByText(photo.titolo)).toBeInTheDocument();
+    expect(screen.queryByText('Mai partecipato')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Aggiorna' }));
+    expect(await screen.findByText('Mai partecipato')).toBeInTheDocument();
   });
 });

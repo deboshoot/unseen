@@ -99,7 +99,17 @@ export default function ChampionshipAdminManager({ accountId }: { accountId?: st
   const cancel = async () => {
     if (!championship || busyRef.current || !window.confirm('Annullare il campionato? Le sfide si fermeranno; partecipanti e voti resteranno nello storico.')) return;
     busyRef.current = true; setBusy(true);
-    try { const { error } = await supabase.rpc('cancel_championship', { p_id: championship.id }); if (error) throw error; await Promise.all([refetch(), history.refetch(), queryClient.invalidateQueries({ queryKey: ['admin', 'overview'] })]); toast.success('Campionato annullato.'); }
+    try {
+      const { error } = await supabase.rpc('cancel_championship', { p_id: championship.id });
+      if (error) throw error;
+      await Promise.all([
+        refetch(),
+        history.refetch(),
+        queryClient.invalidateQueries({ queryKey: ['admin', 'overview'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin', 'submission-participation', kind] }),
+      ]);
+      toast.success('Campionato annullato.');
+    }
     catch (error) { toast.error(error instanceof Error ? error.message : 'Annullamento non riuscito'); }
     finally { busyRef.current = false; setBusy(false); }
   };

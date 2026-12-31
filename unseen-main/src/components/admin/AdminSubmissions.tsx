@@ -6,7 +6,7 @@ import { supabase } from '@/supabaseClient';
 import { mediaRequest, resolveMediaPreviews } from '@/lib/media-upload';
 import { adminDate } from '@/lib/admin-studio';
 import { getInstagramProfile } from '@/lib/instagram';
-import type { ChampionshipKind } from '@/lib/championship';
+import type { Championship, ChampionshipKind, ChampionshipMatch } from '@/lib/championship';
 import type { MusicTrack } from '@/lib/music';
 import MusicRecord from '../MusicRecord';
 import { ArtworkDetailModal } from '../ArtworkDetailModal';
@@ -14,6 +14,53 @@ import SubmissionMoreActions from './SubmissionMoreActions';
 type Photo = { id: string; owner_id: string | null; titolo: string; autore: string; immagine_url: string; media_asset_id: string | null; storia: string; social_link: string; status: string; created_at: string };
 type Track = MusicTrack & { user_id: string | null; cover_asset_id: string; audio_asset_id: string; status: string; created_at: string };
 const labels: Record<string, string> = { pending: 'Da revisionare', accepted: 'Approvati', rejected: 'Rifiutati' };
+
+type ParticipationEntry = {
+  id: string;
+  artwork_id: string | null;
+  track_id: string | null;
+  championship: Pick<Championship, 'name' | 'start_at' | 'status'> & {
+    matches: Pick<ChampionshipMatch, 'entry_1_id' | 'entry_2_id' | 'start_at' | 'resolved_at'>[];
+  };
+};
+const participationLabels = {
+  completed: 'Già partecipato',
+  scheduled: 'Duello in programma',
+  cancelled: 'Campionato annullato',
+  unknown: 'Partecipazione da verificare',
+};
+const participationPriority = { completed: 0, scheduled: 1, cancelled: 2, unknown: 3 };
+type Participation = { state: keyof typeof participationLabels; name: string; startsAt: number };
+
+function summarizeParticipation(entries: ParticipationEntry[], kind: ChampionshipKind, now: number) {
+  const bySubmission = new Map<string, Participation>();
+  for (const entry of entries) {
+    const submissionId = kind === 'photo' ? entry.artwork_id : entry.track_id;
+    if (!submissionId) continue;
+
+    const { championship } = entry;
+    const match = championship.matches.find(duel => duel.entry_1_id === entry.id || duel.entry_2_id === entry.id);
+    const startsAt = Date.parse(match?.start_at ?? championship.start_at);
+    let state: Participation['state'] = 'unknown';
+    if (match?.resolved_at || championship.status === 'completed' ||
+        (match && championship.status === 'running' && startsAt <= now)) {
+      state = 'completed';
+    } else if (championship.status === 'cancelled') {
+      state = 'cancelled';
+    } else if (match) {
+      state = 'scheduled';
+    }
+
+    const previous = bySubmission.get(submissionId);
+    const takesPriority = previous && participationPriority[state] < participationPriority[previous.state];
+    const takesDatePriority = previous?.state === state &&
+      (state === 'scheduled' ? startsAt < previous.startsAt : startsAt > previous.startsAt);
+    if (!previous || takesPriority || takesDatePriority) {
+      bySubmission.set(submissionId, { state, name: championship.name, startsAt });
+    }
+  }
+  return bySubmission;
+}
 
 export default function AdminSubmissions({ initialKind = 'photo' }: { initialKind?: ChampionshipKind }) {
   const queryClient = useQueryClient();
@@ -38,6 +85,37 @@ export default function AdminSubmissions({ initialKind = 'photo' }: { initialKin
     const { urls } = ids.length ? await mediaRequest<{ urls: Record<string, string> }>({ action: 'preview', ids }) : { urls: {} };
     return { photos: [] as Photo[], tracks: (data ?? []).map(track => ({ ...track, cover_url: urls[track.cover_asset_id] || track.cover_url, audio_url: urls[track.audio_asset_id] || track.audio_url })) as Track[], count: count ?? 0 };
   }, staleTime: 20000 });
+  const submissionIds = (kind === 'photo' ? query.data?.photos : query.data?.tracks)?.map(item => item.id) ?? [];
+  const checkParticipation = filter === 'accepted' && submissionIds.length > 0;
+  const participation = useQuery({
+    queryKey: ['admin', 'submission-participation', kind, submissionIds],
+    enabled: checkParticipation,
+    staleTime: 20000,
+    queryFn: async ({ signal }) => {
+      const { data, error } = await supabase.from('championship_entries')
+        .select('id,artwork_id,track_id,championship:championships!championship_entries_championship_id_fkey!inner(name,start_at,status,matches:championship_matches!championship_matches_championship_id_fkey(entry_1_id,entry_2_id,start_at,resolved_at))')
+        .in(kind === 'photo' ? 'artwork_id' : 'track_id', submissionIds)
+        .eq('championship.matches.round', 1)
+        .abortSignal(signal);
+      if (error) throw error;
+      return summarizeParticipation((data ?? []) as unknown as ParticipationEntry[], kind, Date.now());
+    },
+  });
+  const refresh = () => {
+    void query.refetch();
+    if (checkParticipation) void participation.refetch();
+  };
+  const participationStatus = (id: string) => {
+    if (filter !== 'accepted') return null;
+    const entry = participation.data?.get(id);
+    const label = participation.isError ? 'Storico non disponibile'
+      : participation.isPending ? 'Verifica partecipazione…'
+      : entry ? participationLabels[entry.state] : 'Mai partecipato';
+    return <div className="admin-participation">
+      <span className={`admin-status ${participation.isError ? '' : entry?.state ?? ''}`}>{label}</span>
+      {entry && !participation.isError && <span className="admin-participation-name">{entry.name}</span>}
+    </div>;
+  };
   const act = async (id: string, status: 'accepted' | 'rejected' | 'delete') => {
     if (busyRef.current) return;
     if (status === 'delete' && !window.confirm('Eliminare questo contenuto e i suoi file? Questa operazione non può essere annullata.')) return;
@@ -56,11 +134,34 @@ export default function AdminSubmissions({ initialKind = 'photo' }: { initialKin
   const actions = (id: string, status: string, senderId: string | null) => <div className="admin-review-actions">{status !== 'accepted' && <button className="admin-button is-approve" disabled={Boolean(busyId)} onClick={() => void act(id, 'accepted')}><Check size={14} />{busyId === id ? 'Attendi…' : 'Approva'}</button>}{status !== 'rejected' && <button className="admin-button" disabled={Boolean(busyId)} onClick={() => void act(id, 'rejected')}><X size={14} />Rifiuta</button>}<SubmissionMoreActions senderId={senderId} busy={Boolean(busyId)} onDelete={() => void act(id, 'delete')} /></div>;
   const changeKind = (value: ChampionshipKind) => { if (value !== kind) { setKind(value); setPage(0); setSearch(''); setTerm(''); setActiveId(null); } };
   return <section><div className="admin-section-heading"><div><h2>Contenuti</h2><p>Revisiona le candidature e prepara le opere per i campionati.</p></div><div className="admin-kind-switch">{(['photo', 'music'] as const).map(value => <button key={value} aria-pressed={kind === value} className={kind === value ? 'is-selected' : ''} disabled={Boolean(busyId)} onClick={() => changeKind(value)}>{value === 'photo' ? <Camera size={15} /> : <Music2 size={15} />}{value === 'photo' ? 'Fotografie' : 'Brani'}</button>)}</div></div>
-    <div className="admin-review-toolbar"><div className="admin-subtabs">{Object.entries(labels).map(([value, label]) => <button key={value} aria-pressed={filter === value} className={filter === value ? 'is-selected' : ''} disabled={Boolean(busyId)} onClick={() => { setFilter(value); setPage(0); setActiveId(null); }}>{label}</button>)}</div><button className="admin-button" disabled={query.isFetching} onClick={() => void query.refetch()}><RefreshCw size={14} />Aggiorna</button></div>
+    <div className="admin-review-toolbar"><div className="admin-subtabs">{Object.entries(labels).map(([value, label]) => <button key={value} aria-pressed={filter === value} className={filter === value ? 'is-selected' : ''} disabled={Boolean(busyId)} onClick={() => { setFilter(value); setPage(0); setActiveId(null); }}>{label}</button>)}</div><button className="admin-button" disabled={query.isFetching || participation.isFetching} onClick={refresh}><RefreshCw size={14} />Aggiorna</button></div>
     <label className="admin-search"><Search size={16} /><input value={search} maxLength={120} onChange={event => setSearch(event.target.value)} placeholder="Cerca titolo o autore…" aria-label="Cerca contenuti" /></label>
     <p className="admin-inline-note">{query.data?.count ?? '…'} {kind === 'photo' ? 'fotografie' : 'brani'} · {labels[filter].toLowerCase()}{filter === 'pending' && ' · I file restano privati fino all’approvazione.'}</p>
     {query.isLoading ? <p className="admin-empty" role="status">Caricamento candidature…</p> : query.error ? <p className="admin-empty" role="alert">Contenuti non disponibili. Riprova con Aggiorna.</p> : <>
-      {kind === 'photo' ? <div className="admin-photo-list">{query.data?.photos.map(photo => <article key={photo.id} className="admin-photo-row"><button className="admin-photo-open" onClick={() => setSelectedPhoto(photo)} aria-label={`Apri ${photo.titolo}`}><img src={photo.immagine_url} alt={photo.titolo} loading="lazy" /></button><div><span className={`admin-status ${photo.status}`}>{labels[photo.status] ?? photo.status}</span><h3><button onClick={() => setSelectedPhoto(photo)}>{photo.titolo || 'Senza titolo'}</button></h3><p>{photo.autore || 'Autore non indicato'}</p><small>{adminDate(photo.created_at)}</small></div>{actions(photo.id, photo.status, photo.owner_id)}</article>)}</div> : <div className="admin-music-list">{query.data?.tracks.map(track => <article key={track.id} className="admin-music-card"><div className="admin-music-card-top"><span className={`admin-status ${track.status}`}>{labels[track.status]}</span><small><Headphones size={12} />{track.audio_duration_seconds ? `${track.audio_duration_seconds.toFixed(2)} s` : 'Estratto audio'}</small></div><MusicRecord track={track} activeId={activeId} onActiveChange={setActiveId} /><small>{adminDate(track.created_at)}</small>{actions(track.id, track.status, track.user_id)}</article>)}</div>}
+      {kind === 'photo' ? <div className="admin-photo-list">{query.data?.photos.map(photo => (
+        <article key={photo.id} className="admin-photo-row">
+          <button className="admin-photo-open" onClick={() => setSelectedPhoto(photo)} aria-label={`Apri ${photo.titolo}`}><img src={photo.immagine_url} alt={photo.titolo} loading="lazy" /></button>
+          <div>
+            <span className={`admin-status ${photo.status}`}>{labels[photo.status] ?? photo.status}</span>
+            <h3><button onClick={() => setSelectedPhoto(photo)}>{photo.titolo || 'Senza titolo'}</button></h3>
+            <p>{photo.autore || 'Autore non indicato'}</p>
+            <small>{adminDate(photo.created_at)}</small>
+            {participationStatus(photo.id)}
+          </div>
+          {actions(photo.id, photo.status, photo.owner_id)}
+        </article>
+      ))}</div> : <div className="admin-music-list">{query.data?.tracks.map(track => (
+        <article key={track.id} className="admin-music-card">
+          <div className="admin-music-card-top">
+            <span className={`admin-status ${track.status}`}>{labels[track.status]}</span>
+            <small><Headphones size={12} />{track.audio_duration_seconds ? `${track.audio_duration_seconds.toFixed(2)} s` : 'Estratto audio'}</small>
+          </div>
+          <MusicRecord track={track} activeId={activeId} onActiveChange={setActiveId} />
+          <small>{adminDate(track.created_at)}</small>
+          {participationStatus(track.id)}
+          {actions(track.id, track.status, track.user_id)}
+        </article>
+      ))}</div>}
       {!query.data?.count && <div className="admin-empty admin-panel"><Check size={28} /><h3>{term ? 'Nessun risultato.' : filter === 'pending' ? 'Tutto revisionato.' : 'Nessun contenuto in questa sezione.'}</h3><p>{term ? 'Prova un altro titolo o autore.' : 'Le nuove candidature compariranno qui.'}</p></div>}
       <div className="admin-pagination"><button disabled={!page || query.isFetching} onClick={() => setPage(p => p - 1)}>Precedenti</button><span>Pagina {page + 1}</span><button disabled={(page + 1) * 20 >= (query.data?.count ?? 0) || query.isFetching} onClick={() => setPage(p => p + 1)}>Successivi</button></div>
     </>}
